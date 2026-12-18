@@ -1,26 +1,287 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+    --background: #ffffff;
+    --foreground: #171717;
+
+    --primary: #51232D;
+    --primary-light: #713C47;
+    --secondary: #B89559;
+    --accent: #F8F5EF;
+
+    --muted: #777777;
+    --border: #EAE5DF;
+    --card: #FFFFFF;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+    --font-sans: var(--font-montserrat);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-primary: var(--primary);
+    --color-primary-light: var(--primary-light);
+    --color-secondary: var(--secondary);
+    --color-accent: var(--accent);
+    --color-muted: var(--muted);
+    --color-border: var(--border);
+    --color-card: var(--card);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: 'Montserrat', sans-serif;
+    margin: 0;
+}
+
+::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #C7A77A;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #51232D;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #C7A77A transparent;
+}
+
+.admin-sidebar::-webkit-scrollbar {
+    width: 2px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb {
+    background: #B89559;
+    border-radius: 10px;
+}
+
+.admin-sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: #B89559 transparent;
+}
+
+.gift-card-swiper {
+    overflow: hidden;
+}
+
+.gift-card-swiper .swiper-pagination {
+    bottom: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.gift-card-swiper .swiper-pagination-bullet {
+    position: relative;
+    display: inline-block;
+    width: 23px;
+    height: 6px;
+    margin: 0 !important;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #EADFCF;
+    opacity: 1;
+    transition: width 0.3s ease;
+}
+
+.gift-card-swiper .swiper-pagination-bullet-active {
+    width: 38px;
+    background: #EADFCF;
+}
+
+.gift-card-dot-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: #51232D;
+    transition: none;
+}
+
+.gift-card-swiper .swiper-pagination-bullet-active .gift-card-dot-fill {
+    background: linear-gradient(90deg,
+            #51232D 0%,
+            #8A4B43 100%);
+}
+
+.gift-swiper-prev,
+.gift-swiper-next {
+    opacity: 0;
+}
+
+.gift-carousel:hover .gift-swiper-prev,
+.gift-carousel:hover .gift-swiper-next {
+    opacity: 1;
+}
+
+@media (max-width: 639px) {
+    .gift-card-swiper .swiper-pagination {
+        gap: 6px;
+    }
+
+    .gift-card-swiper .swiper-pagination-bullet {
+        width: 17px;
+        height: 5px;
+    }
+
+    .gift-card-swiper .swiper-pagination-bullet-active {
+        width: 30px;
+    }
+
+    .gift-swiper-prev,
+    .gift-swiper-next {
+        opacity: 1;
+    }
+}
+
+.banner-swiper {
+    width: 100%;
+    overflow: hidden;
+    padding: 3px 0 5px;
+}
+
+.banner-swiper .swiper-slide {
+    height: auto;
+}
+
+.banner-card {
+    width: 100%;
+    height: 100%;
+    transition: box-shadow 0.3s ease;
+}
+
+.banner-card:hover {
+    box-shadow: 0 10px 25px rgba(81, 35, 45, 0.12);
+}
+
+.banner-card img {
+    display: block;
+    object-position: center;
+}
+
+.banner-pagination .swiper-pagination-bullet {
+    width: 7px;
+    height: 7px;
+    margin: 0 !important;
+    border-radius: 20px;
+    background: #DCC18F;
+    opacity: 1;
+    transition: all 0.35s ease;
+}
+
+.banner-pagination .swiper-pagination-bullet-active {
+    width: 24px;
+    background: #51232D;
+}
+
+@media (min-width: 640px) {
+    .banner-pagination .swiper-pagination-bullet {
+        width: 8px;
+        height: 8px;
+    }
+
+    .banner-pagination .swiper-pagination-bullet-active {
+        width: 27px;
+    }
+}
+
+.swal2-popup {
+    width: 340px !important;
+    padding: 24px !important;
+    border-radius: 16px !important;
+    background: #F8F5EF !important;
+    font-family: "Montserrat", sans-serif !important;
+}
+
+.swal2-icon {
+    margin: 5px auto 14px !important;
+    transform: scale(0.85);
+}
+
+.swal2-icon.swal2-success {
+    border-color: #B89559 !important;
+    color: #B89559 !important;
+}
+
+.swal2-success-line-tip,
+.swal2-success-line-long {
+    background: #B89559 !important;
+}
+
+.swal2-title {
+    margin: 0 !important;
+    color: #51232D !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+}
+
+.swal2-html-container {
+    margin: 8px 0 0 !important;
+    color: #75666A !important;
+    font-size: 11px !important;
+}
+
+.swal2-actions {
+    margin-top: 18px !important;
+}
+.swal2-cancel.swal2-styled {
+    background-color: #64748b !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 10px 22px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    transition: all 0.2s ease !important;
+}
+
+.swal2-cancel.swal2-styled:hover {
+    background-color: #475569 !important;
+}
+
+.swal2-cancel.swal2-styled:focus {
+    box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.25) !important;
+    outline: none !important;
+}
+.swal2-confirm {
+    padding: 10px 24px !important;
+    border-radius: 8px !important;
+    background: #51232D !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+
+.swal2-confirm:hover {
+    background: #3D1921 !important;
+}
+
+.swal2-backdrop-show {
+    background: rgba(35, 20, 24, 0.5) !important;
 }
