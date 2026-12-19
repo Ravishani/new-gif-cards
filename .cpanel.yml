@@ -1,7 +1,0 @@
-
----
-deployment:
-  tasks:
-    - export DEPLOYPATH=/home/tzift/gift-card/
-    - /bin/mkdir -p $DEPLOYPATH
-    - /bin/rsync -av --exclude='.git' --exclude='node_modules' --exclude='.next' --exclude='.env' ./ $DEPLOYPATH
