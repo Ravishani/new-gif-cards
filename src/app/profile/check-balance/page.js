@@ -29,7 +29,6 @@ const API_URL = `${API_BASE}/api`;
 export default function CheckBalancePage() {
     const [cardNumber, setCardNumber] = useState("");
     const [pin, setPin] = useState("");
-    const [environment, setEnvironment] = useState("production");
     const [showPin, setShowPin] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -56,13 +55,22 @@ export default function CheckBalancePage() {
             return;
         }
 
-        if (!cleanPin) {
-            setError("Please enter your card PIN or gift code.");
-            return;
-        }
-
         try {
             setLoading(true);
+
+            const requestPayload = {
+                cardNumber: cleanCard
+            };
+
+            if (cleanPin) {
+                requestPayload.pin = cleanPin;
+            }
+
+            console.log("========== BALANCE API REQUEST ==========");
+            console.log("API URL:", `${API_URL}/woohoo/balance`);
+            console.log("METHOD: POST");
+            console.log("CARD NUMBER: [HIDDEN]");
+            console.log("PIN PROVIDED:", Boolean(cleanPin));
 
             const response = await fetch(
                 `${API_URL}/woohoo/balance`,
@@ -74,15 +82,15 @@ export default function CheckBalancePage() {
                     },
                     credentials: "include",
                     cache: "no-store",
-                    body: JSON.stringify({
-                        cardNumber: cleanCard,
-                        pin: cleanPin,
-                        environment
-                    })
+                    body: JSON.stringify(requestPayload)
                 }
             );
 
             const data = await response.json().catch(() => null);
+
+            console.log("========== BALANCE API RESPONSE ==========");
+            console.log("HTTP STATUS:", response.status);
+            console.log("RESPONSE:", data);
 
             if (
                 !response.ok ||
@@ -91,6 +99,7 @@ export default function CheckBalancePage() {
             ) {
                 throw new Error(
                     data?.message ||
+                    data?.data?.message ||
                     data?.error ||
                     "Unable to check card balance."
                 );
@@ -105,17 +114,20 @@ export default function CheckBalancePage() {
 
             if (
                 !balanceData ||
-                typeof balanceData !== "object"
+                typeof balanceData !== "object" ||
+                Array.isArray(balanceData)
             ) {
                 throw new Error(
                     "Invalid balance response received."
                 );
             }
 
+            console.log("PARSED BALANCE DATA:", balanceData);
+
             setResult(balanceData);
 
         } catch (err) {
-            console.error("Check balance error:", err);
+            console.error("CHECK BALANCE ERROR:", err);
 
             setError(
                 err.message ||
@@ -124,6 +136,7 @@ export default function CheckBalancePage() {
 
         } finally {
             setLoading(false);
+            console.log("========== BALANCE API COMPLETED ==========");
         }
     };
 
@@ -180,12 +193,6 @@ export default function CheckBalancePage() {
         ? formatResult(result)
         : [];
 
-    const balanceEntry = resultFields.find(([key]) =>
-        /balance|availableamount|available_amount|remainingamount|remaining_amount/i.test(
-            key
-        )
-    );
-
     const formatValue = (value) => {
         if (typeof value === "boolean") {
             return value ? "Yes" : "No";
@@ -193,6 +200,62 @@ export default function CheckBalancePage() {
 
         return String(value);
     };
+
+    const currencySymbol = result?.currency?.symbol || "";
+    const currencyCode = result?.currency?.code || "";
+
+    const formattedExpiry = result?.expiry
+        ? new Date(result.expiry).toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        })
+        : null;
+
+    const displayFields = [
+        {
+            label: "Card Number",
+            value: result?.cardNumber
+        },
+        {
+            label: "Card Status",
+            value: result?.status
+        },
+        {
+            label: "Expiry Date",
+            value: formattedExpiry
+        },
+        {
+            label: "Currency",
+            value: currencyCode
+        },
+        {
+            label: "Design Code",
+            value: result?.additionalTxnFields?.designCode
+        },
+        {
+            label: "Response Code",
+            value: result?.additionalTxnFields?.responseCode
+        },
+        ...resultFields
+            .filter(([key]) =>
+                ![
+                    "balance",
+                    "expiry",
+                    "status",
+                    "cardnumber",
+                    "card_number"
+                ].includes(key.toLowerCase().replace(/[\s-]/g, "_"))
+            )
+            .map(([key, value]) => ({
+                label: formatLabel(key),
+                value: formatValue(value)
+            }))
+    ].filter((field) =>
+        field.value !== undefined &&
+        field.value !== null &&
+        field.value !== ""
+    );
 
     return (
         <div className="w-full">
@@ -244,7 +307,7 @@ export default function CheckBalancePage() {
                             </h2>
 
                             <p className="mt-1 max-w-[550px] text-[11px] leading-5 text-[#918581]">
-                                Enter your gift card number and security PIN
+                                Enter your gift card number and optional security PIN
                                 to check the available balance.
                             </p>
                         </div>
@@ -254,43 +317,6 @@ export default function CheckBalancePage() {
                         onSubmit={handleSubmit}
                         className="space-y-5"
                     >
-
-                        <div>
-                            <label className="mb-2 block text-[11px] font-bold text-[#514447]">
-                                API Environment
-                            </label>
-
-                            <div className="grid grid-cols-2 gap-2">
-                                {[
-                                    {
-                                        value: "sandbox",
-                                        label: "Sandbox"
-                                    },
-                                    {
-                                        value: "production",
-                                        label: "Production"
-                                    }
-                                ].map((item) => (
-                                    <button
-                                        key={item.value}
-                                        type="button"
-                                        disabled={loading}
-                                        onClick={() => {
-                                            setEnvironment(item.value);
-                                            setError("");
-                                            setResult(null);
-                                        }}
-                                        className={`h-10 rounded-lg border text-[11px] font-bold transition ${
-                                            environment === item.value
-                                                ? "border-[#51232d] bg-[#51232d] text-white"
-                                                : "border-[#e9e1d8] bg-white text-[#716568] hover:bg-[#fbf9f5]"
-                                        }`}
-                                    >
-                                        {item.label}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
 
                         <div>
                             <label
@@ -333,7 +359,7 @@ export default function CheckBalancePage() {
                                 htmlFor="cardPin"
                                 className="mb-2 block text-[11px] font-bold text-[#514447]"
                             >
-                                PIN / Gift Code
+                                PIN / Gift Code (Optional)
                             </label>
 
                             <div className="relative">
@@ -348,7 +374,7 @@ export default function CheckBalancePage() {
                                         setError("");
                                         setResult(null);
                                     }}
-                                    placeholder="Enter your PIN"
+                                    placeholder="Enter your PIN if required"
                                     disabled={loading}
                                     className="h-11 w-full rounded-lg border border-[#e9e1d8] bg-[#fffefc] px-3 pr-11 text-[12px] text-[#392b2d] outline-none transition placeholder:text-[#b4aaa4] focus:border-[#b89559] focus:ring-2 focus:ring-[#b89559]/10 disabled:opacity-60"
                                 />
@@ -434,44 +460,52 @@ export default function CheckBalancePage() {
                                     </h3>
 
                                     <p className="text-[10px] text-[#68816c]">
-                                        Environment: {environment}
+                                        Your card balance details are displayed below.
                                     </p>
                                 </div>
                             </div>
 
-                            {balanceEntry && (
-                                <div className="mb-4 rounded-lg border border-[#dcebd9] bg-white p-4">
-                                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#849287]">
-                                        Available Balance
-                                    </p>
+                            <div className="mb-4 rounded-lg border border-[#dcebd9] bg-white p-4">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-[#849287]">
+                                    Available Balance
+                                </p>
 
-                                    <p className="mt-1 text-[26px] font-extrabold text-[#31563a]">
-                                        {formatValue(balanceEntry[1])}
-                                    </p>
-                                </div>
-                            )}
+                                <p className="mt-1 text-[26px] font-extrabold text-[#31563a]">
+                                    {currencySymbol}
+                                    {result.balance !== undefined &&
+                                    result.balance !== null
+                                        ? result.balance
+                                        : "N/A"}
+                                </p>
 
-                            {resultFields.length > 0 ? (
+                                {currencyCode && (
+                                    <p className="mt-1 text-[10px] text-[#849287]">
+                                        {currencyCode}
+                                    </p>
+                                )}
+                            </div>
+
+                            {displayFields.length > 0 ? (
                                 <div className="grid gap-3 sm:grid-cols-2">
-                                    {resultFields.map(([key, value]) => (
+                                    {displayFields.map((field, index) => (
                                         <div
-                                            key={key}
+                                            key={`${field.label}-${index}`}
                                             className="rounded-lg border border-[#e4ede1] bg-white p-3"
                                         >
                                             <p className="mb-1 text-[9px] font-bold uppercase tracking-wide text-[#8b9690]">
-                                                {formatLabel(key)}
+                                                {field.label}
                                             </p>
 
                                             <p className="break-words text-[13px] font-bold text-[#31563a]">
-                                                {formatValue(value)}
+                                                {field.value}
                                             </p>
                                         </div>
                                     ))}
                                 </div>
                             ) : (
                                 <p className="text-[11px] text-[#68816c]">
-                                    Balance response received, but no displayable
-                                    balance fields were returned.
+                                    Balance response received, but no additional
+                                    details were returned.
                                 </p>
                             )}
 
