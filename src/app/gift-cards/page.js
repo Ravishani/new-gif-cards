@@ -59,7 +59,7 @@ function ProductImage({ product, name }) {
                     alt={product?.images?.altText || name}
                     loading="lazy"
                     decoding="async"
-                    className="block h-full w-full rounded-lg object-contain p-1.5 sm:rounded-xl sm:p-2"
+                    className="block h-full w-full rounded-lg object-contain sm:rounded-xl "
                     onError={() => setImageError(true)}
                 />
             ) : (
