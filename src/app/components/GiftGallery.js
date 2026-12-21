@@ -67,7 +67,7 @@ const galleryItems = [
 
 export default function GiftGallery() {
     return (
-        <section className="relative overflow-hidden bg-[#F8F5EF] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+        <section className="relative overflow-hidden bg-[var(--website-background,#F8F5EF)] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
 
             <div className="mx-auto max-w-7xl">
 
@@ -75,21 +75,24 @@ export default function GiftGallery() {
 
                     <div className="max-w-2xl">
 
-                        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#B89559]/30 bg-white/70 px-3.5 py-2">
-                            <Sparkles size={13} className="text-[#B89559]" />
-                            <span className="text-[9px] font-bold uppercase tracking-[2.5px] text-[#8D6B38]">
+                        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_30%,transparent)] bg-[var(--website-surface,#FFFFFF)]/70 px-3.5 py-2">
+                            <Sparkles
+                                size={13}
+                                className="text-[var(--website-secondary,#B89559)]"
+                            />
+                            <span className="text-[9px] font-bold uppercase tracking-[2.5px] text-[var(--website-secondary,#B89559)]">
                                 The Tranzift Collection
                             </span>
                         </div>
 
-                        <h2 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-[#51232D] sm:text-3xl lg:text-[40px]">
+                        <h2 className="font-serif text-3xl font-semibold leading-tight tracking-tight text-[var(--website-primary,#51232D)] sm:text-3xl lg:text-[40px]">
                             Give More Than Gifts.
-                            <span className="mt-1 block italic text-[#B89559]">
+                            <span className="mt-1 block italic text-[var(--website-secondary,#B89559)]">
                                 Give Happiness.
                             </span>
                         </h2>
 
-                        <p className="mt-4 max-w-lg text-xs leading-6 text-[#756B65] sm:text-sm">
+                        <p className="mt-4 max-w-lg text-xs leading-6 text-[color-mix(in_srgb,var(--website-text,#35151D)_65%,transparent)] sm:text-sm">
                             Thoughtfully chosen gift cards for every personality,
                             every celebration and every little reason to smile.
                         </p>
@@ -98,7 +101,7 @@ export default function GiftGallery() {
 
                     <Link
                         href="/gift-cards"
-                        className="group inline-flex w-fit shrink-0 items-center gap-3 rounded-full border border-[#51232D]/15 bg-white px-5 py-3 text-xs font-semibold text-[#51232D] shadow-sm transition-all duration-300 hover:border-[#51232D] hover:bg-[#51232D] hover:text-white"
+                        className="group inline-flex w-fit shrink-0 items-center gap-3 rounded-full border border-[color-mix(in_srgb,var(--website-primary,#51232D)_20%,transparent)] bg-[var(--website-surface,#FFFFFF)] px-5 py-3 text-xs font-semibold text-[var(--website-primary,#51232D)] shadow-sm transition-all duration-300 hover:border-[var(--website-primary,#51232D)] hover:bg-[var(--website-primary,#51232D)] hover:text-white"
                     >
                         Explore All Gifts
                         <ArrowRight
@@ -115,7 +118,7 @@ export default function GiftGallery() {
                         <Link
                             href={item.link}
                             key={item.title}
-                            className={`group relative isolate block overflow-hidden rounded-2xl bg-[#E9DFD2] shadow-[0_5px_20px_rgba(81,35,45,0.06)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(81,35,45,0.15)] ${item.className}`}
+                            className={`group relative isolate block overflow-hidden rounded-2xl bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_15%,var(--website-background,#F8F5EF))] shadow-[0_5px_20px_color-mix(in_srgb,var(--website-primary,#51232D)_8%,transparent)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_18px_40px_color-mix(in_srgb,var(--website-primary,#51232D)_20%,transparent)] ${item.className}`}
                         >
 
                             <img
@@ -125,7 +128,7 @@ export default function GiftGallery() {
                                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-110"
                             />
 
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#211314]/90 via-[#211314]/20 to-black/5 transition-all duration-500 group-hover:from-[#51232D]/95 group-hover:via-[#51232D]/30" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/5 transition-all duration-500 group-hover:from-[var(--website-primary,#51232D)]/95 group-hover:via-[var(--website-primary,#51232D)]/35" />
 
                             <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 p-3 sm:p-4">
 
@@ -134,7 +137,7 @@ export default function GiftGallery() {
                                 </span>
 
                                 {item.offer && (
-                                    <span className="rounded-full bg-[#B89559] px-2.5 py-1.5 text-[8px] font-bold tracking-wider text-white shadow-lg sm:px-3 sm:text-[9px]">
+                                    <span className="rounded-full bg-[var(--website-secondary,#B89559)] px-2.5 py-1.5 text-[8px] font-bold tracking-wider text-white shadow-lg sm:px-3 sm:text-[9px]">
                                         {item.offer}
                                     </span>
                                 )}
@@ -149,33 +152,37 @@ export default function GiftGallery() {
 
                             <div className="absolute inset-x-0 bottom-0 z-10 p-3 sm:p-5 lg:p-6">
 
-                                <span className="mb-1.5 block font-serif text-[11px] italic tracking-wide text-[#DCC18F] sm:text-sm">
+                                <span className="mb-1.5 block font-serif text-[11px] italic tracking-wide text-[var(--website-accent,#DCC18F)] sm:text-sm">
                                     {item.subtitle}
                                 </span>
 
-                                <h3 className={`font-serif font-semibold leading-tight text-white transition-colors duration-300 group-hover:text-[#DCC18F] ${
-                                    item.featured
-                                        ? "text-2xl sm:text-3xl lg:text-[38px]"
-                                        : "text-base sm:text-xl lg:text-2xl"
-                                }`}>
+                                <h3
+                                    className={`font-serif font-semibold leading-tight text-white transition-colors duration-300 group-hover:text-[var(--website-accent,#DCC18F)] ${
+                                        item.featured
+                                            ? "text-2xl sm:text-3xl lg:text-[38px]"
+                                            : "text-base sm:text-xl lg:text-2xl"
+                                    }`}
+                                >
                                     {item.title}
                                 </h3>
 
-                                <p className={`mt-2 text-[10px] leading-4 text-white/80 sm:text-xs sm:leading-5 ${
-                                    item.featured
-                                        ? "max-w-sm sm:text-sm"
-                                        : "line-clamp-2"
-                                }`}>
+                                <p
+                                    className={`mt-2 text-[10px] leading-4 text-white/80 sm:text-xs sm:leading-5 ${
+                                        item.featured
+                                            ? "max-w-sm sm:text-sm"
+                                            : "line-clamp-2"
+                                    }`}
+                                >
                                     {item.description}
                                 </p>
 
-                                <div className="mt-3 flex items-center gap-2 text-[10px] font-bold text-[#DCC18F] sm:mt-5 sm:text-xs">
+                                <div className="mt-3 flex items-center gap-2 text-[10px] font-bold text-[var(--website-accent,#DCC18F)] sm:mt-5 sm:text-xs">
 
-                                    <span className="border-b border-[#DCC18F]/50 pb-1 transition-colors group-hover:border-[#DCC18F]">
+                                    <span className="border-b border-[color-mix(in_srgb,var(--website-accent,#DCC18F)_50%,transparent)] pb-1 transition-colors group-hover:border-[var(--website-accent,#DCC18F)]">
                                         {item.label}
                                     </span>
 
-                                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#DCC18F]/50 transition-all duration-300 group-hover:border-[#DCC18F] group-hover:bg-[#DCC18F] group-hover:text-[#51232D]">
+                                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--website-accent,#DCC18F)_50%,transparent)] transition-all duration-300 group-hover:border-[var(--website-accent,#DCC18F)] group-hover:bg-[var(--website-accent,#DCC18F)] group-hover:text-[var(--website-primary,#51232D)]">
                                         <ArrowUpRight size={14} />
                                     </span>
 
@@ -188,18 +195,21 @@ export default function GiftGallery() {
 
                 </div>
 
-                <div className="mt-8 flex flex-col items-center justify-center gap-3 border-t border-[#B89559]/20 pt-7 text-center sm:mt-10 sm:flex-row sm:gap-5">
+                <div className="mt-8 flex flex-col items-center justify-center gap-3 border-t border-[color-mix(in_srgb,var(--website-secondary,#B89559)_25%,transparent)] pt-7 text-center sm:mt-10 sm:flex-row sm:gap-5">
 
-                    <div className="flex items-center gap-2 text-[#51232D]">
-                        <Heart size={16} className="text-[#B89559]" />
+                    <div className="flex items-center gap-2 text-[var(--website-primary,#51232D)]">
+                        <Heart
+                            size={16}
+                            className="text-[var(--website-secondary,#B89559)]"
+                        />
                         <span className="font-serif text-sm font-semibold italic">
                             Made to make someone smile.
                         </span>
                     </div>
 
-                    <span className="hidden h-4 w-px bg-[#B89559]/40 sm:block" />
+                    <span className="hidden h-4 w-px bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_40%,transparent)] sm:block" />
 
-                    <p className="text-[10px] tracking-wide text-[#82766E] sm:text-xs">
+                    <p className="text-[10px] tracking-wide text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)] sm:text-xs">
                         Thoughtful gifting begins with Tranzift.
                     </p>
 
