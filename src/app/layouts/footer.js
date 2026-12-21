@@ -2,7 +2,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
 import {
     IconArrowUp,
     IconBrandFacebook,
@@ -19,30 +20,109 @@ import {
     IconArrowRight,
     IconHeart,
     IconCreditCard,
-    IconShoppingBag,
-    IconCake,
     IconConfetti,
-    IconWallet,
-    IconRosetteDiscountCheck,
-    IconTruckDelivery,
-    IconBrandAmazon,
     IconBuildingStore,
 } from "@tabler/icons-react";
 
-const giftCategories = [
-    { name: "Shopping Gift Cards", href: "/gift-cards?category=shopping" },
-    { name: "Fashion & Lifestyle", href: "/gift-cards?category=fashion" },
-    { name: "Food & Dining", href: "/gift-cards?category=food" },
-    { name: "Entertainment", href: "/gift-cards?category=entertainment" },
-    { name: "Travel & Experiences", href: "/gift-cards?category=travel" },
-];
+const API_URL = (
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+).replace(/\/+$/, "");
 
-const popularBrands = [
-    { name: "Amazon Gift Cards", href: "/gift-cards/amazon" },
-    { name: "Flipkart Gift Cards", href: "/gift-cards/flipkart" },
-    { name: "Myntra Gift Cards", href: "/gift-cards/myntra" },
-    { name: "Croma Gift Cards", href: "/gift-cards/croma" },
-    { name: "Explore All Brands", href: "/gift-cards" },
+const PRODUCTS_ENDPOINT = `${API_URL}/api/products`;
+const CATEGORIES_ENDPOINT = `${API_URL}/api/categories`;
+
+const extractData = (result, keys = []) => {
+    if (Array.isArray(result)) return result;
+
+    for (const key of keys) {
+        if (Array.isArray(result?.[key])) {
+            return result[key];
+        }
+    }
+
+    return [];
+};
+
+const normalizeSlug = (value) => {
+    return String(value || "")
+        .trim()
+        .toLowerCase()
+        .replace(/&/g, "and")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+};
+
+const isActive = (item) => {
+    if (
+        item.status === undefined ||
+        item.status === null ||
+        item.status === ""
+    ) {
+        return true;
+    }
+
+    return ["active", "1", "true"].includes(
+        String(item.status).toLowerCase()
+    );
+};
+
+const getCategoryName = (category) => {
+    return (
+        category.name ||
+        category.category_name ||
+        category.title ||
+        "Category"
+    );
+};
+
+const getCategorySlug = (category) => {
+    return normalizeSlug(
+        category.url ||
+        category.slug ||
+        category.category_slug ||
+        category.name ||
+        category.category_name ||
+        category.title
+    );
+};
+
+const getProductName = (product) => {
+    return (
+        product.name ||
+        product.product_name ||
+        "Gift Card"
+    );
+};
+
+const getProductUrl = (product) => {
+    return (
+        product.url ||
+        product.sku ||
+        product._id
+    );
+};
+
+const socials = [
+    {
+        label: "Facebook",
+        href: "#",
+        icon: <IconBrandFacebook size={17} />,
+    },
+    {
+        label: "Instagram",
+        href: "#",
+        icon: <IconBrandInstagram size={17} />,
+    },
+    {
+        label: "X",
+        href: "#",
+        icon: <IconBrandX size={16} />,
+    },
+    {
+        label: "YouTube",
+        href: "#",
+        icon: <IconBrandYoutube size={18} />,
+    },
 ];
 
 const occasions = [
@@ -61,64 +141,199 @@ const supportLinks = [
     { name: "Track Gift Card", href: "/track-order" },
 ];
 
-const socials = [
-    { label: "Facebook", href: "#", icon: <IconBrandFacebook size={17} /> },
-    { label: "Instagram", href: "#", icon: <IconBrandInstagram size={17} /> },
-    { label: "X", href: "#", icon: <IconBrandX size={16} /> },
-    { label: "YouTube", href: "#", icon: <IconBrandYoutube size={18} /> },
-];
-
 export default function Footer() {
     const [scrollProgress, setScrollProgress] = useState(0);
     const [email, setEmail] = useState("");
 
+    const [categories, setCategories] = useState([]);
+    const [products, setProducts] = useState([]);
+
+    const [footerLoading, setFooterLoading] = useState(true);
+
+    const fetchFooterData = useCallback(async (signal) => {
+        try {
+            const [categoriesResponse, productsResponse] =
+                await Promise.all([
+                    fetch(CATEGORIES_ENDPOINT, {
+                        method: "GET",
+                        headers: {
+                            Accept: "application/json",
+                        },
+                        cache: "no-store",
+                        signal,
+                    }),
+
+                    fetch(PRODUCTS_ENDPOINT, {
+                        method: "GET",
+                        headers: {
+                            Accept: "application/json",
+                        },
+                        cache: "no-store",
+                        signal,
+                    }),
+                ]);
+
+            const [categoryResult, productResult] =
+                await Promise.all([
+                    categoriesResponse.json(),
+                    productsResponse.json(),
+                ]);
+
+            if (
+                !categoriesResponse.ok ||
+                categoryResult.success === false
+            ) {
+                throw new Error(
+                    categoryResult.message || "Unable to load categories."
+                );
+            }
+
+            if (
+                !productsResponse.ok ||
+                productResult.success === false
+            ) {
+                throw new Error(
+                    productResult.message || "Unable to load products."
+                );
+            }
+
+            if (signal?.aborted) return;
+
+            const categoryList = extractData(categoryResult, [
+                "data",
+                "categories",
+            ]);
+
+            const productList = extractData(productResult, [
+                "data",
+                "products",
+            ]);
+
+            setCategories(
+                categoryList
+                    .filter(isActive)
+                    .filter((category) => getCategorySlug(category))
+            );
+
+            setProducts(
+                productList
+                    .filter(isActive)
+                    .filter((product) => getProductUrl(product))
+            );
+        } catch (error) {
+            if (error.name === "AbortError") return;
+
+            console.error("Footer API Error:", error);
+        } finally {
+            if (!signal?.aborted) {
+                setFooterLoading(false);
+            }
+        }
+    }, []);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        fetchFooterData(controller.signal);
+
+        return () => controller.abort();
+    }, [fetchFooterData]);
+
     useEffect(() => {
         const handleScroll = () => {
             const scrollTop = window.scrollY;
-            const documentHeight =
-                document.documentElement.scrollHeight - window.innerHeight;
 
-            const progress = documentHeight > 0
-                ? Math.min(100, Math.max(0, (scrollTop / documentHeight) * 100))
-                : 0;
+            const documentHeight =
+                document.documentElement.scrollHeight -
+                window.innerHeight;
+
+            const progress =
+                documentHeight > 0
+                    ? Math.min(
+                        100,
+                        Math.max(0, (scrollTop / documentHeight) * 100)
+                    )
+                    : 0;
 
             setScrollProgress(progress);
         };
 
         handleScroll();
 
-        window.addEventListener("scroll", handleScroll, { passive: true });
+        window.addEventListener("scroll", handleScroll, {
+            passive: true,
+        });
 
-        return () => window.removeEventListener("scroll", handleScroll);
+        return () => {
+            window.removeEventListener("scroll", handleScroll);
+        };
     }, []);
 
     const scrollToTop = () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth",
+        });
     };
 
     const handleSubscribe = (event) => {
         event.preventDefault();
 
         if (!email.trim()) return;
+
+        // Connect your newsletter subscription API here.
     };
+
+    const giftCategories = categories.slice(0, 5).map((category) => ({
+        name: getCategoryName(category),
+        href: `/categories/${getCategorySlug(category)}`,
+    }));
+
+    const popularBrands = [...products]
+        .sort((a, b) => {
+            const aFeatured =
+                a.featured === true ||
+                a.best_seller === true ||
+                a.bestSeller === true;
+
+            const bFeatured =
+                b.featured === true ||
+                b.best_seller === true ||
+                b.bestSeller === true;
+
+            return Number(bFeatured) - Number(aFeatured);
+        })
+        .slice(0, 4)
+        .map((product) => ({
+            name: `${getProductName(product)} Gift Card`,
+            href: `/gift-cards/${encodeURIComponent(getProductUrl(product))}`,
+        }));
+
+    popularBrands.push({
+        name: "Explore All Brands",
+        href: "/gift-cards",
+    });
 
     return (
         <footer className="relative isolate overflow-hidden bg-[#35151D] text-white">
 
             <div className="pointer-events-none absolute -left-40 -top-40 h-[450px] w-[450px] rounded-full bg-[#B89559]/15 blur-[140px]" />
+
             <div className="pointer-events-none absolute -right-40 top-1/4 h-[450px] w-[450px] rounded-full bg-[#DCC18F]/10 blur-[140px]" />
+
             <div className="pointer-events-none absolute bottom-0 left-1/3 h-[250px] w-[450px] rounded-full bg-[#B89559]/10 blur-[120px]" />
 
             <div className="relative mx-auto max-w-[1480px] px-5 sm:px-7 lg:px-10 xl:px-12">
-
-             
 
                 {/* Main Footer */}
                 <div className="grid gap-10 py-12 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.35fr_1fr_1fr_0.95fr_1.2fr] lg:gap-8 lg:py-14">
 
                     {/* Brand */}
                     <div>
-                        <Link href="/" className="group inline-flex items-center gap-3">
+                        <Link
+                            href="/"
+                            className="group inline-flex items-center gap-3"
+                        >
                             <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#B89559] text-white shadow-[0_8px_30px_rgba(184,149,89,0.2)] transition duration-300 group-hover:rotate-[-8deg] group-hover:scale-105">
                                 <IconGift size={27} stroke={1.7} />
                             </span>
@@ -127,6 +342,7 @@ export default function Footer() {
                                 <span className="block text-[27px] font-black leading-none tracking-[-0.06em] text-white">
                                     Tranzift
                                 </span>
+
                                 <span className="mt-1.5 block text-[8px] font-bold uppercase tracking-[0.27em] text-[#DCC18F]">
                                     Thoughtful Gifting
                                 </span>
@@ -154,26 +370,29 @@ export default function Footer() {
 
                         <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#DCC18F]/20 bg-[#DCC18F]/[0.07] px-3 py-2">
                             <IconHeart size={13} className="text-[#DCC18F]" />
+
                             <span className="text-[10px] font-semibold tracking-wide text-white/65">
                                 A little gift, a lot of happiness
                             </span>
                         </div>
                     </div>
 
-                    {/* Categories */}
+                    {/* Dynamic Categories */}
                     <FooterColumn
                         title="Gift Categories"
                         subtitle="Find the perfect gift"
                         links={giftCategories}
                         icon={<IconGift size={15} />}
+                        loading={footerLoading}
                     />
 
-                    {/* Popular Brands */}
+                    {/* Dynamic Products */}
                     <FooterColumn
                         title="Popular Brands"
                         subtitle="Gifts they will love"
                         links={popularBrands}
                         icon={<IconBuildingStore size={15} />}
+                        loading={footerLoading}
                     />
 
                     {/* Occasions */}
@@ -205,12 +424,17 @@ export default function Footer() {
 
                         <form onSubmit={handleSubscribe}>
                             <div className="flex h-[52px] items-center rounded-lg border border-white/15 bg-white/[0.06] p-1 transition-all focus-within:border-[#DCC18F] focus-within:bg-white/[0.09]">
-                                <IconMail size={17} className="ml-3 shrink-0 text-[#DCC18F]" />
+                                <IconMail
+                                    size={17}
+                                    className="ml-3 shrink-0 text-[#DCC18F]"
+                                />
 
                                 <input
                                     type="email"
                                     value={email}
-                                    onChange={(event) => setEmail(event.target.value)}
+                                    onChange={(event) =>
+                                        setEmail(event.target.value)
+                                    }
                                     placeholder="Your email address"
                                     required
                                     className="h-full min-w-0 flex-1 bg-transparent px-3 text-[12px] text-white outline-none placeholder:text-white/40"
@@ -227,7 +451,10 @@ export default function Footer() {
                         </form>
 
                         <div className="mt-3 flex items-center gap-2 text-[10px] text-white/45">
-                            <IconShieldCheck size={14} className="text-[#DCC18F]" />
+                            <IconShieldCheck
+                                size={14}
+                                className="text-[#DCC18F]"
+                            />
                             No spam. Unsubscribe anytime.
                         </div>
 
@@ -314,16 +541,31 @@ export default function Footer() {
                         </p>
 
                         <div className="flex flex-wrap gap-x-5 gap-y-3">
-                            <Link href="/gift-cards" className="text-[11px] text-white/55 transition hover:text-[#DCC18F]">
+                            <Link
+                                href="/gift-cards"
+                                className="text-[11px] text-white/55 transition hover:text-[#DCC18F]"
+                            >
                                 Buy Gift Cards
                             </Link>
-                            <Link href="/gift-cards" className="text-[11px] text-white/55 transition hover:text-[#DCC18F]">
+
+                            <Link
+                                href="/gift-cards"
+                                className="text-[11px] text-white/55 transition hover:text-[#DCC18F]"
+                            >
                                 Digital Gift Cards
                             </Link>
-                            <Link href="/corporate-gifting" className="text-[11px] text-white/55 transition hover:text-[#DCC18F]">
+
+                            <Link
+                                href="/corporate-gifting"
+                                className="text-[11px] text-white/55 transition hover:text-[#DCC18F]"
+                            >
                                 Business Gifting
                             </Link>
-                            <Link href="/gift-cards" className="text-[11px] text-white/55 transition hover:text-[#DCC18F]">
+
+                            <Link
+                                href="/gift-cards"
+                                className="text-[11px] text-white/55 transition hover:text-[#DCC18F]"
+                            >
                                 Gift Card Offers
                             </Link>
                         </div>
@@ -393,7 +635,10 @@ export default function Footer() {
                         : "invisible translate-y-5 opacity-0"
                 }`}
             >
-                <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 52 52">
+                <svg
+                    className="absolute inset-0 h-full w-full -rotate-90"
+                    viewBox="0 0 52 52"
+                >
                     <circle
                         cx="26"
                         cy="26"
@@ -412,7 +657,10 @@ export default function Footer() {
                         strokeWidth="2.5"
                         strokeLinecap="round"
                         strokeDasharray={2 * Math.PI * 22}
-                        strokeDashoffset={2 * Math.PI * 22 - (scrollProgress / 100) * (2 * Math.PI * 22)}
+                        strokeDashoffset={
+                            2 * Math.PI * 22 -
+                            (scrollProgress / 100) * (2 * Math.PI * 22)
+                        }
                         className="transition-[stroke-dashoffset] duration-150"
                     />
                 </svg>
@@ -429,7 +677,13 @@ export default function Footer() {
     );
 }
 
-function FooterColumn({ title, subtitle, links, icon }) {
+function FooterColumn({
+    title,
+    subtitle,
+    links,
+    icon,
+    loading = false,
+}) {
     return (
         <div>
             <div className="flex items-center gap-2">
@@ -447,21 +701,33 @@ function FooterColumn({ title, subtitle, links, icon }) {
             </p>
 
             <ul className="mt-5 space-y-3.5">
-                {links.map((item) => (
-                    <li key={item.name}>
-                        <Link
-                            href={item.href}
-                            className="group inline-flex items-center gap-2 text-[12px] font-medium text-white/60 transition-all duration-300 hover:translate-x-1 hover:text-[#DCC18F]"
-                        >
-                            <span>{item.name}</span>
+                {loading ? (
+                    [1, 2, 3, 4, 5].map((item) => (
+                        <li key={item}>
+                            <div className="h-3 w-28 animate-pulse rounded bg-white/10" />
+                        </li>
+                    ))
+                ) : links.length > 0 ? (
+                    links.map((item) => (
+                        <li key={`${item.name}-${item.href}`}>
+                            <Link
+                                href={item.href}
+                                className="group inline-flex items-center gap-2 text-[12px] font-medium text-white/60 transition-all duration-300 hover:translate-x-1 hover:text-[#DCC18F]"
+                            >
+                                <span>{item.name}</span>
 
-                            <IconChevronRight
-                                size={13}
-                                className="translate-x-[-4px] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
-                            />
-                        </Link>
+                                <IconChevronRight
+                                    size={13}
+                                    className="translate-x-[-4px] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+                                />
+                            </Link>
+                        </li>
+                    ))
+                ) : (
+                    <li className="text-[11px] text-white/40">
+                        No items available
                     </li>
-                ))}
+                )}
             </ul>
         </div>
     );

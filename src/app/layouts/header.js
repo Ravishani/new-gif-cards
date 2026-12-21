@@ -21,12 +21,11 @@ import {
     ArrowUpRight,
     ShieldCheck,
     Star,
-    Package,
     LogIn,
     UserPlus,
-    Settings,
     LogOut,
     LoaderCircle,
+    Package,
 } from "lucide-react";
 
 import CartDropdown from "../components/CartDropdown";
@@ -36,132 +35,64 @@ const API_URL = (
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
 ).replace(/\/+$/, "");
 
-const giftCardItems = [
-    {
-        title: "Fashion & Lifestyle",
-        description: "Style, fashion and everyday favourites",
-        href: "/gift-cards/fashion",
-        icon: Gem,
-    },
-    {
-        title: "Food & Dining",
-        description: "Delicious moments and dining experiences",
-        href: "/gift-cards/food",
-        icon: Heart,
-    },
-    {
-        title: "Beauty & Wellness",
-        description: "A little care, a lot of happiness",
-        href: "/gift-cards/beauty",
-        icon: Flower2,
-    },
-    {
-        title: "Travel & Experiences",
-        description: "Memories worth travelling for",
-        href: "/gift-cards/travel",
-        icon: PartyPopper,
-    },
-];
-
-const categoryItems = [
-    {
-        title: "Birthday Gifts",
-        description: "Make their special day brighter",
-        href: "/categories/birthday",
-        icon: Cake,
-    },
-    {
-        title: "Anniversary",
-        description: "Celebrate love and togetherness",
-        href: "/categories/anniversary",
-        icon: Heart,
-    },
-    {
-        title: "For Her",
-        description: "Thoughtful surprises for her",
-        href: "/categories/for-her",
-        icon: Flower2,
-    },
-    {
-        title: "For Him",
-        description: "Something special for him",
-        href: "/categories/for-him",
-        icon: Gift,
-    },
-    {
-        title: "Wedding",
-        description: "Celebrate their new beginning",
-        href: "/categories/wedding",
-        icon: Gem,
-    },
-    {
-        title: "New Arrivals",
-        description: "Discover something wonderful",
-        href: "/categories/new-arrivals",
-        icon: Sparkles,
-    },
-];
+const API_BASE = `${API_URL}/api`;
 
 const occasions = [
-    {
-        title: "Birthday",
-        href: "/occasions/birthday",
-        icon: Cake,
-    },
-    {
-        title: "Anniversary",
-        href: "/occasions/anniversary",
-        icon: Heart,
-    },
-    {
-        title: "Wedding",
-        href: "/occasions/wedding",
-        icon: Gem,
-    },
-    {
-        title: "Festivals",
-        href: "/occasions/festivals",
-        icon: PartyPopper,
-    },
+    { title: "Birthday", href: "/occasions/birthday", icon: Cake },
+    { title: "Anniversary", href: "/occasions/anniversary", icon: Heart },
+    { title: "Wedding", href: "/occasions/wedding", icon: Gem },
+    { title: "Festivals", href: "/occasions/festivals", icon: PartyPopper },
 ];
-
-const desktopMenus = {
-    "Gift Cards": {
-        eyebrow: "THE GIFT COLLECTION",
-        heading: "A gift for every kind of joy.",
-        description:
-            "Explore thoughtful gift cards from brands they already love.",
-        items: giftCardItems,
-        featuredTitle: "The perfect gift, every time.",
-        featuredDescription:
-            "Let them choose something they truly love.",
-        featuredLink: "/gift-cards",
-        featuredLabel: "Explore Gift Cards",
-        icon: Gift,
-    },
-    Categories: {
-        eyebrow: "EXPLORE BY CATEGORY",
-        heading: "Find something meaningful.",
-        description:
-            "From little surprises to unforgettable celebrations.",
-        items: categoryItems,
-        featuredTitle: "Make every moment special.",
-        featuredDescription:
-            "Discover thoughtful picks for every occasion.",
-        featuredLink: "/categories",
-        featuredLabel: "View All Categories",
-        icon: Sparkles,
-    },
-};
 
 const customerLinks = [
-    {
-        title: "My Profile",
-        href: "/profile",
-        icon: UserRound,
-    },
-   
+    { title: "My Profile", href: "/profile", icon: UserRound },
 ];
+
+const getArray = (data) => {
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data?.data)) return data.data;
+    if (Array.isArray(data?.products)) return data.products;
+    if (Array.isArray(data?.categories)) return data.categories;
+    if (Array.isArray(data?.results)) return data.results;
+    if (Array.isArray(data?.data?.products)) return data.data.products;
+    if (Array.isArray(data?.data?.categories)) return data.data.categories;
+    if (Array.isArray(data?.results?.products)) return data.results.products;
+    return [];
+};
+
+const getProductName = (item) =>
+    item?.product_name ||
+    item?.name ||
+    item?.title ||
+    item?.product?.name ||
+    "Gift Card";
+
+const getProductImage = (item) =>
+    item?.brand_logo ||
+    item?.image ||
+    item?.product_image ||
+    item?.product?.brand_logo ||
+    item?.product?.image ||
+    "";
+
+const getProductSlug = (item) =>
+    item?.url ||
+    item?.slug ||
+    item?.sku ||
+    item?._id;
+
+const getCategoryName = (item) =>
+    item?.category_name ||
+    item?.name ||
+    item?.title ||
+    item?.category ||
+    "Category";
+
+const getCategorySlug = (item) =>
+    item?.slug ||
+    item?.url ||
+    item?.category_slug ||
+    item?._id;
 
 export default function Header({
     cartItems = [],
@@ -180,6 +111,11 @@ export default function Header({
     const [authChecking, setAuthChecking] = useState(true);
     const [logoutLoading, setLogoutLoading] = useState(false);
 
+    const [products, setProducts] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [productsLoading, setProductsLoading] = useState(true);
+    const [categoriesLoading, setCategoriesLoading] = useState(true);
+
     const searchRef = useRef(null);
     const searchInputRef = useRef(null);
     const accountRef = useRef(null);
@@ -189,9 +125,7 @@ export default function Header({
         setActiveSubmenu(null);
     };
 
-    const closeAuth = () => {
-        setIsAuthOpen(false);
-    };
+    const closeAuth = () => setIsAuthOpen(false);
 
     const openAuth = (mode) => {
         setAuthMode(mode);
@@ -201,6 +135,140 @@ export default function Header({
         setActiveSubmenu(null);
         setSearchOpen(false);
         setActiveDesktopMenu(null);
+    };
+
+    // Fetch all gift card products and categories
+    useEffect(() => {
+        let cancelled = false;
+
+        const fetchProducts = async () => {
+            try {
+                setProductsLoading(true);
+
+                const response = await fetch(`${API_BASE}/products`, {
+                    method: "GET",
+                    headers: { Accept: "application/json" },
+                    cache: "no-store",
+                });
+
+                const data = await response.json().catch(() => null);
+
+                if (!response.ok) {
+                    throw new Error(data?.message || "Unable to load products");
+                }
+
+                const list = getArray(data);
+
+                if (!cancelled) {
+                    setProducts(
+                        list.filter((item) => getProductSlug(item))
+                    );
+                }
+            } catch (error) {
+                console.error("Header products error:", error);
+                if (!cancelled) setProducts([]);
+            } finally {
+                if (!cancelled) setProductsLoading(false);
+            }
+        };
+
+        const fetchCategories = async () => {
+            try {
+                setCategoriesLoading(true);
+
+                const response = await fetch(`${API_BASE}/categories`, {
+                    method: "GET",
+                    headers: { Accept: "application/json" },
+                    cache: "no-store",
+                });
+
+                const data = await response.json().catch(() => null);
+
+                if (!response.ok) {
+                    throw new Error(data?.message || "Unable to load categories");
+                }
+
+                const list = getArray(data);
+
+                if (!cancelled) {
+                    setCategories(
+                        list.filter((item) => getCategorySlug(item))
+                    );
+                }
+            } catch (error) {
+                console.error("Header categories error:", error);
+                if (!cancelled) setCategories([]);
+            } finally {
+                if (!cancelled) setCategoriesLoading(false);
+            }
+        };
+
+        fetchProducts();
+        fetchCategories();
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    const giftCardItems = products.map((item) => ({
+        title: getProductName(item),
+        description:
+            item?.description ||
+            item?.short_description ||
+            item?.brand_name ||
+            "Explore this gift card",
+        image: getProductImage(item),
+        href: `/gift-cards/${encodeURIComponent(getProductSlug(item))}`,
+        original: item,
+    }));
+
+    const categoryItems = categories.map((item) => ({
+        title: getCategoryName(item),
+        description:
+            item?.description ||
+            item?.short_description ||
+            "Explore this category",
+        image:
+            item?.image ||
+            item?.category_image ||
+            item?.icon ||
+            "",
+        href: `/categories/${encodeURIComponent(getCategorySlug(item))}`,
+        original: item,
+    }));
+
+    const desktopMenus = {
+        "Gift Cards": {
+            eyebrow: "THE GIFT COLLECTION",
+            heading: "A gift for every kind of joy.",
+            description:
+                "Explore thoughtful gift cards from brands they already love.",
+            items: giftCardItems,
+            loading: productsLoading,
+            featuredTitle: "The perfect gift, every time.",
+            featuredDescription:
+                "Let them choose something they truly love.",
+            featuredLink: "/gift-cards",
+            featuredLabel: "Explore Gift Cards",
+            icon: Gift,
+            emptyText: "No gift cards available right now.",
+        },
+        Categories: {
+            eyebrow: "EXPLORE BY CATEGORY",
+            heading: "Find something meaningful.",
+            description:
+                "From little surprises to unforgettable celebrations.",
+            items: categoryItems,
+            loading: categoriesLoading,
+            featuredTitle: "Make every moment special.",
+            featuredDescription:
+                "Discover thoughtful picks for every occasion.",
+            featuredLink: "/categories",
+            featuredLabel: "View All Categories",
+            icon: Sparkles,
+            emptyText: "No categories available right now.",
+        },
     };
 
     const normalizeCustomer = (user) => {
@@ -231,13 +299,11 @@ export default function Header({
         const verifySession = async () => {
             try {
                 const response = await fetch(
-                    `${API_URL}/api/auth/profile`,
+                    `${API_BASE}/auth/profile`,
                     {
                         method: "GET",
                         credentials: "include",
-                        headers: {
-                            Accept: "application/json",
-                        },
+                        headers: { Accept: "application/json" },
                         cache: "no-store",
                     }
                 );
@@ -245,9 +311,7 @@ export default function Header({
                 const data = await response.json().catch(() => null);
 
                 if (!response.ok || !data?.status) {
-                    if (!cancelled) {
-                        clearCustomerSession();
-                    }
+                    if (!cancelled) clearCustomerSession();
                     return;
                 }
 
@@ -259,22 +323,13 @@ export default function Header({
 
                 const customer = normalizeCustomer(profileUser);
 
-                if (!cancelled) {
-                    setLoggedInUser(customer);
-                }
+                if (!cancelled) setLoggedInUser(customer);
             } catch (error) {
-                console.error(
-                    "Authentication verification error:",
-                    error
-                );
+                console.error("Authentication verification error:", error);
 
-                if (!cancelled) {
-                    clearCustomerSession();
-                }
+                if (!cancelled) clearCustomerSession();
             } finally {
-                if (!cancelled) {
-                    setAuthChecking(false);
-                }
+                if (!cancelled) setAuthChecking(false);
             }
         };
 
@@ -291,16 +346,11 @@ export default function Header({
         setLogoutLoading(true);
 
         try {
-            const response = await fetch(
-                `${API_URL}/api/auth/logout`,
-                {
-                    method: "POST",
-                    credentials: "include",
-                    headers: {
-                        Accept: "application/json",
-                    },
-                }
-            );
+            const response = await fetch(`${API_BASE}/auth/logout`, {
+                method: "POST",
+                credentials: "include",
+                headers: { Accept: "application/json" },
+            });
 
             if (!response.ok) {
                 console.error("Logout request failed.");
@@ -394,6 +444,45 @@ export default function Header({
         }
     };
 
+    const renderMenuItem = (item, onClick) => (
+        <Link
+            key={item.href}
+            href={item.href}
+            onClick={onClick}
+            className="group flex min-w-0 items-center gap-3 rounded-lg border border-transparent p-2.5 transition hover:border-[#eee2d8] hover:bg-[#fcf9f6]"
+        >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#f0e8e2] bg-[#f8f1eb] text-[#95684d]">
+                {item.image ? (
+                    <img
+                        src={item.image}
+                        alt={item.title}
+                        className="h-full w-full object-contain p-1"
+                        loading="lazy"
+                    />
+                ) : (
+                    <Gift size={19} strokeWidth={1.6} />
+                )}
+            </span>
+
+            <span className="min-w-0 flex-1">
+                <span className="block truncate text-[11px] font-semibold text-[#51232d] transition group-hover:text-[#a77d55]">
+                    {item.title}
+                </span>
+
+                {item.description && (
+                    <span className="mt-1 block truncate text-[9px] text-[#9a8981]">
+                        {item.description}
+                    </span>
+                )}
+            </span>
+
+            <ChevronRight
+                size={14}
+                className="shrink-0 text-[#b6a49a] transition group-hover:text-[#a77d55]"
+            />
+        </Link>
+    );
+
     const renderMegaMenu = (menuName) => {
         const menu = desktopMenus[menuName];
 
@@ -403,7 +492,7 @@ export default function Header({
 
         return (
             <div
-                className="absolute left-1/2 top-full z-50 w-[760px] max-w-[calc(100vw-32px)] -translate-x-1/2 pt-4"
+                className="absolute left-1/2 top-full z-50 w-[850px] max-w-[calc(100vw-32px)] -translate-x-1/2 pt-4"
                 onMouseEnter={() => setActiveDesktopMenu(menuName)}
             >
                 <div className="overflow-hidden rounded-xl border border-[#e9ded4] bg-white shadow-[0_18px_55px_rgba(50,25,25,0.14)] animate-in fade-in slide-in-from-top-2 duration-200">
@@ -456,11 +545,15 @@ export default function Header({
                             <div className="mb-4 flex items-center justify-between">
                                 <div>
                                     <p className="text-[13px] font-semibold text-[#51232d]">
-                                        Explore Collection
+                                        {menuName === "Gift Cards"
+                                            ? "All Gift Cards"
+                                            : "Explore Categories"}
                                     </p>
 
                                     <p className="mt-1 text-[10px] text-[#998780]">
-                                        Thoughtful picks, made for every moment
+                                        {menuName === "Gift Cards"
+                                            ? "Choose from our available gift cards"
+                                            : "Find the perfect category for every moment"}
                                     </p>
                                 </div>
 
@@ -474,34 +567,27 @@ export default function Header({
                                 </Link>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-                                {menu.items.map((item) => {
-                                    const ItemIcon = item.icon;
-
-                                    return (
-                                        <Link
-                                            key={item.title}
-                                            href={item.href}
-                                            onClick={() => setActiveDesktopMenu(null)}
-                                            className="group flex items-start gap-3 rounded-lg border border-transparent p-3 transition hover:border-[#eee2d8] hover:bg-[#fcf9f6]"
-                                        >
-                                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f8f1eb] text-[#95684d] transition group-hover:bg-[#51232d] group-hover:text-white">
-                                                <ItemIcon size={17} strokeWidth={1.6} />
-                                            </span>
-
-                                            <span className="min-w-0">
-                                                <span className="block text-[11px] font-semibold text-[#51232d] transition group-hover:text-[#a77d55]">
-                                                    {item.title}
-                                                </span>
-
-                                                <span className="mt-1 block text-[9px] leading-4 text-[#9a8981]">
-                                                    {item.description}
-                                                </span>
-                                            </span>
-                                        </Link>
-                                    );
-                                })}
-                            </div>
+                            {menu.loading ? (
+                                <div className="flex min-h-[190px] items-center justify-center gap-2 text-[11px] text-[#998780]">
+                                    <LoaderCircle size={17} className="animate-spin" />
+                                    Loading {menuName.toLowerCase()}...
+                                </div>
+                            ) : menu.items.length > 0 ? (
+                                <div className="grid max-h-[340px] grid-cols-2 gap-x-3 gap-y-2 overflow-y-auto pr-1">
+                                    {menu.items.map((item) =>
+                                        renderMenuItem(item, () =>
+                                            setActiveDesktopMenu(null)
+                                        )
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="flex min-h-[190px] flex-col items-center justify-center text-center">
+                                    <Package size={25} className="text-[#c4aa91]" />
+                                    <p className="mt-3 text-[11px] font-medium text-[#806e67]">
+                                        {menu.emptyText}
+                                    </p>
+                                </div>
+                            )}
 
                             <div className="mt-5 flex items-center justify-between border-t border-[#f0e8e2] pt-4">
                                 <div className="flex items-center gap-2 text-[10px] text-[#8c7c74]">
@@ -527,6 +613,13 @@ export default function Header({
             Categories: categoryItems,
             Occasions: occasions,
         };
+
+        const loading =
+            activeSubmenu === "Gift Cards"
+                ? productsLoading
+                : activeSubmenu === "Categories"
+                    ? categoriesLoading
+                    : false;
 
         const items = menuItems[activeSubmenu] || [];
 
@@ -557,38 +650,60 @@ export default function Header({
                         Browse Collection
                     </p>
 
-                    <div className="space-y-2">
-                        {items.map((item) => {
-                            const ItemIcon = item.icon;
+                    {loading ? (
+                        <div className="flex items-center justify-center gap-2 py-12 text-[11px] text-[#998780]">
+                            <LoaderCircle size={17} className="animate-spin" />
+                            Loading...
+                        </div>
+                    ) : items.length > 0 ? (
+                        <div className="space-y-2">
+                            {items.map((item) => {
+                                const ItemIcon = item.icon;
 
-                            return (
-                                <Link
-                                    key={item.title}
-                                    href={item.href}
-                                    onClick={closeMobileMenu}
-                                    className="flex items-center gap-3 rounded-xl border border-[#f0e8e2] p-3 transition hover:bg-[#faf6f2]"
-                                >
-                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#f8f1eb] text-[#95684d]">
-                                        <ItemIcon size={18} />
-                                    </span>
-
-                                    <span className="min-w-0 flex-1">
-                                        <span className="block text-[12px] font-semibold text-[#51232d]">
-                                            {item.title}
+                                return (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        onClick={closeMobileMenu}
+                                        className="flex items-center gap-3 rounded-xl border border-[#f0e8e2] p-3 transition hover:bg-[#faf6f2]"
+                                    >
+                                        <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#f8f1eb] text-[#95684d]">
+                                            {item.image ? (
+                                                <img
+                                                    src={item.image}
+                                                    alt={item.title}
+                                                    className="h-full w-full object-contain p-1"
+                                                    loading="lazy"
+                                                />
+                                            ) : ItemIcon ? (
+                                                <ItemIcon size={18} />
+                                            ) : (
+                                                <Gift size={18} />
+                                            )}
                                         </span>
 
-                                        {item.description && (
-                                            <span className="mt-1 block text-[10px] text-[#9a8981]">
-                                                {item.description}
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block text-[12px] font-semibold text-[#51232d]">
+                                                {item.title}
                                             </span>
-                                        )}
-                                    </span>
 
-                                    <ChevronRight size={16} className="text-[#b18a68]" />
-                                </Link>
-                            );
-                        })}
-                    </div>
+                                            {item.description && (
+                                                <span className="mt-1 block truncate text-[10px] text-[#9a8981]">
+                                                    {item.description}
+                                                </span>
+                                            )}
+                                        </span>
+
+                                        <ChevronRight size={16} className="text-[#b18a68]" />
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <p className="py-10 text-center text-[11px] text-[#998780]">
+                            No items available right now.
+                        </p>
+                    )}
                 </div>
             </div>
         );
@@ -605,7 +720,6 @@ export default function Header({
                         href={item.href}
                         onClick={() => {
                             setAccountOpen(false);
-
                             if (mobile) closeMobileMenu();
                         }}
                         className={

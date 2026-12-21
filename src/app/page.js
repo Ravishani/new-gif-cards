@@ -4,6 +4,7 @@ import Banner from "./components/banner";
 import GiftCardProducts from "./components/GiftCardProducts";
 import Slider from "./components/slider";
 import GiftGallery from "./components/GiftGallery";
+import Bill from "./components/bill";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
   <Slider/>
   <GiftCardProducts/>
   <GiftGallery/>
+  <Bill/>
   </>
   );
 }
