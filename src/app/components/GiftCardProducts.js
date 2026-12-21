@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -115,18 +116,18 @@ function ProductImage({ product, name }) {
     }, [product?._id, product?.sku, image]);
 
     return (
-        <div className="relative w-full overflow-hidden rounded-lg bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_12%,var(--website-background,#F8F5EF))] sm:rounded-xl">
+        <div className="relative h-[125px] w-full overflow-hidden rounded-lg bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_12%,var(--website-background,#F8F5EF))] sm:h-[155px] sm:rounded-xl lg:h-[175px]">
             {image && !imageError ? (
                 <img
                     src={image}
                     alt={product?.images?.altText || name}
                     loading="lazy"
                     decoding="async"
-                    className="block h-auto w-full rounded-[5px]"
+                    className="block h-full w-full rounded-lg object-contain p-1.5 sm:rounded-xl sm:p-2"
                     onError={() => setImageError(true)}
                 />
             ) : (
-                <div className="flex min-h-[150px] w-full flex-col items-center justify-center rounded-lg bg-[linear-gradient(135deg,var(--website-background,#F8F5EF),color-mix(in_srgb,var(--website-secondary,#B89559)_35%,white))] text-[var(--website-primary,#51232D)] sm:min-h-[180px]">
+                <div className="flex h-full w-full flex-col items-center justify-center rounded-lg bg-[linear-gradient(135deg,var(--website-background,#F8F5EF),color-mix(in_srgb,var(--website-secondary,#B89559)_35%,white))] text-[var(--website-primary,#51232D)]">
                     <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_45%,transparent)] bg-white/50 sm:h-12 sm:w-12">
                         <Gift size={23} strokeWidth={1.3} />
                     </div>
@@ -423,7 +424,7 @@ export default function GiftCardProducts() {
                                 key={item}
                                 className="animate-pulse overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_20%,white)] bg-[var(--website-surface,#FFFFFF)] p-2 sm:rounded-2xl sm:p-3"
                             >
-                                <div className="aspect-[4/3] rounded-lg bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_12%,white)]" />
+                                <div className="h-[125px] rounded-lg bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_12%,white)] sm:h-[155px] lg:h-[175px]" />
 
                                 <div className="mx-auto mt-4 h-3 w-3/4 rounded bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_10%,white)]" />
                             </div>
@@ -542,6 +543,7 @@ export default function GiftCardProducts() {
                                     <SwiperSlide key={id}>
                                         <Link
                                             href={href}
+                                            title={name}
                                             className="group block min-w-0 text-center"
                                         >
                                             <div className="h-full overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_22%,white)] bg-[var(--website-surface,#FFFFFF)] p-2 shadow-[0_3px_12px_rgba(81,35,45,0.04)] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-[var(--website-accent,#DCC18F)] group-hover:shadow-[0_10px_24px_rgba(81,35,45,0.10)] sm:rounded-2xl sm:p-3">
@@ -551,7 +553,10 @@ export default function GiftCardProducts() {
                                                 />
 
                                                 <div className="px-1 pb-1 pt-2.5 sm:pt-3">
-                                                    <h3 className="line-clamp-2 text-[11px] font-semibold leading-4 text-[var(--website-text,#35151D)] transition-colors duration-300 group-hover:text-[var(--website-primary,#51232D)] sm:text-sm sm:leading-5">
+                                                    <h3
+                                                        title={name}
+                                                        className="h-5 truncate whitespace-nowrap text-[10px] font-semibold leading-5 text-[var(--website-text,#35151D)] transition-colors duration-300 group-hover:text-[var(--website-primary,#51232D)] sm:h-6 sm:text-xs sm:leading-6 lg:text-sm"
+                                                    >
                                                         {name}
                                                     </h3>
 
@@ -613,8 +618,6 @@ export default function GiftCardProducts() {
                     </div>
                 )}
             </div>
-
-          
         </section>
     );
 }

@@ -8,7 +8,6 @@ import {
     Gift,
     Sparkles,
     ShoppingBag,
-    Heart,
     Zap,
     ShieldCheck,
     Star,
@@ -24,7 +23,8 @@ const API_URL = API_BASE.endsWith("/api")
 
 const API_ORIGIN = API_URL.replace(/\/api$/, "");
 
-const SITE_SETTINGS_ENDPOINT = `${API_URL}/website-colors`;
+const SITE_SETTINGS_ENDPOINT = `${API_URL}/site-settings`;
+const WEBSITE_COLORS_ENDPOINT = `${API_URL}/website-colors`;
 
 const defaultSettings = {
     siteName: "Tranzift",
@@ -43,13 +43,29 @@ const defaultSettings = {
 };
 
 const getImageUrl = (path) => {
-    if (!path || typeof path !== "string") return "";
+    if (!path) return "";
 
-    const imagePath = path.trim();
+    let imagePath = path;
+
+    if (typeof imagePath === "object") {
+        imagePath =
+            imagePath.url ||
+            imagePath.path ||
+            imagePath.secure_url ||
+            imagePath.filename ||
+            imagePath.file ||
+            "";
+    }
+
+    if (typeof imagePath !== "string") return "";
+
+    imagePath = imagePath.trim();
 
     if (!imagePath) return "";
 
-    if (/^https?:\/\//i.test(imagePath)) return imagePath;
+    if (/^https?:\/\//i.test(imagePath)) {
+        return imagePath;
+    }
 
     return `${API_ORIGIN}${imagePath.startsWith("/") ? imagePath : `/${imagePath}`}`;
 };
@@ -64,6 +80,17 @@ const safeLink = (value, fallback) => {
     return link;
 };
 
+const extractSettings = (result) =>
+    result?.data?.settings ||
+    result?.data?.siteSettings ||
+    result?.data?.websiteColors ||
+    result?.settings ||
+    result?.siteSettings ||
+    result?.websiteColors ||
+    result?.data ||
+    result ||
+    {};
+
 export default function Banner() {
     const [settings, setSettings] = useState(defaultSettings);
     const [loading, setLoading] = useState(true);
@@ -71,34 +98,60 @@ export default function Banner() {
 
     const fetchSettings = useCallback(async (signal) => {
         try {
-            const response = await fetch(SITE_SETTINGS_ENDPOINT, {
-                method: "GET",
-                headers: {
-                    Accept: "application/json",
-                },
-                cache: "no-store",
-                signal,
-            });
+            const [siteResponse, colorResponse] = await Promise.all([
+                fetch(SITE_SETTINGS_ENDPOINT, {
+                    method: "GET",
+                    headers: {
+                        Accept: "application/json",
+                    },
+                    credentials: "include",
+                    cache: "no-store",
+                    signal,
+                }),
+                fetch(WEBSITE_COLORS_ENDPOINT, {
+                    method: "GET",
+                    headers: {
+                        Accept: "application/json",
+                    },
+                    credentials: "include",
+                    cache: "no-store",
+                    signal,
+                }).catch(() => null),
+            ]);
 
-            const result = await response.json();
+            const siteResult = await siteResponse.json();
 
-            if (!response.ok || result?.success === false) {
+            let colorResult = {};
+
+            if (colorResponse?.ok) {
+                colorResult = await colorResponse.json();
+            }
+
+            if (
+                !siteResponse.ok ||
+                siteResult?.success === false
+            ) {
                 throw new Error(
-                    result?.message || "Unable to load website settings."
+                    siteResult?.message ||
+                    "Unable to load website settings."
                 );
             }
 
             if (signal?.aborted) return;
 
-            const data =
-                result?.data?.settings ||
-                result?.data?.siteSettings ||
-                result?.data ||
-                result?.settings ||
-                {};
+            const siteData = extractSettings(siteResult);
+            const colorData = extractSettings(colorResult);
 
-            setSettings((previous) => ({
-                ...previous,
+            const data = {
+                ...colorData,
+                ...siteData,
+                ...colorData,
+                logo: siteData.logo || siteData.siteLogo || "",
+                siteName: siteData.siteName || colorData.siteName,
+                tagline: siteData.tagline || colorData.tagline,
+            };
+
+            setSettings({
                 ...defaultSettings,
                 siteName: data.siteName || defaultSettings.siteName,
                 tagline: data.tagline || defaultSettings.tagline,
@@ -122,7 +175,7 @@ export default function Banner() {
                     data.accentColor || defaultSettings.accentColor,
                 backgroundColor:
                     data.backgroundColor || defaultSettings.backgroundColor,
-            }));
+            });
 
             setLogoError(false);
         } catch (error) {
@@ -141,7 +194,33 @@ export default function Banner() {
 
         fetchSettings(controller.signal);
 
-        return () => controller.abort();
+        const handleSettingsUpdate = () => {
+            fetchSettings();
+        };
+
+        window.addEventListener(
+            "websiteColorsUpdated",
+            handleSettingsUpdate
+        );
+
+        window.addEventListener(
+            "siteSettingsUpdated",
+            handleSettingsUpdate
+        );
+
+        return () => {
+            controller.abort();
+
+            window.removeEventListener(
+                "websiteColorsUpdated",
+                handleSettingsUpdate
+            );
+
+            window.removeEventListener(
+                "siteSettingsUpdated",
+                handleSettingsUpdate
+            );
+        };
     }, [fetchSettings]);
 
     const theme = {
@@ -151,7 +230,7 @@ export default function Banner() {
         background: settings.backgroundColor,
     };
 
-    const hasLogo = settings.logo && !logoError;
+    const hasLogo = Boolean(settings.logo) && !logoError;
 
     return (
         <section
@@ -338,44 +417,25 @@ export default function Banner() {
                         />
 
                         <div className="relative flex items-center justify-between gap-3">
-                            <div className="flex min-w-0 items-center gap-2.5">
+                            <div className="flex h-10 min-w-0 max-w-[225px] shrink-0 items-center justify-start overflow-hidden">
                                 {hasLogo ? (
                                     <img
                                         src={settings.logo}
-                                        alt={settings.siteName}
-                                        className="h-9 max-w-[90px] object-contain"
+                                        alt={settings.siteName || "Website Logo"}
+                                        className="h-full w-full object-contain"
                                         onError={() => setLogoError(true)}
                                     />
                                 ) : (
-                                    <div
-                                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border"
+                                    <span
+                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
                                         style={{
-                                            borderColor: `${theme.primary}30`,
-                                            backgroundColor: `${theme.background}55`,
+                                            backgroundColor: theme.primary,
+                                            color: "#FFFFFF",
                                         }}
                                     >
-                                        <Gift
-                                            size={18}
-                                            style={{ color: theme.primary }}
-                                        />
-                                    </div>
+                                        <Gift size={22} strokeWidth={1.6} />
+                                    </span>
                                 )}
-
-                                <div className="min-w-0">
-                                    <p
-                                        className="truncate text-[10px] font-extrabold tracking-[0.16em]"
-                                        style={{ color: theme.primary }}
-                                    >
-                                        {settings.siteName}
-                                    </p>
-
-                                    <p
-                                        className="mt-1 truncate text-[8px] font-semibold uppercase tracking-[0.1em]"
-                                        style={{ color: `${theme.primary}99` }}
-                                    >
-                                        {settings.tagline}
-                                    </p>
-                                </div>
                             </div>
 
                             <div

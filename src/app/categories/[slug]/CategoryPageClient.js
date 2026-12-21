@@ -144,19 +144,19 @@ function ProductImage({ product, name }) {
     }, [product?._id, product?.sku, image]);
 
     return (
-        <div className="relative w-full overflow-hidden rounded-lg bg-[#F7F1E8] sm:rounded-xl">
+        <div className="relative h-[125px] w-full overflow-hidden rounded-lg bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_12%,var(--website-background,#F8F5EF))] sm:h-[155px] sm:rounded-xl lg:h-[175px]">
             {image && !imageError ? (
                 <img
                     src={image}
                     alt={product?.images?.altText || name}
                     loading="lazy"
                     decoding="async"
-                    className="block h-auto w-full rounded-[5px]"
+                    className="block h-full w-full rounded-lg object-contain p-1.5 sm:rounded-xl sm:p-2"
                     onError={() => setImageError(true)}
                 />
             ) : (
-                <div className="flex min-h-[150px] w-full flex-col items-center justify-center rounded-lg bg-gradient-to-br from-[#F8EEDC] via-[#F1DFC3] to-[#E6C99E] text-[#51232D] sm:min-h-[180px]">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#B89559]/40 bg-white/40 sm:h-12 sm:w-12">
+                <div className="flex h-full w-full flex-col items-center justify-center rounded-lg bg-[linear-gradient(135deg,var(--website-background,#F8F5EF),color-mix(in_srgb,var(--website-secondary,#B89559)_35%,white))] text-[var(--website-primary,#51232D)]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_45%,transparent)] bg-white/40 sm:h-12 sm:w-12">
                         <Gift size={23} strokeWidth={1.3} />
                     </div>
 
@@ -167,9 +167,12 @@ function ProductImage({ product, name }) {
             )}
 
             <div className="absolute left-2 top-2 z-10 flex items-center gap-1 rounded-full border border-white/70 bg-white/90 px-2 py-1 shadow-sm backdrop-blur-sm">
-                <Gift size={9} className="text-[#B89559]" />
+                <Gift
+                    size={9}
+                    className="text-[var(--website-secondary,#B89559)]"
+                />
 
-                <span className="text-[7px] font-bold uppercase tracking-wider text-[#51232D]">
+                <span className="text-[7px] font-bold uppercase tracking-wider text-[var(--website-primary,#51232D)]">
                     Gift Pick
                 </span>
             </div>
@@ -335,17 +338,17 @@ export default function CategoryPageClient({ slug }) {
         String(slug || "").replace(/-/g, " ");
 
     return (
-        <main className="min-h-screen bg-white">
+        <main className="min-h-screen bg-[var(--website-surface,#FFFFFF)]">
 
-            <section className="relative overflow-hidden border-b border-[#EEE5D9] bg-[#F8F5EF]">
-                <div className="pointer-events-none absolute -right-20 -top-32 h-72 w-72 rounded-full bg-[#DCC18F]/20 blur-3xl" />
+            <section className="relative overflow-hidden border-b border-[color-mix(in_srgb,var(--website-secondary,#B89559)_20%,white)] bg-[var(--website-background,#F8F5EF)]">
+                <div className="pointer-events-none absolute -right-20 -top-32 h-72 w-72 rounded-full bg-[color-mix(in_srgb,var(--website-accent,#DCC18F)_20%,transparent)] blur-3xl" />
 
                 <div className="relative mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8 lg:py-12">
 
-                    <div className="mb-6 flex items-center gap-2 text-[11px] text-gray-400">
+                    <div className="mb-6 flex flex-wrap items-center gap-2 text-[11px] text-[color-mix(in_srgb,var(--website-text,#35151D)_50%,white)]">
                         <Link
                             href="/"
-                            className="flex items-center gap-1 transition hover:text-[#51232D]"
+                            className="flex items-center gap-1 transition hover:text-[var(--website-primary,#51232D)]"
                         >
                             <Home size={13} />
                             Home
@@ -355,14 +358,14 @@ export default function CategoryPageClient({ slug }) {
 
                         <Link
                             href="/categories"
-                            className="transition hover:text-[#51232D]"
+                            className="transition hover:text-[var(--website-primary,#51232D)]"
                         >
                             Categories
                         </Link>
 
                         <ChevronRight size={12} />
 
-                        <span className="font-semibold capitalize text-[#51232D]">
+                        <span className="font-semibold capitalize text-[var(--website-primary,#51232D)]">
                             {categoryName}
                         </span>
                     </div>
@@ -370,24 +373,27 @@ export default function CategoryPageClient({ slug }) {
                     <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
 
                         <div>
-                            <span className="mb-2 inline-block text-[10px] font-bold uppercase tracking-[2.5px] text-[#B89559]">
+                            <span className="mb-2 inline-block text-[10px] font-bold uppercase tracking-[2.5px] text-[var(--website-secondary,#B89559)]">
                                 Made For Every Occasion
                             </span>
 
-                            <h1 className="font-serif text-3xl font-semibold capitalize tracking-tight text-[#51232D] sm:text-4xl lg:text-5xl">
+                            <h1 className="font-serif text-3xl font-semibold capitalize tracking-tight text-[var(--website-primary,#51232D)] sm:text-4xl lg:text-5xl">
                                 {categoryName}
                             </h1>
 
-                            <p className="mt-3 max-w-lg text-xs leading-6 text-gray-500 sm:text-sm">
+                            <p className="mt-3 max-w-lg text-xs leading-6 text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,white)] sm:text-sm">
                                 Discover something special from our exclusive {categoryName} gift card collection.
                             </p>
                         </div>
 
                         {!loading && currentCategory && (
-                            <div className="flex items-center gap-2 rounded-full border border-[#E6D7C2] bg-white/70 px-4 py-2">
-                                <Gift size={15} className="text-[#B89559]" />
+                            <div className="flex w-fit items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_30%,white)] bg-[var(--website-surface,#FFFFFF)] px-4 py-2">
+                                <Gift
+                                    size={15}
+                                    className="text-[var(--website-secondary,#B89559)]"
+                                />
 
-                                <span className="text-xs font-semibold text-[#51232D]">
+                                <span className="text-xs font-semibold text-[var(--website-primary,#51232D)]">
                                     {categoryProducts.length} Products
                                 </span>
                             </div>
@@ -396,27 +402,27 @@ export default function CategoryPageClient({ slug }) {
                 </div>
             </section>
 
-            <section className="relative overflow-hidden bg-white px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+            <section className="relative overflow-hidden bg-[var(--website-surface,#FFFFFF)] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
                 <div className="mx-auto max-w-7xl">
 
                     <div className="mb-7 flex items-end justify-between gap-4 sm:mb-9">
                         <div>
-                            <span className="mb-2 inline-block text-[10px] font-bold uppercase tracking-[2.5px] text-[#B89559]">
+                            <span className="mb-2 inline-block text-[10px] font-bold uppercase tracking-[2.5px] text-[var(--website-secondary,#B89559)]">
                                 Handpicked For You
                             </span>
 
-                            <h2 className="font-serif text-2xl font-semibold tracking-tight text-[#51232D] sm:text-3xl">
+                            <h2 className="font-serif text-2xl font-semibold tracking-tight text-[var(--website-primary,#51232D)] sm:text-3xl">
                                 {categoryName} Collection
                             </h2>
 
-                            <p className="mt-2 max-w-md text-xs leading-5 text-gray-500 sm:text-sm">
+                            <p className="mt-2 max-w-md text-xs leading-5 text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,white)] sm:text-sm">
                                 Explore our thoughtfully selected gift cards.
                             </p>
                         </div>
 
                         <Link
                             href="/gift-cards"
-                            className="group mb-1 flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#51232D] transition-colors hover:text-[#B89559] sm:text-sm"
+                            className="group mb-1 flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[var(--website-primary,#51232D)] transition-colors hover:text-[var(--website-secondary,#B89559)] sm:text-sm"
                         >
                             All Gift Cards
 
@@ -432,31 +438,35 @@ export default function CategoryPageClient({ slug }) {
                             {[1, 2, 3, 4].map((item) => (
                                 <div
                                     key={item}
-                                    className="animate-pulse overflow-hidden rounded-xl border border-[#EAE1D6] bg-white p-2 sm:rounded-2xl sm:p-3"
+                                    className="animate-pulse overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_20%,white)] bg-[var(--website-surface,#FFFFFF)] p-2 sm:rounded-2xl sm:p-3"
                                 >
-                                    <div className="aspect-[4/3] rounded-lg bg-[#F5F1EB]" />
-                                    <div className="mx-auto mt-4 h-3 w-3/4 rounded bg-gray-100" />
+                                    <div className="h-[125px] rounded-lg bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_12%,white)] sm:h-[155px] lg:h-[175px]" />
+
+                                    <div className="mx-auto mt-3 h-3 w-3/4 rounded bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_15%,white)]" />
                                 </div>
                             ))}
                         </div>
                     )}
 
                     {!loading && error && (
-                        <div className="rounded-2xl border border-red-100 bg-[#FFFCFC] px-5 py-12 text-center">
-                            <Gift size={36} className="mx-auto text-red-400" />
+                        <div className="rounded-2xl border border-red-100 bg-[var(--website-background,#F8F5EF)] px-5 py-12 text-center">
+                            <Gift
+                                size={36}
+                                className="mx-auto text-red-400"
+                            />
 
-                            <h3 className="mt-3 text-sm font-semibold text-[#51232D]">
+                            <h3 className="mt-3 text-sm font-semibold text-[var(--website-primary,#51232D)]">
                                 Unable to load products
                             </h3>
 
-                            <p className="mt-2 text-xs text-gray-500">
+                            <p className="mt-2 text-xs text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,white)]">
                                 {error}
                             </p>
 
                             <button
                                 type="button"
                                 onClick={retryFetch}
-                                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#51232D] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#B89559]"
+                                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--website-primary,#51232D)] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[var(--website-secondary,#B89559)]"
                             >
                                 <RefreshCw size={13} />
                                 Try Again
@@ -465,23 +475,23 @@ export default function CategoryPageClient({ slug }) {
                     )}
 
                     {!loading && !error && !currentCategory && (
-                        <div className="rounded-2xl border border-dashed border-[#E9DFD2] py-16 text-center">
+                        <div className="rounded-2xl border border-dashed border-[color-mix(in_srgb,var(--website-secondary,#B89559)_35%,white)] py-16 text-center">
                             <Gift
                                 size={42}
-                                className="mx-auto text-[#B89559]"
+                                className="mx-auto text-[var(--website-secondary,#B89559)]"
                             />
 
-                            <h3 className="mt-4 text-lg font-semibold text-[#51232D]">
+                            <h3 className="mt-4 text-lg font-semibold text-[var(--website-primary,#51232D)]">
                                 Category Not Found
                             </h3>
 
-                            <p className="mt-2 text-xs text-gray-500">
+                            <p className="mt-2 text-xs text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,white)]">
                                 We couldn't find this category.
                             </p>
 
                             <Link
                                 href="/"
-                                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#51232D] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#B89559]"
+                                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--website-primary,#51232D)] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[var(--website-secondary,#B89559)]"
                             >
                                 Back to Home
                                 <ArrowRight size={14} />
@@ -578,9 +588,10 @@ export default function CategoryPageClient({ slug }) {
                                             <SwiperSlide key={id}>
                                                 <Link
                                                     href={href}
+                                                    title={name}
                                                     className="group block min-w-0 text-center"
                                                 >
-                                                    <div className="h-full overflow-hidden rounded-xl border border-[#EAE1D6] bg-white p-2 shadow-[0_3px_12px_rgba(81,35,45,0.04)] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-[#DCC18F] group-hover:shadow-[0_10px_24px_rgba(81,35,45,0.10)] sm:rounded-2xl sm:p-3">
+                                                    <div className="h-full overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_22%,white)] bg-[var(--website-surface,#FFFFFF)] p-2 shadow-[0_3px_12px_rgba(81,35,45,0.04)] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-[var(--website-accent,#DCC18F)] group-hover:shadow-[0_10px_24px_rgba(81,35,45,0.10)] sm:rounded-2xl sm:p-3">
 
                                                         <ProductImage
                                                             product={product}
@@ -588,18 +599,21 @@ export default function CategoryPageClient({ slug }) {
                                                         />
 
                                                         <div className="px-1 pb-1 pt-2.5 sm:pt-3">
-                                                            <h3 className="line-clamp-2 text-[11px] font-semibold leading-4 text-[#3D3330] transition-colors duration-300 group-hover:text-[#8A5B35] sm:text-sm sm:leading-5">
+                                                            <h3
+                                                                title={name}
+                                                                className="h-5 truncate whitespace-nowrap text-[10px] font-semibold leading-5 text-[var(--website-text,#35151D)] transition-colors duration-300 group-hover:text-[var(--website-primary,#51232D)] sm:h-6 sm:text-xs sm:leading-6 lg:text-sm"
+                                                            >
                                                                 {name}
                                                             </h3>
 
                                                             <div className="mt-1.5 flex items-center justify-center gap-1.5">
-                                                                <span className="h-px w-3 bg-[#DCC18F]" />
+                                                                <span className="h-px w-3 bg-[var(--website-accent,#DCC18F)]" />
 
-                                                                <span className="text-[7px] font-semibold uppercase tracking-[1px] text-[#A38A69] sm:text-[8px]">
+                                                                <span className="text-[7px] font-semibold uppercase tracking-[1px] text-[var(--website-secondary,#B89559)] sm:text-[8px]">
                                                                     Thoughtfully Chosen
                                                                 </span>
 
-                                                                <span className="h-px w-3 bg-[#DCC18F]" />
+                                                                <span className="h-px w-3 bg-[var(--website-accent,#DCC18F)]" />
                                                             </div>
                                                         </div>
                                                     </div>
@@ -614,7 +628,7 @@ export default function CategoryPageClient({ slug }) {
                                         <button
                                             type="button"
                                             aria-label="Previous products"
-                                            className="category-swiper-prev absolute left-0 top-[40%] z-20 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#EDE2D4] bg-white text-[#51232D] shadow-lg transition-all duration-300 hover:scale-110 hover:bg-[#51232D] hover:text-white sm:h-10 sm:w-10"
+                                            className="category-swiper-prev absolute left-0 top-[40%] z-20 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_30%,white)] bg-[var(--website-surface,#FFFFFF)] text-[var(--website-primary,#51232D)] shadow-lg transition-all duration-300 hover:scale-110 hover:bg-[var(--website-primary,#51232D)] hover:text-white sm:h-10 sm:w-10"
                                         >
                                             <ChevronLeft size={19} />
                                         </button>
@@ -622,7 +636,7 @@ export default function CategoryPageClient({ slug }) {
                                         <button
                                             type="button"
                                             aria-label="Next products"
-                                            className="category-swiper-next absolute right-0 top-[40%] z-20 flex h-8 w-8 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#EDE2D4] bg-white text-[#51232D] shadow-lg transition-all duration-300 hover:scale-110 hover:bg-[#51232D] hover:text-white sm:h-10 sm:w-10"
+                                            className="category-swiper-next absolute right-0 top-[40%] z-20 flex h-8 w-8 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_30%,white)] bg-[var(--website-surface,#FFFFFF)] text-[var(--website-primary,#51232D)] shadow-lg transition-all duration-300 hover:scale-110 hover:bg-[var(--website-primary,#51232D)] hover:text-white sm:h-10 sm:w-10"
                                         >
                                             <ChevronRight size={19} />
                                         </button>
@@ -635,25 +649,23 @@ export default function CategoryPageClient({ slug }) {
                         !error &&
                         currentCategory &&
                         categoryProducts.length === 0 && (
-                            <div className="rounded-2xl border border-dashed border-[#E9DFD2] py-14 text-center">
+                            <div className="rounded-2xl border border-dashed border-[color-mix(in_srgb,var(--website-secondary,#B89559)_35%,white)] py-14 text-center">
                                 <Gift
                                     size={38}
-                                    className="mx-auto text-[#B89559]"
+                                    className="mx-auto text-[var(--website-secondary,#B89559)]"
                                 />
 
-                                <h3 className="mt-3 text-sm font-semibold text-[#51232D]">
+                                <h3 className="mt-3 text-sm font-semibold text-[var(--website-primary,#51232D)]">
                                     No Gift Cards Available
                                 </h3>
 
-                                <p className="mt-1 text-xs text-gray-500">
+                                <p className="mt-1 text-xs text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,white)]">
                                     There are currently no products in this category.
                                 </p>
                             </div>
                         )}
                 </div>
             </section>
-
-
         </main>
     );
 }
