@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
@@ -324,27 +323,27 @@ export default function CartDropdown() {
                 aria-expanded={isOpen}
                 className={`relative flex h-10 w-10 items-center justify-center rounded-full transition ${
                     isOpen
-                        ? "bg-[#f8f1eb] text-[#a77d55]"
-                        : "text-[#51232d] hover:bg-[#f8f1eb]"
+                        ? "bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_14%,transparent)] text-[var(--website-secondary,#B89559)]"
+                        : "text-[var(--website-primary,#51232D)] hover:bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_12%,transparent)]"
                 }`}
             >
                 <ShoppingBag size={19} strokeWidth={1.7} />
 
                 {totalItems > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#b89559] px-1 text-[9px] font-semibold text-white">
+                    <span className="absolute -right-0.5 -top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[var(--website-secondary,#B89559)] px-1 text-[9px] font-semibold text-white">
                         {totalItems > 99 ? "99+" : totalItems}
                     </span>
                 )}
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 top-[calc(100%+14px)] z-[70] w-[calc(100vw-24px)] max-w-[390px] overflow-hidden rounded-xl border border-[#eee2d8] bg-white shadow-[0_18px_55px_rgba(50,25,25,0.16)] animate-in fade-in slide-in-from-top-2 duration-200 max-md:right-auto max-md:left-[-5px]">
-                    <div className="flex items-center justify-between border-b border-[#f0e8e2] px-5 py-4">
+                <div className="absolute right-0 top-[calc(100%+14px)] z-[70] w-[calc(100vw-24px)] max-w-[390px] overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_25%,white)] bg-[var(--website-surface,#FFFFFF)] shadow-[0_18px_55px_rgba(50,25,25,0.16)] animate-in fade-in slide-in-from-top-2 duration-200 max-md:right-auto max-md:left-[-5px]">
+                    <div className="flex items-center justify-between border-b border-[color-mix(in_srgb,var(--website-secondary,#B89559)_18%,white)] px-5 py-4">
                         <div>
-                            <h3 className="font-serif text-[19px] font-semibold text-[#51232d]">
+                            <h3 className="font-serif text-[19px] font-semibold text-[var(--website-primary,#51232D)]">
                                 Your Shopping Bag
                             </h3>
-                            <p className="mt-1 text-[10px] text-[#998780]">
+                            <p className="mt-1 text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_48%,white)]">
                                 {totalItems} {totalItems === 1 ? "item" : "items"} in your bag
                             </p>
                         </div>
@@ -352,7 +351,7 @@ export default function CartDropdown() {
                         <button
                             type="button"
                             onClick={() => setIsOpen(false)}
-                            className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f8f3ed] text-[#806e67] transition hover:bg-[#51232d] hover:text-white"
+                            className="flex h-8 w-8 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_12%,white)] text-[var(--website-text,#35151D)] transition hover:bg-[var(--website-primary,#51232D)] hover:text-white"
                         >
                             <X size={16} />
                         </button>
@@ -360,22 +359,22 @@ export default function CartDropdown() {
 
                     {isLoading || authChecking ? (
                         <div className="px-6 py-12 text-center">
-                            <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-[#eee2d8] border-t-[#51232d]" />
-                            <p className="mt-3 text-[11px] text-[#998780]">
+                            <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-[color-mix(in_srgb,var(--website-secondary,#B89559)_20%,white)] border-t-[var(--website-primary,#51232D)]" />
+                            <p className="mt-3 text-[11px] text-[color-mix(in_srgb,var(--website-text,#35151D)_48%,white)]">
                                 Loading your bag...
                             </p>
                         </div>
                     ) : !isAuthenticated ? (
                         <div className="px-6 py-9 text-center">
-                            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f8f3ed] text-[#95684d]">
+                            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_14%,white)] text-[var(--website-secondary,#B89559)]">
                                 <ShoppingCart size={27} strokeWidth={1.4} />
                             </div>
 
-                            <h4 className="mt-4 font-serif text-[20px] text-[#51232d]">
+                            <h4 className="mt-4 font-serif text-[20px] text-[var(--website-primary,#51232D)]">
                                 Login to View Your Bag
                             </h4>
 
-                            <p className="mx-auto mt-2 max-w-[230px] text-[11px] leading-5 text-[#998780]">
+                            <p className="mx-auto mt-2 max-w-[230px] text-[11px] leading-5 text-[color-mix(in_srgb,var(--website-text,#35151D)_48%,white)]">
                                 Please login to access your shopping bag and continue checkout.
                             </p>
 
@@ -385,7 +384,7 @@ export default function CartDropdown() {
                                     setIsOpen(false);
                                     window.dispatchEvent(new Event("openAuthModal"));
                                 }}
-                                className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#51232d] px-5 text-[11px] font-semibold text-white transition hover:bg-[#682f3b]"
+                                className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[var(--website-primary,#51232D)] px-5 text-[11px] font-semibold text-white transition hover:opacity-90"
                             >
                                 Login / Register
                                 <ArrowRight size={14} />
@@ -399,29 +398,29 @@ export default function CartDropdown() {
                             <button
                                 type="button"
                                 onClick={loadCart}
-                                className="mt-4 rounded-lg bg-[#51232d] px-5 py-2.5 text-[11px] font-semibold text-white"
+                                className="mt-4 rounded-lg bg-[var(--website-primary,#51232D)] px-5 py-2.5 text-[11px] font-semibold text-white transition hover:opacity-90"
                             >
                                 Try Again
                             </button>
                         </div>
                     ) : cartItems.length === 0 ? (
                         <div className="px-6 py-9 text-center">
-                            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f8f3ed] text-[#95684d]">
+                            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_14%,white)] text-[var(--website-secondary,#B89559)]">
                                 <ShoppingCart size={27} strokeWidth={1.4} />
                             </div>
 
-                            <h4 className="mt-4 font-serif text-[20px] text-[#51232d]">
+                            <h4 className="mt-4 font-serif text-[20px] text-[var(--website-primary,#51232D)]">
                                 Your bag is waiting
                             </h4>
 
-                            <p className="mx-auto mt-2 max-w-[230px] text-[11px] leading-5 text-[#998780]">
+                            <p className="mx-auto mt-2 max-w-[230px] text-[11px] leading-5 text-[color-mix(in_srgb,var(--website-text,#35151D)_48%,white)]">
                                 Looks like you haven't added anything yet. Find something special to make someone's day.
                             </p>
 
                             <Link
                                 href="/gift-cards"
                                 onClick={() => setIsOpen(false)}
-                                className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#51232d] px-5 text-[11px] font-semibold text-white transition hover:bg-[#682f3b]"
+                                className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[var(--website-primary,#51232D)] px-5 text-[11px] font-semibold text-white transition hover:opacity-90"
                             >
                                 Explore Gifts
                                 <ArrowRight size={14} />
@@ -438,9 +437,9 @@ export default function CartDropdown() {
                                     return (
                                         <div
                                             key={item.id}
-                                            className="flex gap-3 border-b border-[#f2ece7] pb-4 last:border-0 last:pb-0"
+                                            className="flex gap-3 border-b border-[color-mix(in_srgb,var(--website-secondary,#B89559)_18%,white)] pb-4 last:border-0 last:pb-0"
                                         >
-                                            <div className="h-[82px] w-[72px] shrink-0 overflow-hidden rounded-lg bg-[#f8f3ed]">
+                                            <div className="h-[82px] w-[72px] shrink-0 overflow-hidden rounded-lg bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_10%,white)]">
                                                 {image ? (
                                                     <img
                                                         src={image}
@@ -448,7 +447,7 @@ export default function CartDropdown() {
                                                         className="h-full w-full object-contain"
                                                     />
                                                 ) : (
-                                                    <div className="flex h-full items-center justify-center text-[#b18a68]">
+                                                    <div className="flex h-full items-center justify-center text-[var(--website-secondary,#B89559)]">
                                                         <Gift size={26} />
                                                     </div>
                                                 )}
@@ -457,18 +456,18 @@ export default function CartDropdown() {
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-start justify-between gap-2">
                                                     <div className="min-w-0">
-                                                        <h4 className="line-clamp-2 text-[12px] font-semibold leading-5 text-[#51232d]">
+                                                        <h4 className="line-clamp-2 text-[12px] font-semibold leading-5 text-[var(--website-primary,#51232D)]">
                                                             {name}
                                                         </h4>
 
-                                                        <p className="mt-1 text-[10px] text-[#998780]">
+                                                        <p className="mt-1 text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_48%,white)]">
                                                             {item.variant ||
                                                                 (item.purchase_type === "gift"
                                                                     ? "Digital Gift Card · Gift"
                                                                     : "Digital Gift Card · Personal")}
                                                         </p>
 
-                                                        <p className="mt-1 text-[10px] text-[#a58b7b]">
+                                                        <p className="mt-1 text-[10px] text-[color-mix(in_srgb,var(--website-secondary,#B89559)_75%,var(--website-text,#35151D))]">
                                                             {formatPrice(price)} / item
                                                         </p>
                                                     </div>
@@ -477,14 +476,14 @@ export default function CartDropdown() {
                                                         type="button"
                                                         onClick={() => removeItem(item.id)}
                                                         disabled={removingItem === item.id}
-                                                        className="shrink-0 text-[#b2a29a] transition hover:text-red-600 disabled:opacity-40"
+                                                        className="shrink-0 text-[color-mix(in_srgb,var(--website-text,#35151D)_35%,white)] transition hover:text-red-600 disabled:opacity-40"
                                                     >
                                                         <Trash2 size={14} />
                                                     </button>
                                                 </div>
 
                                                 <div className="mt-3 flex items-center justify-between gap-2">
-                                                    <div className="flex h-7 items-center rounded-md border border-[#eee2d8]">
+                                                    <div className="flex h-7 items-center rounded-md border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_25%,white)]">
                                                         <button
                                                             type="button"
                                                             onClick={() =>
@@ -494,12 +493,12 @@ export default function CartDropdown() {
                                                                 item.quantity <= 1 ||
                                                                 updatingItem === item.id
                                                             }
-                                                            className="flex h-7 w-7 items-center justify-center text-[#806e67] disabled:opacity-30"
+                                                            className="flex h-7 w-7 items-center justify-center text-[var(--website-text,#35151D)] disabled:opacity-30"
                                                         >
                                                             <Minus size={12} />
                                                         </button>
 
-                                                        <span className="min-w-[25px] text-center text-[10px] font-semibold text-[#51232d]">
+                                                        <span className="min-w-[25px] text-center text-[10px] font-semibold text-[var(--website-primary,#51232D)]">
                                                             {item.quantity}
                                                         </span>
 
@@ -512,17 +511,17 @@ export default function CartDropdown() {
                                                                 item.quantity >= 10 ||
                                                                 updatingItem === item.id
                                                             }
-                                                            className="flex h-7 w-7 items-center justify-center text-[#806e67] disabled:opacity-30"
+                                                            className="flex h-7 w-7 items-center justify-center text-[var(--website-text,#35151D)] disabled:opacity-30"
                                                         >
                                                             <Plus size={12} />
                                                         </button>
                                                     </div>
 
                                                     <div className="text-right">
-                                                        <p className="text-[12px] font-semibold text-[#51232d]">
+                                                        <p className="text-[12px] font-semibold text-[var(--website-primary,#51232D)]">
                                                             {formatPrice(price * item.quantity)}
                                                         </p>
-                                                        <p className="mt-0.5 text-[9px] text-[#a3948c]">
+                                                        <p className="mt-0.5 text-[9px] text-[color-mix(in_srgb,var(--website-text,#35151D)_42%,white)]">
                                                             Item total
                                                         </p>
                                                     </div>
@@ -533,8 +532,8 @@ export default function CartDropdown() {
                                 })}
                             </div>
 
-                            <div className="border-t border-[#eee5df] bg-[#fffdfa] p-5">
-                                <div className="mb-3 flex items-center justify-between text-[10px] text-[#998780]">
+                            <div className="border-t border-[color-mix(in_srgb,var(--website-secondary,#B89559)_20%,white)] bg-[var(--website-background,#F8F5EF)] p-5">
+                                <div className="mb-3 flex items-center justify-between text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_48%,white)]">
                                     <span className="flex items-center gap-1.5">
                                         <PackageCheck size={13} />
                                         Digital gift cards
@@ -543,32 +542,24 @@ export default function CartDropdown() {
                                 </div>
 
                                 <div className="flex items-center justify-between">
-                                    <span className="text-[12px] font-medium text-[#806e67]">
+                                    <span className="text-[12px] font-medium text-[color-mix(in_srgb,var(--website-text,#35151D)_70%,white)]">
                                         Subtotal
                                     </span>
-                                    <span className="text-[18px] font-semibold text-[#51232d]">
+                                    <span className="text-[18px] font-semibold text-[var(--website-primary,#51232D)]">
                                         {formatPrice(subtotal)}
                                     </span>
                                 </div>
 
-                                <p className="mt-1 text-[10px] text-[#a3948c]">
+                                <p className="mt-1 text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_42%,white)]">
                                     Shipping and taxes calculated at checkout.
                                 </p>
 
                                 <div className="mt-4 grid grid-cols-2 gap-2">
-                                    {/* <Link
-                                        href="/cart"
-                                        onClick={() => setIsOpen(false)}
-                                        className="flex h-10 items-center justify-center rounded-lg border border-[#51232d] text-[10px] font-semibold text-[#51232d] transition hover:bg-[#f8f1eb]"
-                                    >
-                                        View Cart
-                                    </Link> */}
-
                                     <button
                                         type="button"
                                         onClick={handleCheckout}
                                         disabled={isLoading || !cartItems.length}
-                                        className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[#51232d] text-[10px] font-semibold text-white transition hover:bg-[#682f3b] disabled:opacity-50"
+                                        className="col-span-2 flex h-10 items-center justify-center gap-2 rounded-lg bg-[var(--website-primary,#51232D)] text-[10px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
                                     >
                                         Checkout
                                         <ArrowRight size={13} />

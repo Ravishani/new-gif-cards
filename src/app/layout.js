@@ -1,7 +1,11 @@
+
 import { Montserrat } from "next/font/google";
 import "./globals.css";
+
 import ConditionalHeader from "./components/ConditionalHeader";
 import ConditionalFooter from "./components/ConditionalFooter";
+import SiteSettings from "./components/SiteSettings";
+import WebsiteThemeProvider from "./components/WebsiteThemeProvider";
 
 const montserrat = Montserrat({
     variable: "--font-montserrat",
@@ -22,9 +26,17 @@ export default function RootLayout({ children }) {
             className={`${montserrat.variable} h-full antialiased`}
         >
             <body className="min-h-full flex flex-col font-sans">
-                <ConditionalHeader />
-                {children}
-                <ConditionalFooter />
+                <SiteSettings />
+
+                <WebsiteThemeProvider>
+                    <ConditionalHeader />
+
+                    <main className="flex-1">
+                        {children}
+                    </main>
+
+                    <ConditionalFooter />
+                </WebsiteThemeProvider>
             </body>
         </html>
     );

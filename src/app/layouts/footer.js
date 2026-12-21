@@ -8,7 +8,7 @@ import {
     IconArrowUp,
     IconBrandFacebook,
     IconBrandInstagram,
-    IconBrandX,
+    IconBrandLinkedin,
     IconBrandYoutube,
     IconChevronRight,
     IconMail,
@@ -22,14 +22,37 @@ import {
     IconCreditCard,
     IconConfetti,
     IconBuildingStore,
+    IconPhone,
+    IconMapPin,
 } from "@tabler/icons-react";
 
-const API_URL = (
+const API_BASE = (
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
 ).replace(/\/+$/, "");
 
-const PRODUCTS_ENDPOINT = `${API_URL}/api/products`;
-const CATEGORIES_ENDPOINT = `${API_URL}/api/categories`;
+const API_URL = API_BASE.endsWith("/api")
+    ? API_BASE
+    : `${API_BASE}/api`;
+
+const API_ORIGIN = API_URL.replace(/\/api$/, "");
+
+const PRODUCTS_ENDPOINT = `${API_URL}/products`;
+const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
+const SITE_SETTINGS_ENDPOINT = `${API_URL}/site-settings`;
+
+const getImageUrl = (path) => {
+    if (!path || typeof path !== "string") return "";
+
+    const imagePath = path.trim();
+
+    if (!imagePath) return "";
+
+    if (/^https?:\/\//i.test(imagePath)) {
+        return imagePath;
+    }
+
+    return `${API_ORIGIN}${imagePath.startsWith("/") ? imagePath : `/${imagePath}`}`;
+};
 
 const extractData = (result, keys = []) => {
     if (Array.isArray(result)) return result;
@@ -87,43 +110,43 @@ const getCategorySlug = (category) => {
 };
 
 const getProductName = (product) => {
-    return (
-        product.name ||
-        product.product_name ||
-        "Gift Card"
-    );
+    return product.name || product.product_name || "Gift Card";
 };
 
 const getProductUrl = (product) => {
-    return (
-        product.url ||
-        product.sku ||
-        product._id
-    );
+    return product.url || product.sku || product._id;
 };
 
-const socials = [
-    {
-        label: "Facebook",
-        href: "#",
-        icon: <IconBrandFacebook size={17} />,
-    },
-    {
-        label: "Instagram",
-        href: "#",
-        icon: <IconBrandInstagram size={17} />,
-    },
-    {
-        label: "X",
-        href: "#",
-        icon: <IconBrandX size={16} />,
-    },
-    {
-        label: "YouTube",
-        href: "#",
-        icon: <IconBrandYoutube size={18} />,
-    },
-];
+const safeExternalUrl = (url) => {
+    if (!url || typeof url !== "string") return "";
+
+    try {
+        const parsed = new URL(url.trim());
+
+        if (!["https:", "http:"].includes(parsed.protocol)) {
+            return "";
+        }
+
+        return parsed.href;
+    } catch {
+        return "";
+    }
+};
+
+const defaultSettings = {
+    siteName: "Tranzift",
+    logo: "",
+    footerDescription:
+        "Celebrate every moment with the perfect gift. Discover amazing brands, send digital gift cards and make every occasion unforgettable.",
+    copyright: "",
+    email: "",
+    phone: "",
+    address: "",
+    facebook: "",
+    instagram: "",
+    linkedin: "",
+    youtube: "",
+};
 
 const occasions = [
     { name: "Birthday Gifts", href: "/gift-cards?occasion=birthday" },
@@ -134,7 +157,7 @@ const occasions = [
 ];
 
 const supportLinks = [
-    { name: "About Tranzift", href: "/about" },
+    { name: "About Us", href: "/about" },
     { name: "Contact Us", href: "/contact" },
     { name: "FAQs", href: "/faq" },
     { name: "How It Works", href: "/how-it-works" },
@@ -148,7 +171,66 @@ export default function Footer() {
     const [categories, setCategories] = useState([]);
     const [products, setProducts] = useState([]);
 
+    const [settings, setSettings] = useState(defaultSettings);
     const [footerLoading, setFooterLoading] = useState(true);
+
+    const fetchSiteSettings = useCallback(async (signal) => {
+        try {
+            const response = await fetch(SITE_SETTINGS_ENDPOINT, {
+                method: "GET",
+                headers: {
+                    Accept: "application/json",
+                },
+                cache: "no-store",
+                signal,
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || result?.success === false) {
+                throw new Error(
+                    result?.message || "Unable to load site settings."
+                );
+            }
+
+            if (signal?.aborted) return;
+
+            const data =
+                result?.data?.settings ||
+                result?.data?.siteSettings ||
+                result?.data ||
+                result?.settings ||
+                {};
+
+            setSettings({
+                siteName: data.siteName || defaultSettings.siteName,
+                logo: getImageUrl(data.logo),
+                footerDescription:
+                    data.footerDescription ||
+                    defaultSettings.footerDescription,
+                copyright: data.copyright || "",
+                email: data.email || "",
+                phone: data.phone || "",
+                address: [
+                    data.address,
+                    data.city,
+                    data.state,
+                    data.pincode,
+                    data.country,
+                ]
+                    .filter(Boolean)
+                    .join(", "),
+                facebook: safeExternalUrl(data.facebook),
+                instagram: safeExternalUrl(data.instagram),
+                linkedin: safeExternalUrl(data.linkedin),
+                youtube: safeExternalUrl(data.youtube),
+            });
+        } catch (error) {
+            if (error.name === "AbortError") return;
+
+            console.error("Footer Site Settings Error:", error);
+        }
+    }, []);
 
     const fetchFooterData = useCallback(async (signal) => {
         try {
@@ -234,10 +316,11 @@ export default function Footer() {
     useEffect(() => {
         const controller = new AbortController();
 
+        fetchSiteSettings(controller.signal);
         fetchFooterData(controller.signal);
 
         return () => controller.abort();
-    }, [fetchFooterData]);
+    }, [fetchSiteSettings, fetchFooterData]);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -280,8 +363,6 @@ export default function Footer() {
         event.preventDefault();
 
         if (!email.trim()) return;
-
-        // Connect your newsletter subscription API here.
     };
 
     const giftCategories = categories.slice(0, 5).map((category) => ({
@@ -314,70 +395,107 @@ export default function Footer() {
         href: "/gift-cards",
     });
 
+    const socials = [
+        {
+            label: "Facebook",
+            href: settings.facebook,
+            icon: <IconBrandFacebook size={17} />,
+        },
+        {
+            label: "Instagram",
+            href: settings.instagram,
+            icon: <IconBrandInstagram size={17} />,
+        },
+        {
+            label: "LinkedIn",
+            href: settings.linkedin,
+            icon: <IconBrandLinkedin size={17} />,
+        },
+        {
+            label: "YouTube",
+            href: settings.youtube,
+            icon: <IconBrandYoutube size={18} />,
+        },
+    ].filter((social) => social.href);
+
+    const copyrightText = settings.copyright
+        ? settings.copyright
+            .replace(/\{year\}/gi, String(new Date().getFullYear()))
+            .replace(/\{siteName\}/gi, settings.siteName)
+        : `© ${new Date().getFullYear()} ${settings.siteName}. All rights reserved.`;
+
     return (
-        <footer className="relative isolate overflow-hidden bg-[#35151D] text-white">
+        <footer className="relative isolate overflow-hidden bg-[var(--website-primary,#51232D)] text-[var(--website-background,#F8F5EF)]">
+            <div className="pointer-events-none absolute -left-40 -top-40 h-[450px] w-[450px] rounded-full bg-[var(--website-secondary,#B89559)] opacity-15 blur-[140px]" />
 
-            <div className="pointer-events-none absolute -left-40 -top-40 h-[450px] w-[450px] rounded-full bg-[#B89559]/15 blur-[140px]" />
+            <div className="pointer-events-none absolute -right-40 top-1/4 h-[450px] w-[450px] rounded-full bg-[var(--website-accent,#DCC18F)] opacity-10 blur-[140px]" />
 
-            <div className="pointer-events-none absolute -right-40 top-1/4 h-[450px] w-[450px] rounded-full bg-[#DCC18F]/10 blur-[140px]" />
-
-            <div className="pointer-events-none absolute bottom-0 left-1/3 h-[250px] w-[450px] rounded-full bg-[#B89559]/10 blur-[120px]" />
+            <div className="pointer-events-none absolute bottom-0 left-1/3 h-[250px] w-[450px] rounded-full bg-[var(--website-secondary,#B89559)] opacity-10 blur-[120px]" />
 
             <div className="relative mx-auto max-w-[1480px] px-5 sm:px-7 lg:px-10 xl:px-12">
-
-                {/* Main Footer */}
                 <div className="grid gap-10 py-12 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.35fr_1fr_1fr_0.95fr_1.2fr] lg:gap-8 lg:py-14">
-
-                    {/* Brand */}
                     <div>
                         <Link
                             href="/"
-                            className="group inline-flex items-center gap-3"
+                            aria-label={`${settings.siteName} Home`}
+                            className="group flex h-[65px] w-[190px] items-center justify-start"
                         >
-                            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#B89559] text-white shadow-[0_8px_30px_rgba(184,149,89,0.2)] transition duration-300 group-hover:rotate-[-8deg] group-hover:scale-105">
-                                <IconGift size={27} stroke={1.7} />
-                            </span>
-
-                            <span>
-                                <span className="block text-[27px] font-black leading-none tracking-[-0.06em] text-white">
-                                    Tranzift
+                            {settings.logo ? (
+                                <img
+                                    src={settings.logo}
+                                    alt={settings.siteName}
+                                    className="max-h-full max-w-full object-contain transition duration-300 group-hover:scale-[1.03]"
+                                    onError={() =>
+                                        setSettings((prev) => ({
+                                            ...prev,
+                                            logo: "",
+                                        }))
+                                    }
+                                />
+                            ) : (
+                                <span className="flex items-center gap-3">
+                                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--website-secondary,#B89559)] text-[var(--website-background,#F8F5EF)] shadow-lg">
+                                        <IconGift size={27} stroke={1.7} />
+                                    </span>
+                                    <span className="text-lg font-bold text-[var(--website-background,#F8F5EF)]">
+                                        {settings.siteName}
+                                    </span>
                                 </span>
-
-                                <span className="mt-1.5 block text-[8px] font-bold uppercase tracking-[0.27em] text-[#DCC18F]">
-                                    Thoughtful Gifting
-                                </span>
-                            </span>
+                            )}
                         </Link>
 
-                        <p className="mt-5 max-w-[290px] text-[13px] leading-[1.9] text-white/60">
-                            Celebrate every moment with the perfect gift.
-                            Discover amazing brands, send digital gift cards
-                            and make every occasion unforgettable with Tranzift.
+                        <p className="mt-5 max-w-[290px] text-[13px] leading-[1.9] text-[var(--website-background,#F8F5EF)]/65">
+                            {settings.footerDescription}
                         </p>
 
-                        <div className="mt-6 flex items-center gap-2">
-                            {socials.map((social) => (
-                                <a
-                                    key={social.label}
-                                    href={social.href}
-                                    aria-label={social.label}
-                                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-white/65 transition-all duration-300 hover:-translate-y-1 hover:border-[#B89559] hover:bg-[#B89559] hover:text-white"
-                                >
-                                    {social.icon}
-                                </a>
-                            ))}
-                        </div>
+                        {socials.length > 0 && (
+                            <div className="mt-6 flex items-center gap-2">
+                                {socials.map((social) => (
+                                    <a
+                                        key={social.label}
+                                        href={social.href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={social.label}
+                                        className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--website-background,#F8F5EF)]/15 bg-[var(--website-background,#F8F5EF)]/5 text-[var(--website-background,#F8F5EF)]/70 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--website-accent,#DCC18F)] hover:bg-[var(--website-secondary,#B89559)] hover:text-[var(--website-background,#F8F5EF)]"
+                                    >
+                                        {social.icon}
+                                    </a>
+                                ))}
+                            </div>
+                        )}
 
-                        <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#DCC18F]/20 bg-[#DCC18F]/[0.07] px-3 py-2">
-                            <IconHeart size={13} className="text-[#DCC18F]" />
-
-                            <span className="text-[10px] font-semibold tracking-wide text-white/65">
+                        <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--website-accent,#DCC18F)]/25 bg-[var(--website-accent,#DCC18F)]/10 px-3 py-2">
+                            <IconHeart
+                                size={13}
+                                className="text-[var(--website-accent,#DCC18F)]"
+                            />
+                            <span className="text-[10px] font-semibold tracking-wide text-[var(--website-background,#F8F5EF)]/70">
                                 A little gift, a lot of happiness
                             </span>
                         </div>
                     </div>
 
-                    {/* Dynamic Categories */}
                     <FooterColumn
                         title="Gift Categories"
                         subtitle="Find the perfect gift"
@@ -386,7 +504,6 @@ export default function Footer() {
                         loading={footerLoading}
                     />
 
-                    {/* Dynamic Products */}
                     <FooterColumn
                         title="Popular Brands"
                         subtitle="Gifts they will love"
@@ -395,7 +512,6 @@ export default function Footer() {
                         loading={footerLoading}
                     />
 
-                    {/* Occasions */}
                     <FooterColumn
                         title="Gift By Occasion"
                         subtitle="Celebrate every moment"
@@ -403,30 +519,29 @@ export default function Footer() {
                         icon={<IconConfetti size={15} />}
                     />
 
-                    {/* Newsletter */}
                     <div>
                         <div className="mb-5">
                             <div className="flex items-center gap-2">
-                                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#B89559]/15 text-[#DCC18F]">
+                                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--website-secondary,#B89559)]/20 text-[var(--website-accent,#DCC18F)]">
                                     <IconSparkles size={16} />
                                 </span>
 
-                                <h3 className="text-[12px] font-black uppercase tracking-[0.16em] text-white">
+                                <h3 className="text-[12px] font-black uppercase tracking-[0.16em] text-[var(--website-background,#F8F5EF)]">
                                     Gift Inspiration
                                 </h3>
                             </div>
 
-                            <p className="mt-4 text-[13px] leading-6 text-white/60">
+                            <p className="mt-4 text-[13px] leading-6 text-[var(--website-background,#F8F5EF)]/65">
                                 Discover new gift cards, special offers and
                                 exciting gifting ideas delivered to your inbox.
                             </p>
                         </div>
 
                         <form onSubmit={handleSubscribe}>
-                            <div className="flex h-[52px] items-center rounded-lg border border-white/15 bg-white/[0.06] p-1 transition-all focus-within:border-[#DCC18F] focus-within:bg-white/[0.09]">
+                            <div className="flex h-[52px] items-center rounded-lg border border-[var(--website-background,#F8F5EF)]/20 bg-[var(--website-background,#F8F5EF)]/10 p-1 transition-all focus-within:border-[var(--website-accent,#DCC18F)]">
                                 <IconMail
                                     size={17}
-                                    className="ml-3 shrink-0 text-[#DCC18F]"
+                                    className="ml-3 shrink-0 text-[var(--website-accent,#DCC18F)]"
                                 />
 
                                 <input
@@ -437,41 +552,87 @@ export default function Footer() {
                                     }
                                     placeholder="Your email address"
                                     required
-                                    className="h-full min-w-0 flex-1 bg-transparent px-3 text-[12px] text-white outline-none placeholder:text-white/40"
+                                    className="h-full min-w-0 flex-1 bg-transparent px-3 text-[12px] text-[var(--website-background,#F8F5EF)] outline-none placeholder:text-[var(--website-background,#F8F5EF)]/45"
                                 />
 
                                 <button
                                     type="submit"
                                     aria-label="Subscribe"
-                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#B89559] text-white transition-all hover:bg-[#DCC18F] hover:text-[#51232D]"
+                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--website-secondary,#B89559)] text-[var(--website-background,#F8F5EF)] transition-all hover:bg-[var(--website-accent,#DCC18F)] hover:text-[var(--website-primary,#51232D)]"
                                 >
                                     <IconSend size={17} />
                                 </button>
                             </div>
                         </form>
 
-                        <div className="mt-3 flex items-center gap-2 text-[10px] text-white/45">
+                        <div className="mt-3 flex items-center gap-2 text-[10px] text-[var(--website-background,#F8F5EF)]/50">
                             <IconShieldCheck
                                 size={14}
-                                className="text-[#DCC18F]"
+                                className="text-[var(--website-accent,#DCC18F)]"
                             />
                             No spam. Unsubscribe anytime.
                         </div>
 
-                        <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                        {(settings.email ||
+                            settings.phone ||
+                            settings.address) && (
+                            <div className="mt-6 space-y-3 rounded-xl border border-[var(--website-background,#F8F5EF)]/15 bg-[var(--website-background,#F8F5EF)]/5 p-4">
+                                <p className="text-[11px] font-bold text-[var(--website-background,#F8F5EF)]">
+                                    Contact Information
+                                </p>
+
+                                {settings.email && (
+                                    <a
+                                        href={`mailto:${settings.email}`}
+                                        className="flex items-center gap-2 break-all text-[11px] text-[var(--website-background,#F8F5EF)]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
+                                    >
+                                        <IconMail
+                                            size={14}
+                                            className="shrink-0 text-[var(--website-accent,#DCC18F)]"
+                                        />
+                                        {settings.email}
+                                    </a>
+                                )}
+
+                                {settings.phone && (
+                                    <a
+                                        href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}
+                                        className="flex items-center gap-2 text-[11px] text-[var(--website-background,#F8F5EF)]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
+                                    >
+                                        <IconPhone
+                                            size={14}
+                                            className="shrink-0 text-[var(--website-accent,#DCC18F)]"
+                                        />
+                                        {settings.phone}
+                                    </a>
+                                )}
+
+                                {settings.address && (
+                                    <p className="flex items-start gap-2 text-[11px] leading-5 text-[var(--website-background,#F8F5EF)]/65">
+                                        <IconMapPin
+                                            size={14}
+                                            className="mt-0.5 shrink-0 text-[var(--website-accent,#DCC18F)]"
+                                        />
+                                        {settings.address}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+
+                        <div className="mt-6 rounded-xl border border-[var(--website-background,#F8F5EF)]/15 bg-[var(--website-background,#F8F5EF)]/5 p-4">
                             <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#B89559]/15 text-[#DCC18F]">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--website-secondary,#B89559)]/20 text-[var(--website-accent,#DCC18F)]">
                                     <IconHeadset size={19} />
                                 </div>
 
                                 <div>
-                                    <p className="text-[11px] font-bold text-white">
+                                    <p className="text-[11px] font-bold text-[var(--website-background,#F8F5EF)]">
                                         Need gifting help?
                                     </p>
 
                                     <Link
                                         href="/contact"
-                                        className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[#DCC18F] transition hover:text-white"
+                                        className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[var(--website-accent,#DCC18F)] transition hover:text-[var(--website-background,#F8F5EF)]"
                                     >
                                         Contact our team
                                         <IconArrowRight size={12} />
@@ -480,13 +641,10 @@ export default function Footer() {
                             </div>
                         </div>
                     </div>
-
                 </div>
 
-                {/* Customer Benefits */}
-                <div className="border-y border-white/10 py-6">
+                <div className="border-y border-[var(--website-background,#F8F5EF)]/15 py-6">
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
-
                         <InfoCard
                             icon={<IconCreditCard size={20} />}
                             title="Instant Digital Delivery"
@@ -510,15 +668,12 @@ export default function Footer() {
                             title="Dedicated Support"
                             text="We are here whenever you need assistance."
                         />
-
                     </div>
                 </div>
 
-                {/* Quick Links */}
-                <div className="grid gap-8 border-b border-white/10 py-8 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr]">
-
+                <div className="grid gap-8 border-b border-[var(--website-background,#F8F5EF)]/15 py-8 sm:grid-cols-2 lg:grid-cols-3">
                     <div>
-                        <p className="mb-4 text-[11px] font-black uppercase tracking-[0.15em] text-[#DCC18F]">
+                        <p className="mb-4 text-[11px] font-black uppercase tracking-[0.15em] text-[var(--website-accent,#DCC18F)]">
                             Customer Support
                         </p>
 
@@ -527,7 +682,7 @@ export default function Footer() {
                                 <Link
                                     key={item.name}
                                     href={item.href}
-                                    className="text-[11px] text-white/55 transition hover:text-[#DCC18F]"
+                                    className="text-[11px] text-[var(--website-background,#F8F5EF)]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
                                 >
                                     {item.name}
                                 </Link>
@@ -536,35 +691,35 @@ export default function Footer() {
                     </div>
 
                     <div>
-                        <p className="mb-4 text-[11px] font-black uppercase tracking-[0.15em] text-[#DCC18F]">
+                        <p className="mb-4 text-[11px] font-black uppercase tracking-[0.15em] text-[var(--website-accent,#DCC18F)]">
                             Popular Gifting
                         </p>
 
                         <div className="flex flex-wrap gap-x-5 gap-y-3">
                             <Link
                                 href="/gift-cards"
-                                className="text-[11px] text-white/55 transition hover:text-[#DCC18F]"
+                                className="text-[11px] text-[var(--website-background,#F8F5EF)]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
                             >
                                 Buy Gift Cards
                             </Link>
 
                             <Link
                                 href="/gift-cards"
-                                className="text-[11px] text-white/55 transition hover:text-[#DCC18F]"
+                                className="text-[11px] text-[var(--website-background,#F8F5EF)]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
                             >
                                 Digital Gift Cards
                             </Link>
 
                             <Link
                                 href="/corporate-gifting"
-                                className="text-[11px] text-white/55 transition hover:text-[#DCC18F]"
+                                className="text-[11px] text-[var(--website-background,#F8F5EF)]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
                             >
                                 Business Gifting
                             </Link>
 
                             <Link
                                 href="/gift-cards"
-                                className="text-[11px] text-white/55 transition hover:text-[#DCC18F]"
+                                className="text-[11px] text-[var(--website-background,#F8F5EF)]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
                             >
                                 Gift Card Offers
                             </Link>
@@ -572,64 +727,57 @@ export default function Footer() {
                     </div>
 
                     <div>
-                        <p className="mb-4 text-[11px] font-black uppercase tracking-[0.15em] text-[#DCC18F]">
+                        <p className="mb-4 text-[11px] font-black uppercase tracking-[0.15em] text-[var(--website-accent,#DCC18F)]">
                             Our Promise
                         </p>
 
-                        <p className="max-w-[310px] text-[11px] leading-6 text-white/50">
-                            Bringing people closer through meaningful gifts,
-                            memorable surprises and the joy of giving.
+                        <p className="max-w-[310px] text-[11px] leading-6 text-[var(--website-background,#F8F5EF)]/60">
+                            {settings.footerDescription}
                         </p>
                     </div>
-
                 </div>
 
-                {/* Copyright */}
                 <div className="flex flex-col gap-5 py-7 sm:flex-row sm:items-center sm:justify-between">
-
                     <div>
-                        <p className="text-[11px] font-medium text-white/55">
-                            © {new Date().getFullYear()} Tranzift. All rights reserved.
+                        <p className="text-[11px] font-medium text-[var(--website-background,#F8F5EF)]/65">
+                            {copyrightText}
                         </p>
 
-                        <p className="mt-1.5 text-[10px] text-white/35">
-                            Thoughtful Gifting. Endless Happiness.
+                        <p className="mt-1.5 text-[10px] text-[var(--website-background,#F8F5EF)]/45">
+                            {settings.siteName} — Thoughtful Gifting. Endless Happiness.
                         </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                         <Link
                             href="/privacy-policy"
-                            className="text-[11px] font-medium text-white/50 transition hover:text-[#DCC18F]"
+                            className="text-[11px] font-medium text-[var(--website-background,#F8F5EF)]/60 transition hover:text-[var(--website-accent,#DCC18F)]"
                         >
                             Privacy Policy
                         </Link>
 
                         <Link
                             href="/terms"
-                            className="text-[11px] font-medium text-white/50 transition hover:text-[#DCC18F]"
+                            className="text-[11px] font-medium text-[var(--website-background,#F8F5EF)]/60 transition hover:text-[var(--website-accent,#DCC18F)]"
                         >
                             Terms & Conditions
                         </Link>
 
                         <Link
                             href="/refund-policy"
-                            className="text-[11px] font-medium text-white/50 transition hover:text-[#DCC18F]"
+                            className="text-[11px] font-medium text-[var(--website-background,#F8F5EF)]/60 transition hover:text-[var(--website-accent,#DCC18F)]"
                         >
                             Refund Policy
                         </Link>
                     </div>
-
                 </div>
-
             </div>
 
-            {/* Back To Top */}
             <button
                 type="button"
                 onClick={scrollToTop}
                 aria-label="Back to top"
-                className={`group fixed bottom-5 right-5 z-50 flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[#DCC18F]/40 bg-[#51232D] text-white shadow-xl backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:scale-105 sm:bottom-7 sm:right-7 ${
+                className={`group fixed bottom-5 right-5 z-50 flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[var(--website-accent,#DCC18F)]/50 bg-[var(--website-primary,#51232D)] text-[var(--website-background,#F8F5EF)] shadow-xl backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:scale-105 sm:bottom-7 sm:right-7 ${
                     scrollProgress > 5
                         ? "visible translate-y-0 opacity-100"
                         : "invisible translate-y-5 opacity-0"
@@ -644,7 +792,8 @@ export default function Footer() {
                         cy="26"
                         r="22"
                         fill="none"
-                        stroke="rgba(255,255,255,0.15)"
+                        stroke="currentColor"
+                        strokeOpacity="0.2"
                         strokeWidth="2.5"
                     />
 
@@ -653,7 +802,7 @@ export default function Footer() {
                         cy="26"
                         r="22"
                         fill="none"
-                        stroke="#DCC18F"
+                        stroke="var(--website-accent, #DCC18F)"
                         strokeWidth="2.5"
                         strokeLinecap="round"
                         strokeDasharray={2 * Math.PI * 22}
@@ -665,14 +814,13 @@ export default function Footer() {
                     />
                 </svg>
 
-                <span className="absolute inset-[7px] rounded-full bg-[#51232D] transition group-hover:bg-[#713C47]" />
+                <span className="absolute inset-[7px] rounded-full bg-[var(--website-primary,#51232D)] transition group-hover:bg-[var(--website-secondary,#B89559)]" />
 
                 <IconArrowUp
                     size={19}
                     className="relative z-10 transition group-hover:-translate-y-0.5"
                 />
             </button>
-
         </footer>
     );
 }
@@ -687,16 +835,16 @@ function FooterColumn({
     return (
         <div>
             <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#B89559]/15 text-[#DCC18F]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--website-secondary,#B89559)]/20 text-[var(--website-accent,#DCC18F)]">
                     {icon}
                 </span>
 
-                <h3 className="text-[12px] font-black uppercase tracking-[0.13em] text-white/90">
+                <h3 className="text-[12px] font-black uppercase tracking-[0.13em] text-[var(--website-background,#F8F5EF)]">
                     {title}
                 </h3>
             </div>
 
-            <p className="mt-2 text-[10px] text-[#DCC18F]/65">
+            <p className="mt-2 text-[10px] text-[var(--website-accent,#DCC18F)]/75">
                 {subtitle}
             </p>
 
@@ -704,7 +852,7 @@ function FooterColumn({
                 {loading ? (
                     [1, 2, 3, 4, 5].map((item) => (
                         <li key={item}>
-                            <div className="h-3 w-28 animate-pulse rounded bg-white/10" />
+                            <div className="h-3 w-28 animate-pulse rounded bg-[var(--website-background,#F8F5EF)]/15" />
                         </li>
                     ))
                 ) : links.length > 0 ? (
@@ -712,7 +860,7 @@ function FooterColumn({
                         <li key={`${item.name}-${item.href}`}>
                             <Link
                                 href={item.href}
-                                className="group inline-flex items-center gap-2 text-[12px] font-medium text-white/60 transition-all duration-300 hover:translate-x-1 hover:text-[#DCC18F]"
+                                className="group inline-flex items-center gap-2 text-[12px] font-medium text-[var(--website-background,#F8F5EF)]/70 transition-all duration-300 hover:translate-x-1 hover:text-[var(--website-accent,#DCC18F)]"
                             >
                                 <span>{item.name}</span>
 
@@ -724,7 +872,7 @@ function FooterColumn({
                         </li>
                     ))
                 ) : (
-                    <li className="text-[11px] text-white/40">
+                    <li className="text-[11px] text-[var(--website-background,#F8F5EF)]/50">
                         No items available
                     </li>
                 )}
@@ -735,17 +883,17 @@ function FooterColumn({
 
 function InfoCard({ icon, title, text }) {
     return (
-        <div className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-3 transition-all duration-300 hover:border-white/10 hover:bg-white/[0.04]">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.07] text-[#DCC18F] transition-all duration-300 group-hover:bg-[#B89559] group-hover:text-white">
+        <div className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-3 transition-all duration-300 hover:border-[var(--website-background,#F8F5EF)]/15 hover:bg-[var(--website-background,#F8F5EF)]/5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--website-background,#F8F5EF)]/10 text-[var(--website-accent,#DCC18F)] transition-all duration-300 group-hover:bg-[var(--website-secondary,#B89559)] group-hover:text-[var(--website-background,#F8F5EF)]">
                 {icon}
             </div>
 
             <div className="min-w-0">
-                <p className="text-[11px] font-bold text-white/85">
+                <p className="text-[11px] font-bold text-[var(--website-background,#F8F5EF)]/90">
                     {title}
                 </p>
 
-                <p className="mt-1 text-[10px] leading-4 text-white/50">
+                <p className="mt-1 text-[10px] leading-4 text-[var(--website-background,#F8F5EF)]/60">
                     {text}
                 </p>
             </div>

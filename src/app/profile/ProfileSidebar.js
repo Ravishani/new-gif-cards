@@ -260,7 +260,7 @@ function SidebarContent({
             </div>
 
 
-            <nav className="flex-1 min-h-0 space-y-5 overflow-y-auto overflow-x-hidden pb-5 pr-1 [scrollbar-width:thin] [scrollbar-color:#d6cbb8_transparent]">
+            <nav className="flex-1 min-h-0 space-y-5 overflow-y-auto overflow-x-hidden pb-0 pr-1 [scrollbar-width:thin] [scrollbar-color:#d6cbb8_transparent]">
                 {menuGroups.map((group) => (
                     <div
                         key={group.title}
@@ -310,10 +310,6 @@ function SidebarContent({
                 </button>
             </nav>
 
-
-            <div className="border-t border-[#eee9df] pt-4 text-[10px] text-[#aaa397]">
-                © 2026 Tranzift
-            </div>
         </>
     );
 }

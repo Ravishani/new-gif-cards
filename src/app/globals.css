@@ -1,33 +1,99 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
 
 @import "tailwindcss";
 
 :root {
-    --background: #ffffff;
-    --foreground: #171717;
+    --website-primary: #51232D;
+    --website-secondary: #B89559;
+    --website-accent: #DCC18F;
+    --website-background: #F8F5EF;
+    --website-surface: #FFFFFF;
+    --website-text: #35151D;
 
-    --primary: #51232D;
-    --primary-light: #713C47;
-    --secondary: #B89559;
-    --accent: #F8F5EF;
+    --background: var(--website-background);
+    --foreground: var(--website-text);
 
-    --muted: #777777;
-    --border: #EAE5DF;
-    --card: #FFFFFF;
+    --primary: var(--website-primary);
+    --primary-light: color-mix(in srgb, var(--website-primary) 78%, white);
+    --primary-dark: color-mix(in srgb, var(--website-primary) 78%, black);
+    --primary-foreground: #FFFFFF;
+
+    --secondary: var(--website-secondary);
+    --secondary-light: color-mix(in srgb, var(--website-secondary) 65%, white);
+    --secondary-dark: color-mix(in srgb, var(--website-secondary) 78%, black);
+    --secondary-foreground: #FFFFFF;
+
+    --accent: var(--website-accent);
+    --accent-foreground: var(--website-primary);
+
+    --surface: var(--website-surface);
+    --card: var(--website-surface);
+
+    --muted: color-mix(in srgb, var(--website-text) 52%, white);
+    --border: color-mix(in srgb, var(--website-text) 12%, var(--website-surface));
+
+    --primary-50: color-mix(in srgb, var(--website-primary) 5%, white);
+    --primary-100: color-mix(in srgb, var(--website-primary) 10%, white);
+    --primary-200: color-mix(in srgb, var(--website-primary) 20%, white);
+
+    --secondary-50: color-mix(in srgb, var(--website-secondary) 8%, white);
+    --secondary-100: color-mix(in srgb, var(--website-secondary) 18%, white);
+
+    --button-primary: var(--website-primary);
+    --button-primary-hover: var(--primary-dark);
+    --button-primary-active: color-mix(in srgb, var(--website-primary) 65%, black);
+    --button-primary-text: #FFFFFF;
+
+    --button-secondary: var(--website-secondary);
+    --button-secondary-hover: var(--secondary-dark);
+    --button-secondary-active: color-mix(in srgb, var(--website-secondary) 65%, black);
+    --button-secondary-text: #FFFFFF;
+
+    --button-outline: transparent;
+    --button-outline-border: var(--website-primary);
+    --button-outline-text: var(--website-primary);
+    --button-outline-hover: var(--website-primary);
+    --button-outline-hover-text: #FFFFFF;
+
+    --button-disabled: #D6D0CC;
+    --button-disabled-text: #888080;
+
+    --focus-ring: color-mix(in srgb, var(--website-secondary) 35%, transparent);
+
+    --font-sans: 'Montserrat', sans-serif;
 }
 
 @theme inline {
-    --font-sans: var(--font-montserrat);
+    --font-sans: 'Montserrat', sans-serif;
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
+
     --color-primary: var(--primary);
     --color-primary-light: var(--primary-light);
+    --color-primary-dark: var(--primary-dark);
+
     --color-secondary: var(--secondary);
+    --color-secondary-light: var(--secondary-light);
+    --color-secondary-dark: var(--secondary-dark);
+
     --color-accent: var(--accent);
     --color-muted: var(--muted);
     --color-border: var(--border);
+
     --color-card: var(--card);
+    --color-surface: var(--surface);
+
+    --color-button-primary: var(--button-primary);
+    --color-button-secondary: var(--button-secondary);
+
+    --color-primary-50: var(--primary-50);
+    --color-primary-100: var(--primary-100);
+    --color-primary-200: var(--primary-200);
+
+    --color-secondary-50: var(--secondary-50);
+    --color-secondary-100: var(--secondary-100);
 }
 
 * {
@@ -43,6 +109,191 @@ body {
     color: var(--foreground);
     font-family: 'Montserrat', sans-serif;
     margin: 0;
+    min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+    font-family: inherit;
+}
+
+::selection {
+    background: var(--accent);
+    color: var(--primary);
+}
+
+.bg-theme-primary {
+    background-color: var(--primary);
+}
+
+.bg-theme-secondary {
+    background-color: var(--secondary);
+}
+
+.bg-theme-accent {
+    background-color: var(--accent);
+}
+
+.bg-theme-background {
+    background-color: var(--background);
+}
+
+.bg-theme-surface {
+    background-color: var(--surface);
+}
+
+.text-theme-primary {
+    color: var(--primary);
+}
+
+.text-theme-secondary {
+    color: var(--secondary);
+}
+
+.text-theme-accent {
+    color: var(--accent);
+}
+
+.text-theme-foreground {
+    color: var(--foreground);
+}
+
+.border-theme {
+    border-color: var(--border);
+}
+
+.hover-theme-primary:hover {
+    background-color: var(--primary-dark);
+}
+
+.hover-theme-secondary:hover {
+    background-color: var(--secondary-dark);
+}
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--button-primary);
+    color: var(--button-primary-text);
+    border: 1px solid var(--button-primary);
+    border-radius: 8px;
+    font-weight: 700;
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background: var(--button-primary-hover);
+    border-color: var(--button-primary-hover);
+}
+
+.btn-primary:active {
+    background: var(--button-primary-active);
+    transform: scale(0.98);
+}
+
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--button-secondary);
+    color: var(--button-secondary-text);
+    border: 1px solid var(--button-secondary);
+    border-radius: 8px;
+    font-weight: 700;
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background: var(--button-secondary-hover);
+    border-color: var(--button-secondary-hover);
+}
+
+.btn-secondary:active {
+    background: var(--button-secondary-active);
+    transform: scale(0.98);
+}
+
+.btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--button-outline);
+    color: var(--button-outline-text);
+    border: 1px solid var(--button-outline-border);
+    border-radius: 8px;
+    font-weight: 700;
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+.btn-outline:hover {
+    background: var(--button-outline-hover);
+    color: var(--button-outline-hover-text);
+}
+
+.btn-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--surface);
+    color: var(--primary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-weight: 700;
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+.btn-light:hover {
+    background: var(--accent);
+    border-color: var(--secondary);
+}
+
+button:disabled,
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-outline:disabled {
+    background: var(--button-disabled);
+    color: var(--button-disabled-text);
+    border-color: var(--button-disabled);
+    cursor: not-allowed;
+    opacity: 0.75;
+    transform: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+input,
+textarea,
+select {
+    color: var(--foreground);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--muted);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--secondary);
 }
 
 ::-webkit-scrollbar {
@@ -55,17 +306,17 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #C7A77A;
+    background: var(--secondary);
     border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #51232D;
+    background: var(--primary);
 }
 
 * {
     scrollbar-width: thin;
-    scrollbar-color: #C7A77A transparent;
+    scrollbar-color: var(--secondary) transparent;
 }
 
 .admin-sidebar::-webkit-scrollbar {
@@ -73,13 +324,13 @@ body {
 }
 
 .admin-sidebar::-webkit-scrollbar-thumb {
-    background: #B89559;
+    background: var(--secondary);
     border-radius: 10px;
 }
 
 .admin-sidebar {
     scrollbar-width: thin;
-    scrollbar-color: #B89559 transparent;
+    scrollbar-color: var(--secondary) transparent;
 }
 
 .gift-card-swiper {
@@ -102,14 +353,14 @@ body {
     margin: 0 !important;
     overflow: hidden;
     border-radius: 20px;
-    background: #EADFCF;
+    background: var(--accent);
     opacity: 1;
     transition: width 0.3s ease;
 }
 
 .gift-card-swiper .swiper-pagination-bullet-active {
     width: 38px;
-    background: #EADFCF;
+    background: var(--accent);
 }
 
 .gift-card-dot-fill {
@@ -119,14 +370,16 @@ body {
     width: 0%;
     height: 100%;
     border-radius: inherit;
-    background: #51232D;
+    background: var(--primary);
     transition: none;
 }
 
 .gift-card-swiper .swiper-pagination-bullet-active .gift-card-dot-fill {
-    background: linear-gradient(90deg,
-            #51232D 0%,
-            #8A4B43 100%);
+    background: linear-gradient(
+        90deg,
+        var(--primary) 0%,
+        var(--primary-light) 100%
+    );
 }
 
 .gift-swiper-prev,
@@ -176,7 +429,7 @@ body {
 }
 
 .banner-card:hover {
-    box-shadow: 0 10px 25px rgba(81, 35, 45, 0.12);
+    box-shadow: 0 10px 25px color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 .banner-card img {
@@ -189,14 +442,14 @@ body {
     height: 7px;
     margin: 0 !important;
     border-radius: 20px;
-    background: #DCC18F;
+    background: var(--accent);
     opacity: 1;
     transition: all 0.35s ease;
 }
 
 .banner-pagination .swiper-pagination-bullet-active {
     width: 24px;
-    background: #51232D;
+    background: var(--primary);
 }
 
 @media (min-width: 640px) {
@@ -214,8 +467,8 @@ body {
     width: 340px !important;
     padding: 24px !important;
     border-radius: 16px !important;
-    background: #F8F5EF !important;
-    font-family: "Montserrat", sans-serif !important;
+    background: var(--background) !important;
+    font-family: 'Montserrat', sans-serif !important;
 }
 
 .swal2-icon {
@@ -224,31 +477,32 @@ body {
 }
 
 .swal2-icon.swal2-success {
-    border-color: #B89559 !important;
-    color: #B89559 !important;
+    border-color: var(--secondary) !important;
+    color: var(--secondary) !important;
 }
 
 .swal2-success-line-tip,
 .swal2-success-line-long {
-    background: #B89559 !important;
+    background: var(--secondary) !important;
 }
 
 .swal2-title {
     margin: 0 !important;
-    color: #51232D !important;
+    color: var(--primary) !important;
     font-size: 17px !important;
     font-weight: 700 !important;
 }
 
 .swal2-html-container {
     margin: 8px 0 0 !important;
-    color: #75666A !important;
+    color: var(--muted) !important;
     font-size: 11px !important;
 }
 
 .swal2-actions {
     margin-top: 18px !important;
 }
+
 .swal2-cancel.swal2-styled {
     background-color: #64748b !important;
     color: #ffffff !important;
@@ -266,22 +520,66 @@ body {
 }
 
 .swal2-cancel.swal2-styled:focus {
-    box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.25) !important;
+    box-shadow: 0 0 0 3px var(--focus-ring) !important;
     outline: none !important;
 }
+
 .swal2-confirm {
     padding: 10px 24px !important;
     border-radius: 8px !important;
-    background: #51232D !important;
+    background: var(--button-primary) !important;
+    color: var(--button-primary-text) !important;
     font-size: 11px !important;
     font-weight: 700 !important;
     box-shadow: none !important;
 }
 
 .swal2-confirm:hover {
-    background: #3D1921 !important;
+    background: var(--button-primary-hover) !important;
 }
 
 .swal2-backdrop-show {
-    background: rgba(35, 20, 24, 0.5) !important;
+    background: color-mix(in srgb, var(--primary) 55%, transparent) !important;
+}
+
+@keyframes toastProgress {
+    from {
+        width: 100%;
+    }
+
+    to {
+        width: 0%;
+    }
+}
+
+.toast-progress {
+    animation: toastProgress 3.5s linear forwards;
+}
+
+img {
+    max-width: 100%;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

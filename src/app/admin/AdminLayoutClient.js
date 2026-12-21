@@ -12,7 +12,6 @@ import {
     Users,
     CreditCard,
     Tags,
-    BarChart3,
     Settings,
     Headset,
     Menu,
@@ -27,24 +26,29 @@ import {
     ExternalLink,
     PanelLeftClose,
     PanelLeftOpen,
-    Clock,
     CheckCircle,
-    XCircle,
-    Plus,
     List,
     Wallet,
     RefreshCcw,
     Ticket,
     HelpCircle,
     UserCog,
+    Palette,
     SlidersHorizontal,
-    TrendingUp,
     Check,
     AlertCircle,
     LoaderCircle
 } from "lucide-react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const API_URL = (() => {
+    const url = (
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+    ).replace(/\/+$/, "");
+
+    return url.endsWith("/api") ? url : `${url}/api`;
+})();
+
+const API_ORIGIN = API_URL.replace(/\/api$/, "");
 
 const navigation = [
     {
@@ -65,10 +69,7 @@ const navigation = [
                 icon: ShoppingBag,
                 badge: "12",
                 children: [
-                    { label: "All Orders", href: "/admin/orders", icon: List },
-                    { label: "Pending Orders", href: "/admin/orders/pending", icon: Clock },
-                    { label: "Completed Orders", href: "/admin/orders/completed", icon: CheckCircle },
-                    { label: "Cancelled Orders", href: "/admin/orders/cancelled", icon: XCircle }
+                    { label: "All Orders", href: "/admin/orders", icon: List }
                 ]
             },
             {
@@ -76,24 +77,21 @@ const navigation = [
                 icon: Gift,
                 children: [
                     { label: "All Gift Cards", href: "/admin/products", icon: List },
-                    { label: "Coupons", href: "/admin/coupons", icon: Ticket },
+                    { label: "Coupons", href: "/admin/coupons", icon: Ticket }
                 ]
             },
             {
                 label: "Categories",
                 icon: Tags,
                 children: [
-                    { label: "All Categories", href: "/admin/categories", icon: List },
-
+                    { label: "All Categories", href: "/admin/categories", icon: List }
                 ]
             },
             {
                 label: "Customers",
                 icon: Users,
                 children: [
-                    { label: "All Customers", href: "/admin/customers", icon: List },
-                    { label: "Active Customers", href: "/admin/customers/active", icon: CheckCircle },
-                    { label: "Blocked Customers", href: "/admin/customers/blocked", icon: XCircle }
+                    { label: "All Customers", href: "/admin/customers", icon: List }
                 ]
             },
             {
@@ -108,20 +106,6 @@ const navigation = [
         ]
     },
     {
-        title: "ANALYTICS",
-        items: [
-            {
-                label: "Reports",
-                icon: BarChart3,
-                children: [
-                    { label: "Sales Reports", href: "/admin/reports/sales", icon: TrendingUp },
-                    { label: "Order Reports", href: "/admin/reports/orders", icon: ShoppingBag },
-                    { label: "Customer Reports", href: "/admin/reports/customers", icon: Users }
-                ]
-            }
-        ]
-    },
-    {
         title: "PREFERENCES",
         items: [
             {
@@ -129,9 +113,7 @@ const navigation = [
                 icon: Settings,
                 children: [
                     { label: "General Settings", href: "/admin/settings", icon: SlidersHorizontal },
-                    { label: "Payment Settings", href: "/admin/settings/payments", icon: CreditCard },
-                    { label: "Account Settings", href: "/admin/settings/account", icon: UserCog }
-                ]
+                    { label: "Website Colors", href: "/admin/settings/colors",icon: Palette,},]
             },
             {
                 label: "Support",
@@ -177,12 +159,33 @@ function AdminLayoutContent({ children }) {
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [toast, setToast] = useState(null);
 
+    const [siteSettings, setSiteSettings] = useState({
+        siteName: "Tranzift",
+        logo: ""
+    });
+
+    const [logoError, setLogoError] = useState(false);
+
     const showToast = (type, message) => {
         setToast({
             type,
             message,
             id: Date.now()
         });
+    };
+
+    const getLogoUrl = (logo) => {
+        if (!logo) return "";
+
+        if (
+            logo.startsWith("http://") ||
+            logo.startsWith("https://") ||
+            logo.startsWith("data:")
+        ) {
+            return logo;
+        }
+
+        return `${API_ORIGIN}/${logo.replace(/^\/+/, "")}`;
     };
 
     useEffect(() => {
@@ -273,6 +276,54 @@ function AdminLayoutContent({ children }) {
     }, [pathname, router, isLoginPage]);
 
     useEffect(() => {
+        if (!isAuthenticated || isLoginPage) return;
+
+        let isMounted = true;
+
+        const fetchSiteSettings = async () => {
+            try {
+                const token = localStorage.getItem("tranzift_token");
+
+                if (!token) return;
+
+                const response = await fetch(`${API_URL}/site-settings`, {
+                    method: "GET",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        "Content-Type": "application/json"
+                    },
+                    cache: "no-store"
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || "Failed to fetch site settings."
+                    );
+                }
+
+                if (isMounted) {
+                    setSiteSettings({
+                        siteName: result.data?.siteName?.trim() || "Tranzift",
+                        logo: result.data?.logo || ""
+                    });
+
+                    setLogoError(false);
+                }
+            } catch (error) {
+                console.error("Site Settings Fetch Error:", error);
+            }
+        };
+
+        fetchSiteSettings();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [isAuthenticated, isLoginPage]);
+
+    useEffect(() => {
         const activeParent = navigation
             .flatMap((section) => section.items)
             .find((item) => isChildActive(item));
@@ -302,7 +353,7 @@ function AdminLayoutContent({ children }) {
 
         try {
             if (token) {
-                const response = await fetch(`${API_URL}/api/auth/logout`, {
+                const response = await fetch(`${API_URL}/auth/logout`, {
                     method: "POST",
                     headers: {
                         Authorization: `Bearer ${token}`,
@@ -326,7 +377,10 @@ function AdminLayoutContent({ children }) {
         if (serverLogout) {
             showToast("success", "You have been logged out successfully.");
         } else {
-            showToast("warning", "Signed out on this device. Server session could not be verified.");
+            showToast(
+                "warning",
+                "Signed out on this device. Server session could not be verified."
+            );
         }
 
         setTimeout(() => {
@@ -365,16 +419,26 @@ function AdminLayoutContent({ children }) {
                         setMobileOpen(false);
                         setFlyoutMenu("");
                     }}
-                    className="flex items-center gap-3"
+                    className="flex min-w-0 items-center gap-3"
                 >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#B89559] text-white shadow-lg shadow-black/10">
-                        <Gift size={21} />
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#DCC18F]/20 bg-[#B89559] text-white shadow-lg shadow-black/10">
+                        {siteSettings.logo && !logoError ? (
+                            <img
+                                src={getLogoUrl(siteSettings.logo)}
+                                alt={siteSettings.siteName || "Website Logo"}
+                                className="h-full w-full object-contain p-1.5"
+                                onError={() => setLogoError(true)}
+                            />
+                        ) : (
+                            <Gift size={21} />
+                        )}
                     </span>
 
                     {(!collapsed || mobile) && (
-                        <span>
-                            <span className="block text-[17px] font-extrabold tracking-wide text-white">
-                                tranzift<span className="text-[#DCC18F]">.</span>
+                        <span className="min-w-0">
+                            <span className="block truncate text-[17px] font-extrabold tracking-wide text-white">
+                                {siteSettings.siteName || "Tranzift"}
+                                <span className="text-[#DCC18F]">.</span>
                             </span>
                             <span className="mt-0.5 block text-[8px] font-semibold uppercase tracking-[2px] text-[#D9C5BD]">
                                 Admin workspace
@@ -610,7 +674,7 @@ function AdminLayoutContent({ children }) {
                                                         {collapsed && !mobile && (
                                                             <div className="mt-2 flex items-center justify-between border-t border-white/10 px-2 pt-2">
                                                                 <span className="text-[8px] text-[#C7AAA4]">
-                                                                    Tranzift Admin
+                                                                    {siteSettings.siteName} Admin
                                                                 </span>
                                                                 <span className="h-1.5 w-1.5 rounded-full bg-[#B89559]" />
                                                             </div>
@@ -648,7 +712,7 @@ function AdminLayoutContent({ children }) {
 
                 {(!collapsed || mobile) && (
                     <div className="mt-3 flex items-center justify-between px-2 text-[9px] text-[#C7AAA4]/70">
-                        <span>Tranzift Admin</span>
+                        <span>{siteSettings.siteName} Admin</span>
                         <span>v1.0.0</span>
                     </div>
                 )}
@@ -848,7 +912,7 @@ function AdminLayoutContent({ children }) {
                 <footer className="border-t border-[#EAE3DA] bg-white px-5 py-4 sm:px-8">
                     <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
                         <p className="text-[9px] text-[#94847A]">
-                            © 2026 Tranzift. All rights reserved.
+                            © {new Date().getFullYear()} {siteSettings.siteName}. All rights reserved.
                         </p>
                         <p className="text-[9px] text-[#94847A]">
                             Crafted for thoughtful gifting
@@ -906,20 +970,6 @@ function AdminLayoutContent({ children }) {
                 </div>
             )}
 
-            <style jsx global>{`
-                @keyframes toastProgress {
-                    from {
-                        width: 100%;
-                    }
-                    to {
-                        width: 0%;
-                    }
-                }
-
-                .toast-progress {
-                    animation: toastProgress 3.5s linear forwards;
-                }
-            `}</style>
         </div>
     );
 }

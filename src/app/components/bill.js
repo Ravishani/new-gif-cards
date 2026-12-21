@@ -12,18 +12,18 @@ import {
 } from "lucide-react";
 
 const services = [
-    { id: "mobile", name: "Mobile Recharge", desc: "Prepaid & Postpaid", category: "recharge", icon: Smartphone, field: "Mobile Number", placeholder: "Enter 10 digit mobile number", color: "#51232D", bg: "#F8ECEE", max: 10 },
-    { id: "dth", name: "DTH Recharge", desc: "TV & Entertainment", category: "recharge", icon: Tv, field: "Subscriber ID", placeholder: "Enter subscriber ID", color: "#A77A35", bg: "#F8F1E5" },
-    { id: "electricity", name: "Electricity", desc: "Pay your electricity bill", category: "utilities", icon: Zap, field: "Consumer Number", placeholder: "Enter consumer number", color: "#A77A35", bg: "#F9F3E4" },
-    { id: "water", name: "Water Bill", desc: "Water utility payments", category: "utilities", icon: Droplets, field: "Consumer Number", placeholder: "Enter consumer number", color: "#527F99", bg: "#EAF2F6" },
-    { id: "gas", name: "Gas Bill", desc: "Piped gas & LPG", category: "utilities", icon: Flame, field: "Consumer Number", placeholder: "Enter consumer number", color: "#B96A42", bg: "#F9EDE6" },
-    { id: "broadband", name: "Broadband", desc: "Internet & WiFi bills", category: "utilities", icon: Wifi, field: "Account Number", placeholder: "Enter account number", color: "#77599C", bg: "#F0EBF7" },
-    { id: "landline", name: "Landline", desc: "Telephone bill payments", category: "utilities", icon: Phone, field: "Telephone Number", placeholder: "Enter telephone number", color: "#568466", bg: "#EAF3ED" },
-    { id: "fastag", name: "FASTag", desc: "Instant toll recharge", category: "other", icon: Car, field: "Vehicle Number", placeholder: "Enter vehicle number", color: "#A66D43", bg: "#F7EDE5" },
-    { id: "cable", name: "Cable TV", desc: "Cable television bills", category: "other", icon: Cable, field: "Customer ID", placeholder: "Enter customer ID", color: "#77599C", bg: "#F0EBF7" },
-    { id: "loan", name: "Loan Repayment", desc: "Pay your loan EMI", category: "other", icon: Landmark, field: "Loan Account Number", placeholder: "Enter loan account number", color: "#568466", bg: "#EAF3ED" },
-    { id: "insurance", name: "Insurance", desc: "Insurance premium", category: "other", icon: ShieldCheck, field: "Policy Number", placeholder: "Enter policy number", color: "#A77A35", bg: "#F8F1E5" },
-    { id: "education", name: "Education Fees", desc: "School & college fees", category: "other", icon: Building2, field: "Student ID", placeholder: "Enter student ID", color: "#527F99", bg: "#EAF2F6" }
+    { id: "mobile", name: "Mobile Recharge", desc: "Prepaid & Postpaid", category: "recharge", icon: Smartphone, max: 10 },
+    { id: "dth", name: "DTH Recharge", desc: "TV & Entertainment", category: "recharge", icon: Tv },
+    { id: "electricity", name: "Electricity", desc: "Pay your electricity bill", category: "utilities", icon: Zap },
+    { id: "water", name: "Water Bill", desc: "Water utility payments", category: "utilities", icon: Droplets },
+    { id: "gas", name: "Gas Bill", desc: "Piped gas & LPG", category: "utilities", icon: Flame },
+    { id: "broadband", name: "Broadband", desc: "Internet & WiFi bills", category: "utilities", icon: Wifi },
+    { id: "landline", name: "Landline", desc: "Telephone bill payments", category: "utilities", icon: Phone },
+    { id: "fastag", name: "FASTag", desc: "Instant toll recharge", category: "other", icon: Car },
+    { id: "cable", name: "Cable TV", desc: "Cable television bills", category: "other", icon: Cable },
+    { id: "loan", name: "Loan Repayment", desc: "Pay your loan EMI", category: "other", icon: Landmark },
+    { id: "insurance", name: "Insurance", desc: "Insurance premium", category: "other", icon: ShieldCheck },
+    { id: "education", name: "Education Fees", desc: "School & college fees", category: "other", icon: Building2 }
 ];
 
 const tabs = [
@@ -47,7 +47,7 @@ const circles = [
 const amounts = [99, 149, 199, 299, 399, 499];
 
 const inputClass =
-    "w-full rounded-xl border border-[#E9E2DA] bg-[#FCFBF9] px-4 py-3.5 text-xs font-medium text-[#51232D] outline-none transition placeholder:text-[#B5AAA1] hover:border-[#DCC18F] focus:border-[#B89559] focus:bg-white focus:ring-4 focus:ring-[#B89559]/10";
+    "w-full rounded-xl border border-[var(--website-secondary,#B89559)]/30 bg-[var(--website-surface,#FFFFFF)] px-4 py-3.5 text-xs font-medium text-[var(--website-text,#35151D)] outline-none transition placeholder:text-[var(--website-text,#35151D)]/40 hover:border-[var(--website-accent,#DCC18F)] focus:border-[var(--website-primary,#51232D)] focus:ring-4 focus:ring-[var(--website-primary,#51232D)]/10";
 
 function ServiceCard({ service, onClick }) {
     if (!service) return null;
@@ -58,25 +58,22 @@ function ServiceCard({ service, onClick }) {
         <button
             type="button"
             onClick={() => onClick(service)}
-            className="group relative flex min-h-[94px] items-center gap-3.5 overflow-hidden rounded-2xl border border-[#EEE8E0] bg-white p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#DCC18F] hover:shadow-[0_12px_30px_rgba(81,35,45,0.08)]"
+            className="group relative flex min-h-[94px] items-center gap-3.5 overflow-hidden rounded-2xl border border-[var(--website-secondary,#B89559)]/20 bg-[var(--website-surface,#FFFFFF)] p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[var(--website-accent,#DCC18F)] hover:shadow-[0_12px_30px_color-mix(in_srgb,var(--website-primary,#51232D)_10%,transparent)]"
         >
-            <div
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[15px] transition-transform duration-300 group-hover:scale-110"
-                style={{ background: service.bg, color: service.color }}
-            >
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[15px] bg-[var(--website-primary,#51232D)]/10 text-[var(--website-primary,#51232D)] transition-transform duration-300 group-hover:scale-110">
                 <Icon size={22} strokeWidth={1.8} />
             </div>
 
             <div className="min-w-0 flex-1">
-                <h3 className="text-[12px] font-bold text-[#51232D]">
+                <h3 className="text-[12px] font-bold text-[var(--website-text,#35151D)]">
                     {service.name}
                 </h3>
-                <p className="mt-1.5 text-[10px] text-[#96877F]">
+                <p className="mt-1.5 text-[10px] text-[var(--website-text,#35151D)]/60">
                     {service.desc}
                 </p>
             </div>
 
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FAF8F4] text-[#B89559] transition-all group-hover:bg-[#51232D] group-hover:text-white">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--website-background,#F8F5EF)] text-[var(--website-secondary,#B89559)] transition-all group-hover:bg-[var(--website-primary,#51232D)] group-hover:text-[var(--website-background,#F8F5EF)]">
                 <ChevronRight size={15} />
             </div>
         </button>
@@ -86,7 +83,7 @@ function ServiceCard({ service, onClick }) {
 function Field({ label, children }) {
     return (
         <div>
-            <label className="mb-2 block text-[11px] font-bold text-[#51232D]">
+            <label className="mb-2 block text-[11px] font-bold text-[var(--website-text,#35151D)]">
                 {label} <span className="text-red-500">*</span>
             </label>
             {children}
@@ -97,14 +94,14 @@ function Field({ label, children }) {
 function SectionHeading({ eyebrow, title, description }) {
     return (
         <div>
-            <p className="text-[9px] font-bold uppercase tracking-[2.5px] text-[#B89559]">
+            <p className="text-[9px] font-bold uppercase tracking-[2.5px] text-[var(--website-secondary,#B89559)]">
                 {eyebrow}
             </p>
-            <h2 className="mt-1.5 font-serif text-2xl font-semibold text-[#51232D]">
+            <h2 className="mt-1.5 font-serif text-2xl font-semibold text-[var(--website-primary,#51232D)]">
                 {title}
             </h2>
             {description && (
-                <p className="mt-1.5 text-[11px] text-[#988B82]">
+                <p className="mt-1.5 text-[11px] text-[var(--website-text,#35151D)]/60">
                     {description}
                 </p>
             )}
@@ -217,69 +214,69 @@ export default function Bill() {
     const SelectedIcon = selectedService?.icon || Receipt;
 
     return (
-        <main className="min-h-screen bg-[#FAF8F4] px-3 py-5 text-[#403632] sm:px-6 sm:py-8">
+        <main className="min-h-screen bg-[var(--website-background,#F8F5EF)] px-3 py-5 text-[var(--website-text,#35151D)] sm:px-6 sm:py-8">
             <div className="mx-auto max-w-7xl">
 
                 {!selectedService ? (
                     <>
-                        <section className="relative overflow-hidden rounded-[26px] bg-[#51232D] shadow-[0_15px_45px_rgba(81,35,45,0.13)]">
-                            <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border border-[#DCC18F]/10" />
-                            <div className="pointer-events-none absolute -right-8 -top-16 h-64 w-64 rounded-full border border-[#DCC18F]/15" />
-                            <div className="pointer-events-none absolute bottom-[-100px] left-[35%] h-64 w-64 rounded-full bg-[#DCC18F]/5 blur-3xl" />
+                        <section className="relative overflow-hidden rounded-[26px] bg-[var(--website-primary,#51232D)] shadow-[0_15px_45px_color-mix(in_srgb,var(--website-primary,#51232D)_18%,transparent)]">
+                            <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border border-[var(--website-accent,#DCC18F)]/15" />
+                            <div className="pointer-events-none absolute -right-8 -top-16 h-64 w-64 rounded-full border border-[var(--website-accent,#DCC18F)]/20" />
+                            <div className="pointer-events-none absolute bottom-[-100px] left-[35%] h-64 w-64 rounded-full bg-[var(--website-secondary,#B89559)]/15 blur-3xl" />
 
                             <div className="relative grid items-center gap-8 p-6 sm:p-9 lg:grid-cols-[1fr_390px] lg:p-12">
                                 <div>
-                                    <div className="inline-flex items-center gap-2 rounded-full border border-[#DCC18F]/30 bg-white/[0.07] px-3.5 py-2">
-                                        <Sparkles size={13} className="text-[#DCC18F]" />
-                                        <span className="text-[9px] font-bold uppercase tracking-[2px] text-[#E5CCA0]">
+                                    <div className="inline-flex items-center gap-2 rounded-full border border-[var(--website-accent,#DCC18F)]/35 bg-[var(--website-background,#F8F5EF)]/10 px-3.5 py-2">
+                                        <Sparkles size={13} className="text-[var(--website-accent,#DCC18F)]" />
+                                        <span className="text-[9px] font-bold uppercase tracking-[2px] text-[var(--website-accent,#DCC18F)]">
                                             Welcome to Tranzift Payments
                                         </span>
                                     </div>
 
-                                    <h1 className="mt-6 max-w-xl font-serif text-[34px] font-semibold leading-[1.2] text-white sm:text-[46px]">
+                                    <h1 className="mt-6 max-w-xl font-serif text-[34px] font-semibold leading-[1.2] text-[var(--website-background,#F8F5EF)] sm:text-[46px]">
                                         Payments made
-                                        <span className="block text-[#DCC18F]">
+                                        <span className="block text-[var(--website-accent,#DCC18F)]">
                                             beautifully simple.
                                         </span>
                                     </h1>
 
-                                    <p className="mt-4 max-w-md text-[11px] leading-7 text-white/65 sm:text-[12px]">
+                                    <p className="mt-4 max-w-md text-[11px] leading-7 text-[var(--website-background,#F8F5EF)]/70 sm:text-[12px]">
                                         Recharge, pay bills and manage your everyday
                                         payments — all from one simple and convenient
                                         destination.
                                     </p>
 
                                     <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3">
-                                        <div className="flex items-center gap-2 text-[10px] font-semibold text-white/85">
-                                            <ShieldCheck size={16} className="text-[#DCC18F]" />
+                                        <div className="flex items-center gap-2 text-[10px] font-semibold text-[var(--website-background,#F8F5EF)]/90">
+                                            <ShieldCheck size={16} className="text-[var(--website-accent,#DCC18F)]" />
                                             Secure Experience
                                         </div>
-                                        <div className="flex items-center gap-2 text-[10px] font-semibold text-white/85">
-                                            <Clock3 size={16} className="text-[#DCC18F]" />
+                                        <div className="flex items-center gap-2 text-[10px] font-semibold text-[var(--website-background,#F8F5EF)]/90">
+                                            <Clock3 size={16} className="text-[var(--website-accent,#DCC18F)]" />
                                             Convenient Payments
                                         </div>
-                                        <div className="flex items-center gap-2 text-[10px] font-semibold text-white/85">
-                                            <BadgeCheck size={16} className="text-[#DCC18F]" />
+                                        <div className="flex items-center gap-2 text-[10px] font-semibold text-[var(--website-background,#F8F5EF)]/90">
+                                            <BadgeCheck size={16} className="text-[var(--website-accent,#DCC18F)]" />
                                             Easy & Simple
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="relative rounded-[22px] border border-white/15 bg-white/[0.09] p-5 shadow-xl backdrop-blur-md sm:p-6">
+                                <div className="relative rounded-[22px] border border-[var(--website-background,#F8F5EF)]/20 bg-[var(--website-background,#F8F5EF)]/10 p-5 shadow-xl backdrop-blur-md sm:p-6">
                                     <div className="flex items-center justify-between">
                                         <div>
-                                            <p className="text-[9px] font-bold uppercase tracking-[2px] text-[#DCC18F]">
+                                            <p className="text-[9px] font-bold uppercase tracking-[2px] text-[var(--website-accent,#DCC18F)]">
                                                 QUICK ACCESS
                                             </p>
-                                            <h2 className="mt-2 text-lg font-bold text-white">
+                                            <h2 className="mt-2 text-lg font-bold text-[var(--website-background,#F8F5EF)]">
                                                 Mobile Recharge
                                             </h2>
-                                            <p className="mt-1 text-[10px] text-white/55">
+                                            <p className="mt-1 text-[10px] text-[var(--website-background,#F8F5EF)]/60">
                                                 Recharge your number instantly.
                                             </p>
                                         </div>
 
-                                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#DCC18F]/15 text-[#DCC18F]">
+                                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--website-accent,#DCC18F)]/20 text-[var(--website-accent,#DCC18F)]">
                                             <Smartphone size={23} />
                                         </div>
                                     </div>
@@ -300,12 +297,12 @@ export default function Bill() {
                                             selectService(mobileService, quickNumber);
                                         }}
                                     >
-                                        <label className="mb-2 block text-[10px] font-semibold text-white/85">
+                                        <label className="mb-2 block text-[10px] font-semibold text-[var(--website-background,#F8F5EF)]/90">
                                             Enter Mobile Number
                                         </label>
 
-                                        <div className="flex overflow-hidden rounded-xl border border-white/10 bg-white">
-                                            <span className="flex items-center border-r border-[#EAE1D6] px-3.5 text-xs font-bold text-[#51232D]">
+                                        <div className="flex overflow-hidden rounded-xl border border-[var(--website-secondary,#B89559)]/30 bg-[var(--website-surface,#FFFFFF)]">
+                                            <span className="flex items-center border-r border-[var(--website-secondary,#B89559)]/25 px-3.5 text-xs font-bold text-[var(--website-primary,#51232D)]">
                                                 +91
                                             </span>
 
@@ -319,11 +316,11 @@ export default function Bill() {
                                                 }
                                                 maxLength={10}
                                                 placeholder="00000 00000"
-                                                className="min-w-0 flex-1 px-4 py-3.5 text-xs font-semibold text-[#51232D] outline-none placeholder:text-[#B5AAA1]"
+                                                className="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-xs font-semibold text-[var(--website-text,#35151D)] outline-none placeholder:text-[var(--website-text,#35151D)]/40"
                                             />
 
                                             {quickNumber.length === 10 && (
-                                                <div className="flex items-center pr-3 text-[#568466]">
+                                                <div className="flex items-center pr-3 text-[var(--website-secondary,#B89559)]">
                                                     <CircleCheck size={18} />
                                                 </div>
                                             )}
@@ -332,14 +329,14 @@ export default function Bill() {
                                         <button
                                             type="submit"
                                             disabled={!/^[6-9]\d{9}$/.test(quickNumber)}
-                                            className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#DCC18F] py-3.5 text-[11px] font-bold text-[#51232D] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                                            className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--website-accent,#DCC18F)] py-3.5 text-[11px] font-bold text-[var(--website-primary,#51232D)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
                                         >
                                             Continue to Recharge
                                             <ArrowRight size={15} />
                                         </button>
                                     </form>
 
-                                    <div className="mt-4 flex items-center justify-center gap-2 text-[9px] text-white/50">
+                                    <div className="mt-4 flex items-center justify-center gap-2 text-[9px] text-[var(--website-background,#F8F5EF)]/60">
                                         <LockKeyhole size={12} />
                                         Your details are handled securely.
                                     </div>
@@ -362,7 +359,7 @@ export default function Bill() {
                                             behavior: "smooth"
                                         })
                                     }
-                                    className="mb-1 hidden items-center gap-1.5 text-[10px] font-bold text-[#51232D] transition hover:text-[#B89559] sm:flex"
+                                    className="mb-1 hidden items-center gap-1.5 text-[10px] font-bold text-[var(--website-primary,#51232D)] transition hover:text-[var(--website-secondary,#B89559)] sm:flex"
                                 >
                                     View All Services <ArrowRight size={13} />
                                 </button>
@@ -390,21 +387,21 @@ export default function Bill() {
                                 <div className="relative w-full md:w-64">
                                     <Search
                                         size={16}
-                                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B89559]"
+                                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--website-secondary,#B89559)]"
                                     />
 
                                     <input
                                         value={search}
                                         onChange={(e) => setSearch(e.target.value)}
                                         placeholder="Search services..."
-                                        className="w-full rounded-xl border border-[#E9E2DA] bg-white py-3 pl-10 pr-4 text-[11px] outline-none transition focus:border-[#B89559] focus:ring-4 focus:ring-[#B89559]/10"
+                                        className="w-full rounded-xl border border-[var(--website-secondary,#B89559)]/30 bg-[var(--website-surface,#FFFFFF)] py-3 pl-10 pr-4 text-[11px] text-[var(--website-text,#35151D)] outline-none transition focus:border-[var(--website-primary,#51232D)] focus:ring-4 focus:ring-[var(--website-primary,#51232D)]/10"
                                     />
 
                                     {search && (
                                         <button
                                             type="button"
                                             onClick={() => setSearch("")}
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#96877F]"
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--website-text,#35151D)]/50"
                                         >
                                             <X size={14} />
                                         </button>
@@ -420,8 +417,8 @@ export default function Bill() {
                                         onClick={() => setActiveTab(tab.id)}
                                         className={`shrink-0 rounded-full px-5 py-2.5 text-[10px] font-bold transition ${
                                             activeTab === tab.id
-                                                ? "bg-[#51232D] text-white shadow-[0_5px_15px_rgba(81,35,45,0.15)]"
-                                                : "border border-[#EAE1D6] bg-white text-[#75655D] hover:border-[#B89559] hover:text-[#51232D]"
+                                                ? "bg-[var(--website-primary,#51232D)] text-[var(--website-background,#F8F5EF)] shadow-md"
+                                                : "border border-[var(--website-secondary,#B89559)]/30 bg-[var(--website-surface,#FFFFFF)] text-[var(--website-text,#35151D)]/75 hover:border-[var(--website-accent,#DCC18F)] hover:text-[var(--website-primary,#51232D)]"
                                         }`}
                                     >
                                         {tab.label}
@@ -440,14 +437,14 @@ export default function Bill() {
                             </div>
 
                             {filteredServices.length === 0 && (
-                                <div className="rounded-2xl border border-dashed border-[#DCC18F] bg-white py-14 text-center">
-                                    <Search size={27} className="mx-auto text-[#B89559]" />
+                                <div className="rounded-2xl border border-dashed border-[var(--website-accent,#DCC18F)] bg-[var(--website-surface,#FFFFFF)] py-14 text-center">
+                                    <Search size={27} className="mx-auto text-[var(--website-secondary,#B89559)]" />
 
-                                    <p className="mt-3 text-sm font-bold text-[#51232D]">
+                                    <p className="mt-3 text-sm font-bold text-[var(--website-primary,#51232D)]">
                                         No services found
                                     </p>
 
-                                    <p className="mt-1 text-[10px] text-[#96877F]">
+                                    <p className="mt-1 text-[10px] text-[var(--website-text,#35151D)]/60">
                                         Try searching with another keyword.
                                     </p>
 
@@ -457,7 +454,7 @@ export default function Bill() {
                                             setSearch("");
                                             setActiveTab("all");
                                         }}
-                                        className="mt-4 text-[10px] font-bold text-[#B89559]"
+                                        className="mt-4 text-[10px] font-bold text-[var(--website-secondary,#B89559)]"
                                     >
                                         Clear Filters
                                     </button>
@@ -488,17 +485,17 @@ export default function Bill() {
                                 return (
                                     <div
                                         key={item.title}
-                                        className="flex items-center gap-4 rounded-2xl border border-[#EAE1D6] bg-white p-5"
+                                        className="flex items-center gap-4 rounded-2xl border border-[var(--website-secondary,#B89559)]/20 bg-[var(--website-surface,#FFFFFF)] p-5"
                                     >
-                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F8F0E3] text-[#B89559]">
+                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--website-primary,#51232D)]/10 text-[var(--website-secondary,#B89559)]">
                                             <Icon size={20} />
                                         </div>
 
                                         <div>
-                                            <h3 className="text-[11px] font-bold text-[#51232D]">
+                                            <h3 className="text-[11px] font-bold text-[var(--website-text,#35151D)]">
                                                 {item.title}
                                             </h3>
-                                            <p className="mt-1 text-[10px] text-[#96877F]">
+                                            <p className="mt-1 text-[10px] text-[var(--website-text,#35151D)]/60">
                                                 {item.desc}
                                             </p>
                                         </div>
@@ -506,56 +503,49 @@ export default function Bill() {
                                 );
                             })}
                         </section>
-
                     </>
                 ) : (
                     <section className="mx-auto max-w-5xl">
                         <button
                             type="button"
                             onClick={resetForm}
-                            className="mb-5 inline-flex items-center gap-2 rounded-lg text-[11px] font-bold text-[#75655D] transition hover:text-[#51232D]"
+                            className="mb-5 inline-flex items-center gap-2 rounded-lg text-[11px] font-bold text-[var(--website-text,#35151D)]/70 transition hover:text-[var(--website-primary,#51232D)]"
                         >
                             <ArrowLeft size={15} />
                             Back to Services
                         </button>
 
                         <div className="mb-6">
-                            <p className="text-[9px] font-bold uppercase tracking-[2.5px] text-[#B89559]">
+                            <p className="text-[9px] font-bold uppercase tracking-[2.5px] text-[var(--website-secondary,#B89559)]">
                                 TRANZIFT PAYMENTS
                             </p>
 
-                            <h1 className="mt-2 font-serif text-2xl font-semibold text-[#51232D] sm:text-3xl">
+                            <h1 className="mt-2 font-serif text-2xl font-semibold text-[var(--website-primary,#51232D)] sm:text-3xl">
                                 {selectedService?.name || "Payment Service"}
                             </h1>
 
-                            <p className="mt-2 text-[11px] text-[#96877F]">
+                            <p className="mt-2 text-[11px] text-[var(--website-text,#35151D)]/60">
                                 {selectedService?.desc || "Enter your payment details to continue."}
                             </p>
                         </div>
 
-                        <div className="mb-5 flex items-center gap-3 rounded-2xl border border-[#EAE1D6] bg-white p-4">
-                            <div
-                                className="flex h-11 w-11 items-center justify-center rounded-xl"
-                                style={{
-                                    background: selectedService?.bg || "#F8F0E3",
-                                    color: selectedService?.color || "#51232D"
-                                }}
-                            >
+                        <div className="mb-5 flex items-center gap-3 rounded-2xl border border-[var(--website-secondary,#B89559)]/25 bg-[var(--website-surface,#FFFFFF)] p-4">
+                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--website-primary,#51232D)]/10 text-[var(--website-primary,#51232D)]">
                                 <SelectedIcon size={21} />
                             </div>
 
                             <div className="flex-1">
-                                <p className="text-[11px] font-bold text-[#51232D]">
+                                <p className="text-[11px] font-bold text-[var(--website-text,#35151D)]">
                                     Payment Details
                                 </p>
-                                <p className="mt-1 text-[9px] text-[#96877F]">
+                                <p className="mt-1 text-[9px] text-[var(--website-text,#35151D)]/60">
                                     {verified
                                         ? "Review your entered information"
                                         : "Step 1 of 2 · Enter your information"}
                                 </p>
                             </div>
 
-                            <div className="rounded-full bg-[#EAF3ED] px-3 py-1.5 text-[9px] font-bold text-[#568466]">
+                            <div className="rounded-full bg-[var(--website-secondary,#B89559)]/15 px-3 py-1.5 text-[9px] font-bold text-[var(--website-primary,#51232D)]">
                                 <span className="flex items-center gap-1">
                                     <ShieldCheck size={12} /> Secure
                                 </span>
@@ -563,36 +553,35 @@ export default function Bill() {
                         </div>
 
                         <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
-                            <div className="overflow-hidden rounded-[22px] border border-[#EAE1D6] bg-white shadow-[0_8px_30px_rgba(81,35,45,0.04)]">
-                                <div className="h-1 bg-[#F0E6D5]">
+                            <div className="overflow-hidden rounded-[22px] border border-[var(--website-secondary,#B89559)]/25 bg-[var(--website-surface,#FFFFFF)] shadow-[0_8px_30px_color-mix(in_srgb,var(--website-primary,#51232D)_5%,transparent)]">
+                                <div className="h-1 bg-[var(--website-secondary,#B89559)]/20">
                                     <div
-                                        className={`h-full transition-all ${verified ? "w-full" : "w-1/2"}`}
-                                        style={{ background: "#B89559" }}
+                                        className={`h-full bg-[var(--website-secondary,#B89559)] transition-all ${verified ? "w-full" : "w-1/2"}`}
                                     />
                                 </div>
 
                                 {verified ? (
                                     <div className="p-5 text-center sm:p-8">
-                                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#EAF3ED] text-[#568466]">
+                                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--website-secondary,#B89559)]/15 text-[var(--website-primary,#51232D)]">
                                             <CheckCircle2 size={34} />
                                         </div>
 
-                                        <h2 className="mt-5 font-serif text-2xl font-bold text-[#51232D]">
+                                        <h2 className="mt-5 font-serif text-2xl font-bold text-[var(--website-primary,#51232D)]">
                                             Details Verified
                                         </h2>
 
-                                        <p className="mx-auto mt-2 max-w-sm text-[11px] leading-6 text-[#96877F]">
+                                        <p className="mx-auto mt-2 max-w-sm text-[11px] leading-6 text-[var(--website-text,#35151D)]/60">
                                             Your entered information passed validation.
                                             Actual bill enquiry and payment require
                                             integration with a payment service provider.
                                         </p>
 
-                                        <div className="mx-auto mt-7 max-w-md rounded-2xl border border-[#EAE1D6] bg-[#FCFBF9] p-4 text-left">
-                                            <div className="mb-3 flex items-center justify-between border-b border-[#EAE1D6] pb-3">
-                                                <p className="text-[10px] font-bold text-[#51232D]">
+                                        <div className="mx-auto mt-7 max-w-md rounded-2xl border border-[var(--website-secondary,#B89559)]/25 bg-[var(--website-background,#F8F5EF)] p-4 text-left">
+                                            <div className="mb-3 flex items-center justify-between border-b border-[var(--website-secondary,#B89559)]/20 pb-3">
+                                                <p className="text-[10px] font-bold text-[var(--website-primary,#51232D)]">
                                                     Transaction Summary
                                                 </p>
-                                                <Receipt size={17} className="text-[#B89559]" />
+                                                <Receipt size={17} className="text-[var(--website-secondary,#B89559)]" />
                                             </div>
 
                                             {[
@@ -607,21 +596,21 @@ export default function Bill() {
                                                     key={label}
                                                     className="flex justify-between gap-3 py-2.5"
                                                 >
-                                                    <span className="text-[10px] text-[#96877F]">
+                                                    <span className="text-[10px] text-[var(--website-text,#35151D)]/60">
                                                         {label}
                                                     </span>
 
-                                                    <span className="break-all text-right text-[10px] font-bold text-[#51232D]">
+                                                    <span className="break-all text-right text-[10px] font-bold text-[var(--website-primary,#51232D)]">
                                                         {value || "-"}
                                                     </span>
                                                 </div>
                                             ))}
 
-                                            <div className="mt-2 flex items-center justify-between border-t border-[#EAE1D6] pt-4">
-                                                <span className="text-[11px] font-bold text-[#51232D]">
+                                            <div className="mt-2 flex items-center justify-between border-t border-[var(--website-secondary,#B89559)]/20 pt-4">
+                                                <span className="text-[11px] font-bold text-[var(--website-primary,#51232D)]">
                                                     Amount
                                                 </span>
-                                                <span className="text-xl font-bold text-[#51232D]">
+                                                <span className="text-xl font-bold text-[var(--website-primary,#51232D)]">
                                                     ₹{Number(amount || 0).toLocaleString("en-IN")}
                                                 </span>
                                             </div>
@@ -630,7 +619,7 @@ export default function Bill() {
                                         <button
                                             type="button"
                                             onClick={resetForm}
-                                            className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#51232D] px-7 py-3.5 text-[11px] font-bold text-white transition hover:bg-[#6B303D]"
+                                            className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--website-primary,#51232D)] px-7 py-3.5 text-[11px] font-bold text-[var(--website-background,#F8F5EF)] transition hover:brightness-110"
                                         >
                                             <RotateCcw size={14} />
                                             Back to Services
@@ -642,11 +631,11 @@ export default function Bill() {
                                         className="space-y-6 p-5 sm:p-7"
                                     >
                                         <div>
-                                            <h3 className="text-sm font-bold text-[#51232D]">
+                                            <h3 className="text-sm font-bold text-[var(--website-primary,#51232D)]">
                                                 Enter Payment Information
                                             </h3>
 
-                                            <p className="mt-1.5 text-[10px] text-[#96877F]">
+                                            <p className="mt-1.5 text-[10px] text-[var(--website-text,#35151D)]/60">
                                                 Provide the required details for your payment.
                                             </p>
                                         </div>
@@ -713,13 +702,13 @@ export default function Bill() {
                                             )}
                                         </div>
 
-                                        <div className="border-t border-[#F0EBE5]" />
+                                        <div className="border-t border-[var(--website-secondary,#B89559)]/20" />
 
                                         <Field label="Enter Payment Amount">
                                             <div className="relative">
                                                 <IndianRupee
                                                     size={17}
-                                                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#B89559]"
+                                                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--website-secondary,#B89559)]"
                                                 />
 
                                                 <input
@@ -747,8 +736,8 @@ export default function Bill() {
                                                         }}
                                                         className={`rounded-lg border px-4 py-2.5 text-[10px] font-bold transition ${
                                                             amount === String(price)
-                                                                ? "border-[#51232D] bg-[#51232D] text-white"
-                                                                : "border-[#EAE1D6] bg-white text-[#75655D] hover:border-[#B89559] hover:text-[#51232D]"
+                                                                ? "border-[var(--website-primary,#51232D)] bg-[var(--website-primary,#51232D)] text-[var(--website-background,#F8F5EF)]"
+                                                                : "border-[var(--website-secondary,#B89559)]/30 bg-[var(--website-surface,#FFFFFF)] text-[var(--website-text,#35151D)]/75 hover:border-[var(--website-accent,#DCC18F)] hover:text-[var(--website-primary,#51232D)]"
                                                         }`}
                                                     >
                                                         ₹{price}
@@ -758,7 +747,7 @@ export default function Bill() {
                                         </Field>
 
                                         {error && (
-                                            <div className="flex items-start gap-2.5 rounded-xl border border-red-100 bg-red-50 p-3.5 text-[10px] leading-5 text-red-600">
+                                            <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-[10px] leading-5 text-red-600">
                                                 <CircleHelp size={15} className="mt-0.5 shrink-0" />
                                                 {error}
                                             </div>
@@ -767,13 +756,13 @@ export default function Bill() {
                                         <button
                                             type="submit"
                                             disabled={!selectedService}
-                                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#51232D] py-4 text-[11px] font-bold text-white shadow-[0_6px_16px_rgba(81,35,45,0.15)] transition hover:bg-[#6B303D] disabled:opacity-50"
+                                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--website-primary,#51232D)] py-4 text-[11px] font-bold text-[var(--website-background,#F8F5EF)] shadow-md transition hover:brightness-110 disabled:opacity-50"
                                         >
                                             Review Payment Details
                                             <ArrowRight size={15} />
                                         </button>
 
-                                        <p className="flex items-center justify-center gap-1.5 text-center text-[9px] text-[#A3978E]">
+                                        <p className="flex items-center justify-center gap-1.5 text-center text-[9px] text-[var(--website-text,#35151D)]/50">
                                             <LockKeyhole size={11} />
                                             Secure payment experience by Tranzift.
                                         </p>
@@ -782,10 +771,10 @@ export default function Bill() {
                             </div>
 
                             <aside className="space-y-4">
-                                <div className="rounded-[20px] border border-[#EAE1D6] bg-white p-5">
+                                <div className="rounded-[20px] border border-[var(--website-secondary,#B89559)]/25 bg-[var(--website-surface,#FFFFFF)] p-5">
                                     <div className="flex items-center gap-2">
-                                        <ShieldCheck size={17} className="text-[#B89559]" />
-                                        <h3 className="text-[11px] font-bold text-[#51232D]">
+                                        <ShieldCheck size={17} className="text-[var(--website-secondary,#B89559)]" />
+                                        <h3 className="text-[11px] font-bold text-[var(--website-primary,#51232D)]">
                                             Payment Security
                                         </h3>
                                     </div>
@@ -812,15 +801,15 @@ export default function Bill() {
 
                                             return (
                                                 <div key={item.title} className="flex gap-3">
-                                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F8F0E3] text-[#B89559]">
+                                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--website-primary,#51232D)]/10 text-[var(--website-secondary,#B89559)]">
                                                         <Icon size={17} />
                                                     </div>
 
                                                     <div>
-                                                        <p className="text-[10px] font-bold text-[#51232D]">
+                                                        <p className="text-[10px] font-bold text-[var(--website-primary,#51232D)]">
                                                             {item.title}
                                                         </p>
-                                                        <p className="mt-1 text-[9px] leading-5 text-[#96877F]">
+                                                        <p className="mt-1 text-[9px] leading-5 text-[var(--website-text,#35151D)]/60">
                                                             {item.desc}
                                                         </p>
                                                     </div>
@@ -830,8 +819,8 @@ export default function Bill() {
                                     </div>
                                 </div>
 
-                                <div className="overflow-hidden rounded-[20px] bg-[#51232D] p-5 text-white">
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#DCC18F]/15 text-[#DCC18F]">
+                                <div className="overflow-hidden rounded-[20px] bg-[var(--website-primary,#51232D)] p-5 text-[var(--website-background,#F8F5EF)]">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--website-accent,#DCC18F)]/20 text-[var(--website-accent,#DCC18F)]">
                                         <Headphones size={20} />
                                     </div>
 
@@ -839,7 +828,7 @@ export default function Bill() {
                                         Need Assistance?
                                     </h3>
 
-                                    <p className="mt-2 text-[10px] leading-6 text-white/60">
+                                    <p className="mt-2 text-[10px] leading-6 text-[var(--website-background,#F8F5EF)]/65">
                                         Our support team is here to help with your
                                         payment-related queries.
                                     </p>

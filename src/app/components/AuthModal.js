@@ -209,10 +209,7 @@ export default function AuthModal({
 
         const isLogin = mode === "login";
 
-        if (
-            !isLogin &&
-            formData.password !== formData.confirmPassword
-        ) {
+        if (!isLogin && formData.password !== formData.confirmPassword) {
             showToast("Passwords do not match.", "error");
             return;
         }
@@ -303,18 +300,28 @@ export default function AuthModal({
     };
 
     const inputClass =
-        "h-[44px] w-full rounded-[10px] border border-[#eae1da] bg-[#fffdfa] pl-10 pr-3 text-[12px] font-medium text-[#51232d] outline-none transition-all placeholder:font-normal placeholder:text-[#b8aaa1] hover:border-[#d8c6b7] focus:border-[#b89559] focus:bg-white focus:ring-[3px] focus:ring-[#b89559]/10 disabled:opacity-60";
+        "h-[44px] w-full rounded-[10px] border border-[var(--website-primary)]/15 bg-[var(--website-surface)] pl-10 pr-3 text-[12px] font-medium text-[var(--website-text)] outline-none transition-all placeholder:font-normal placeholder:text-[var(--website-text)]/40 hover:border-[var(--website-secondary)] focus:border-[var(--website-secondary)] focus:bg-[var(--website-surface)] focus:ring-[3px] focus:ring-[var(--website-secondary)]/10 disabled:opacity-60";
 
     const labelClass =
-        "mb-1.5 flex items-center gap-1.5 text-[10px] font-bold tracking-[0.3px] text-[#725c53]";
+        "mb-1.5 flex items-center gap-1.5 text-[10px] font-bold tracking-[0.3px] text-[var(--website-text)]/75";
 
     const iconClass =
-        "absolute left-3.5 top-1/2 -translate-y-1/2 text-[#b39a87]";
+        "absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--website-secondary)]";
+
+    const primaryStyle = {
+        backgroundColor: "var(--website-primary)",
+        color: "var(--website-surface)",
+    };
+
+    const accentStyle = {
+        backgroundColor: "var(--website-accent)",
+        color: "var(--website-primary)",
+    };
 
     return (
         <>
             <div
-                className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[#211316]/70 p-3 backdrop-blur-[6px] sm:p-5"
+                className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[var(--website-primary)]/75 p-3 backdrop-blur-[6px] sm:p-5"
                 onMouseDown={(event) => {
                     if (
                         event.target === event.currentTarget &&
@@ -325,22 +332,35 @@ export default function AuthModal({
                 }}
             >
                 <div
-                    className={`relative my-auto flex w-full overflow-hidden rounded-[20px] bg-white shadow-[0_30px_100px_rgba(25,10,10,0.28)] animate-in fade-in zoom-in-95 duration-200 ${
+                    className={`relative my-auto flex w-full overflow-hidden rounded-[20px] border border-[var(--website-secondary)]/15 bg-[var(--website-surface)] shadow-[0_30px_100px_rgba(25,10,10,0.28)] animate-in fade-in zoom-in-95 duration-200 ${
                         mode === "login" ? "max-w-[680px]" : "max-w-[900px]"
                     }`}
                 >
                     <div
-                        className={`relative hidden flex-col justify-between overflow-hidden bg-[#51232d] p-8 text-white md:flex ${
+                        className={`relative hidden flex-col justify-between overflow-hidden p-8 text-[var(--website-surface)] md:flex ${
                             mode === "login" ? "w-[38%]" : "w-[36%]"
                         }`}
+                        style={primaryStyle}
                     >
-                        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full border border-white/[0.08]" />
-                        <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full border border-white/[0.08]" />
-                        <div className="absolute bottom-24 right-[-60px] h-44 w-44 rounded-full border border-[#d9b77e]/20" />
+                        <div
+                            className="absolute -right-24 -top-24 h-72 w-72 rounded-full border"
+                            style={{ borderColor: "var(--website-accent)", opacity: 0.15 }}
+                        />
+                        <div
+                            className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full border"
+                            style={{ borderColor: "var(--website-accent)", opacity: 0.15 }}
+                        />
+                        <div
+                            className="absolute bottom-24 right-[-60px] h-44 w-44 rounded-full border"
+                            style={{ borderColor: "var(--website-accent)", opacity: 0.3 }}
+                        />
 
                         <div className="relative z-10">
                             <div className="flex items-center gap-2.5">
-                                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#d6b47b] to-[#a47a43] text-white shadow-lg">
+                                <div
+                                    className="flex h-11 w-11 items-center justify-center rounded-xl shadow-lg"
+                                    style={accentStyle}
+                                >
                                     <Gift size={22} />
                                 </div>
 
@@ -348,14 +368,24 @@ export default function AuthModal({
                                     <h2 className="font-serif text-[25px] font-bold tracking-wide">
                                         Tranzift
                                     </h2>
-                                    <p className="mt-[-2px] text-[8px] font-medium tracking-[3px] text-[#e8cfa6]">
+                                    <p
+                                        className="mt-[-2px] text-[8px] font-medium tracking-[3px]"
+                                        style={{ color: "var(--website-accent)" }}
+                                    >
                                         THOUGHTFUL GIFTING
                                     </p>
                                 </div>
                             </div>
 
                             <div className="mt-[85px]">
-                                <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-full border border-[#d9b77e]/40 bg-white/[0.06] text-[#d9b77e]">
+                                <div
+                                    className="mb-5 flex h-10 w-10 items-center justify-center rounded-full border"
+                                    style={{
+                                        borderColor: "var(--website-accent)",
+                                        color: "var(--website-accent)",
+                                        backgroundColor: "rgba(255,255,255,0.06)",
+                                    }}
+                                >
                                     <Sparkles size={19} />
                                 </div>
 
@@ -364,20 +394,29 @@ export default function AuthModal({
                                     <br />
                                     moment
                                     <br />
-                                    <span className="italic text-[#d9b77e]">
+                                    <span
+                                        className="italic"
+                                        style={{ color: "var(--website-accent)" }}
+                                    >
                                         memorable.
                                     </span>
                                 </h3>
 
-                                <p className="mt-5 max-w-[225px] text-[11px] leading-6 text-white/60">
+                                <p className="mt-5 max-w-[225px] text-[11px] leading-6 opacity-65">
                                     Discover thoughtful gifts and turn every
                                     celebration into a beautiful memory.
                                 </p>
                             </div>
                         </div>
 
-                        <div className="relative z-10 border-t border-white/15 pt-5">
-                            <div className="flex items-center gap-2 text-[#e8cfa6]">
+                        <div
+                            className="relative z-10 border-t pt-5"
+                            style={{ borderColor: "rgba(255,255,255,0.15)" }}
+                        >
+                            <div
+                                className="flex items-center gap-2"
+                                style={{ color: "var(--website-accent)" }}
+                            >
                                 <Heart size={14} />
                                 <span className="text-[10px] tracking-wide text-white/65">
                                     A little something for every special moment.
@@ -390,52 +429,87 @@ export default function AuthModal({
                         className={`relative max-h-[calc(100dvh-24px)] w-full overflow-y-auto p-5 sm:p-8 ${
                             mode === "login" ? "md:w-[62%]" : "md:w-[64%]"
                         }`}
+                        style={{
+                            backgroundColor: "var(--website-surface)",
+                            color: "var(--website-text)",
+                        }}
                     >
                         <button
                             type="button"
                             onClick={onClose}
                             disabled={loading}
-                            className="absolute right-4 top-4 z-30 flex h-8 w-8 items-center justify-center rounded-full border border-[#eee5df] bg-white text-[#806e67] shadow-sm transition hover:border-[#51232d] hover:bg-[#51232d] hover:text-white disabled:opacity-50"
+                            className="absolute right-4 top-4 z-30 flex h-8 w-8 items-center justify-center rounded-full border transition hover:text-white disabled:opacity-50"
+                            style={{
+                                borderColor: "var(--website-primary)",
+                                color: "var(--website-text)",
+                                backgroundColor: "var(--website-surface)",
+                            }}
                             aria-label="Close modal"
                         >
                             <X size={15} />
                         </button>
 
                         <div className="mb-5 pr-8">
-                            <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#f8f1eb] text-[#a77d55] md:hidden">
+                            <div
+                                className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-xl md:hidden"
+                                style={accentStyle}
+                            >
                                 <Gift size={19} />
                             </div>
 
                             <div className="flex items-center gap-2">
-                                <span className="h-[2px] w-5 rounded-full bg-[#b89559]" />
-                                <p className="text-[9px] font-bold uppercase tracking-[2px] text-[#b89559]">
+                                <span
+                                    className="h-[2px] w-5 rounded-full"
+                                    style={{ backgroundColor: "var(--website-secondary)" }}
+                                />
+                                <p
+                                    className="text-[9px] font-bold uppercase tracking-[2px]"
+                                    style={{ color: "var(--website-secondary)" }}
+                                >
                                     Welcome to Tranzift
                                 </p>
                             </div>
 
-                            <h2 className="mt-2 font-serif text-[28px] font-semibold tracking-tight text-[#51232d]">
+                            <h2
+                                className="mt-2 font-serif text-[28px] font-semibold tracking-tight"
+                                style={{ color: "var(--website-primary)" }}
+                            >
                                 {mode === "login"
                                     ? "Welcome Back"
                                     : "Create Your Account"}
                             </h2>
 
-                            <p className="mt-1 text-[11px] text-[#9c8a81]">
+                            <p
+                                className="mt-1 text-[11px]"
+                                style={{ color: "var(--website-text)", opacity: 0.6 }}
+                            >
                                 {mode === "login"
                                     ? "Sign in to continue your gifting journey."
                                     : "Join us and make gifting more special."}
                             </p>
                         </div>
 
-                        <div className="mb-5 grid grid-cols-2 rounded-[10px] border border-[#eee7e1] bg-[#faf8f5] p-1">
+                        <div
+                            className="mb-5 grid grid-cols-2 rounded-[10px] border p-1"
+                            style={{
+                                borderColor: "var(--website-primary)",
+                                backgroundColor: "var(--website-background)",
+                            }}
+                        >
                             <button
                                 type="button"
                                 disabled={loading}
                                 onClick={() => switchMode("login")}
-                                className={`h-9 rounded-lg text-[11px] font-bold transition-all ${
+                                className="h-9 rounded-lg text-[11px] font-bold transition-all"
+                                style={
                                     mode === "login"
-                                        ? "bg-white text-[#51232d] shadow-[0_2px_8px_rgba(60,30,20,0.08)]"
-                                        : "text-[#a3948c] hover:text-[#51232d]"
-                                }`}
+                                        ? {
+                                            backgroundColor: "var(--website-surface)",
+                                            color: "var(--website-primary)",
+                                            boxShadow: "0 2px 8px rgba(60,30,20,0.08)",
+                                        }
+                                        : { color: "var(--website-text)", opacity: 0.6 }
+                                }
                             >
                                 Sign In
                             </button>
@@ -444,11 +518,16 @@ export default function AuthModal({
                                 type="button"
                                 disabled={loading}
                                 onClick={() => switchMode("register")}
-                                className={`h-9 rounded-lg text-[11px] font-bold transition-all ${
+                                className="h-9 rounded-lg text-[11px] font-bold transition-all"
+                                style={
                                     mode === "register"
-                                        ? "bg-white text-[#51232d] shadow-[0_2px_8px_rgba(60,30,20,0.08)]"
-                                        : "text-[#a3948c] hover:text-[#51232d]"
-                                }`}
+                                        ? {
+                                            backgroundColor: "var(--website-surface)",
+                                            color: "var(--website-primary)",
+                                            boxShadow: "0 2px 8px rgba(60,30,20,0.08)",
+                                        }
+                                        : { color: "var(--website-text)", opacity: 0.6 }
+                                }
                             >
                                 Create Account
                             </button>
@@ -466,10 +545,7 @@ export default function AuthModal({
                                             Full Name
                                         </label>
                                         <div className="relative">
-                                            <UserRound
-                                                size={15}
-                                                className={iconClass}
-                                            />
+                                            <UserRound size={15} className={iconClass} />
                                             <input
                                                 type="text"
                                                 name="name"
@@ -490,10 +566,7 @@ export default function AuthModal({
                                         Email Address
                                     </label>
                                     <div className="relative">
-                                        <Mail
-                                            size={15}
-                                            className={iconClass}
-                                        />
+                                        <Mail size={15} className={iconClass} />
                                         <input
                                             type="email"
                                             name="email"
@@ -513,7 +586,13 @@ export default function AuthModal({
                                         <label className={labelClass}>
                                             Phone Number
                                         </label>
-                                        <div className="flex h-[44px] w-full rounded-[10px] border border-[#eae1da] bg-[#fffdfa] transition-all focus-within:border-[#b89559] focus-within:ring-[3px] focus-within:ring-[#b89559]/10">
+                                        <div
+                                            className="flex h-[44px] w-full rounded-[10px] border transition-all focus-within:ring-[3px]"
+                                            style={{
+                                                borderColor: "var(--website-primary)",
+                                                backgroundColor: "var(--website-surface)",
+                                            }}
+                                        >
                                             <div
                                                 ref={countryRef}
                                                 className="relative shrink-0"
@@ -525,31 +604,40 @@ export default function AuthModal({
                                                         setShowCountries(!showCountries);
                                                         setCountrySearch("");
                                                     }}
-                                                    className="flex h-full items-center gap-1.5 rounded-l-[10px] border-r border-[#eae1da] px-2.5 text-[11px] font-semibold text-[#51232d] transition hover:bg-[#f8f3ed]"
+                                                    className="flex h-full items-center gap-1.5 rounded-l-[10px] border-r px-2.5 text-[11px] font-semibold transition"
+                                                    style={{
+                                                        borderColor: "var(--website-primary)",
+                                                        color: "var(--website-primary)",
+                                                    }}
                                                 >
                                                     <span className="text-[17px]">
                                                         {selectedCountry.flag}
                                                     </span>
-                                                    <span>
-                                                        {selectedCountry.dial}
-                                                    </span>
+                                                    <span>{selectedCountry.dial}</span>
                                                     <ChevronDown
                                                         size={12}
-                                                        className={`text-[#a58f82] transition ${
-                                                            showCountries
-                                                                ? "rotate-180"
-                                                                : ""
-                                                        }`}
+                                                        style={{ color: "var(--website-secondary)" }}
+                                                        className={`transition ${showCountries ? "rotate-180" : ""}`}
                                                     />
                                                 </button>
 
                                                 {showCountries && (
-                                                    <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-[260px] overflow-hidden rounded-xl border border-[#eee3da] bg-white shadow-[0_15px_45px_rgba(40,20,15,0.16)]">
-                                                        <div className="border-b border-[#f0e8e1] p-2.5">
+                                                    <div
+                                                        className="absolute left-0 top-[calc(100%+8px)] z-50 w-[260px] overflow-hidden rounded-xl border shadow-[0_15px_45px_rgba(40,20,15,0.16)]"
+                                                        style={{
+                                                            borderColor: "var(--website-primary)",
+                                                            backgroundColor: "var(--website-surface)",
+                                                        }}
+                                                    >
+                                                        <div
+                                                            className="border-b p-2.5"
+                                                            style={{ borderColor: "var(--website-primary)" }}
+                                                        >
                                                             <div className="relative">
                                                                 <Search
                                                                     size={14}
-                                                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#ae9b8e]"
+                                                                    className="absolute left-3 top-1/2 -translate-y-1/2"
+                                                                    style={{ color: "var(--website-secondary)" }}
                                                                 />
                                                                 <input
                                                                     type="text"
@@ -558,7 +646,11 @@ export default function AuthModal({
                                                                         setCountrySearch(event.target.value)
                                                                     }
                                                                     placeholder="Search country..."
-                                                                    className="h-9 w-full rounded-lg border border-[#eee5df] bg-[#fffdfa] pl-9 pr-3 text-[11px] text-[#51232d] outline-none focus:border-[#b89559]"
+                                                                    className="h-9 w-full rounded-lg border bg-transparent pl-9 pr-3 text-[11px] outline-none"
+                                                                    style={{
+                                                                        borderColor: "var(--website-primary)",
+                                                                        color: "var(--website-text)",
+                                                                    }}
                                                                 />
                                                             </div>
                                                         </div>
@@ -572,31 +664,42 @@ export default function AuthModal({
                                                                         onClick={() =>
                                                                             handleCountryChange(country)
                                                                         }
-                                                                        className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-[#f8f3ed] ${
-                                                                            selectedCountry.code === country.code
-                                                                                ? "bg-[#f8f3ed]"
-                                                                                : ""
-                                                                        }`}
+                                                                        className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-[var(--website-background)]"
+                                                                        style={{
+                                                                            backgroundColor:
+                                                                                selectedCountry.code === country.code
+                                                                                    ? "var(--website-background)"
+                                                                                    : "transparent",
+                                                                        }}
                                                                     >
                                                                         <span className="text-[18px]">
                                                                             {country.flag}
                                                                         </span>
-                                                                        <span className="flex-1 text-[11px] font-medium text-[#705d53]">
+                                                                        <span
+                                                                            className="flex-1 text-[11px] font-medium"
+                                                                            style={{ color: "var(--website-text)" }}
+                                                                        >
                                                                             {country.name}
                                                                         </span>
-                                                                        <span className="text-[10px] text-[#a58f82]">
+                                                                        <span
+                                                                            className="text-[10px]"
+                                                                            style={{ color: "var(--website-secondary)" }}
+                                                                        >
                                                                             {country.dial}
                                                                         </span>
                                                                         {selectedCountry.code === country.code && (
                                                                             <Check
                                                                                 size={13}
-                                                                                className="text-[#b89559]"
+                                                                                style={{ color: "var(--website-secondary)" }}
                                                                             />
                                                                         )}
                                                                     </button>
                                                                 ))
                                                             ) : (
-                                                                <p className="px-3 py-5 text-center text-[11px] text-[#a3948c]">
+                                                                <p
+                                                                    className="px-3 py-5 text-center text-[11px]"
+                                                                    style={{ color: "var(--website-text)", opacity: 0.6 }}
+                                                                >
                                                                     No country found
                                                                 </p>
                                                             )}
@@ -611,7 +714,8 @@ export default function AuthModal({
                                                 value={formData.phone}
                                                 onChange={handleChange}
                                                 placeholder={`${selectedCountry.min}${selectedCountry.min === selectedCountry.max ? " digits" : `-${selectedCountry.max} digits`}`}
-                                                className="h-full min-w-0 flex-1 rounded-r-[10px] bg-transparent px-2.5 text-[12px] font-medium text-[#51232d] outline-none placeholder:font-normal placeholder:text-[#b8aaa1]"
+                                                className="h-full min-w-0 flex-1 rounded-r-[10px] bg-transparent px-2.5 text-[12px] font-medium outline-none placeholder:opacity-50"
+                                                style={{ color: "var(--website-text)" }}
                                                 autoComplete="tel-national"
                                                 inputMode="numeric"
                                                 maxLength={selectedCountry.max}
@@ -621,7 +725,10 @@ export default function AuthModal({
                                             />
                                         </div>
 
-                                        <p className="mt-1 text-[9px] text-[#a3948c]">
+                                        <p
+                                            className="mt-1 text-[9px]"
+                                            style={{ color: "var(--website-text)", opacity: 0.55 }}
+                                        >
                                             Enter{" "}
                                             {selectedCountry.min === selectedCountry.max
                                                 ? `${selectedCountry.min} digits`
@@ -635,10 +742,7 @@ export default function AuthModal({
                                         Password
                                     </label>
                                     <div className="relative">
-                                        <LockKeyhole
-                                            size={15}
-                                            className={iconClass}
-                                        />
+                                        <LockKeyhole size={15} className={iconClass} />
                                         <input
                                             type={showPassword ? "text" : "password"}
                                             name="password"
@@ -661,7 +765,8 @@ export default function AuthModal({
                                                 setShowPassword(!showPassword)
                                             }
                                             disabled={loading}
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a58f82] transition hover:text-[#51232d]"
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 transition"
+                                            style={{ color: "var(--website-secondary)" }}
                                             aria-label="Toggle password visibility"
                                         >
                                             {showPassword ? (
@@ -679,16 +784,9 @@ export default function AuthModal({
                                             Confirm Password
                                         </label>
                                         <div className="relative">
-                                            <LockKeyhole
-                                                size={15}
-                                                className={iconClass}
-                                            />
+                                            <LockKeyhole size={15} className={iconClass} />
                                             <input
-                                                type={
-                                                    showConfirmPassword
-                                                        ? "text"
-                                                        : "password"
-                                                }
+                                                type={showConfirmPassword ? "text" : "password"}
                                                 name="confirmPassword"
                                                 value={formData.confirmPassword}
                                                 onChange={handleChange}
@@ -702,12 +800,11 @@ export default function AuthModal({
                                             <button
                                                 type="button"
                                                 onClick={() =>
-                                                    setShowConfirmPassword(
-                                                        !showConfirmPassword
-                                                    )
+                                                    setShowConfirmPassword(!showConfirmPassword)
                                                 }
                                                 disabled={loading}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a58f82] transition hover:text-[#51232d]"
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 transition"
+                                                style={{ color: "var(--website-secondary)" }}
                                                 aria-label="Toggle confirm password visibility"
                                             >
                                                 {showConfirmPassword ? (
@@ -723,14 +820,18 @@ export default function AuthModal({
 
                             {mode === "login" && (
                                 <div className="mt-3 flex items-center justify-between">
-                                    <label className="flex cursor-pointer items-center gap-2 text-[10px] text-[#8f7e74]">
+                                    <label
+                                        className="flex cursor-pointer items-center gap-2 text-[10px]"
+                                        style={{ color: "var(--website-text)", opacity: 0.7 }}
+                                    >
                                         <input
                                             type="checkbox"
                                             checked={rememberMe}
                                             onChange={(event) =>
                                                 setRememberMe(event.target.checked)
                                             }
-                                            className="h-3.5 w-3.5 accent-[#51232d]"
+                                            className="h-3.5 w-3.5"
+                                            style={{ accentColor: "var(--website-primary)" }}
                                             disabled={loading}
                                         />
                                         Remember me
@@ -744,7 +845,8 @@ export default function AuthModal({
                                                 "error"
                                             )
                                         }
-                                        className="text-[10px] font-bold text-[#a77d55] transition hover:text-[#51232d]"
+                                        className="text-[10px] font-bold transition"
+                                        style={{ color: "var(--website-secondary)" }}
                                     >
                                         Forgot Password?
                                     </button>
@@ -754,14 +856,12 @@ export default function AuthModal({
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="group mt-5 flex h-[47px] w-full items-center justify-center gap-2 rounded-[10px] bg-gradient-to-r from-[#51232d] to-[#713744] text-[11px] font-bold tracking-wide text-white shadow-[0_8px_20px_rgba(81,35,45,0.16)] transition-all hover:-translate-y-[1px] hover:shadow-[0_10px_25px_rgba(81,35,45,0.23)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
+                                className="group mt-5 flex h-[47px] w-full items-center justify-center gap-2 rounded-[10px] text-[11px] font-bold tracking-wide shadow-[0_8px_20px_rgba(81,35,45,0.16)] transition-all hover:-translate-y-[1px] hover:shadow-[0_10px_25px_rgba(81,35,45,0.23)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
+                                style={primaryStyle}
                             >
                                 {loading ? (
                                     <>
-                                        <LoaderCircle
-                                            size={16}
-                                            className="animate-spin"
-                                        />
+                                        <LoaderCircle size={16} className="animate-spin" />
                                         {mode === "login"
                                             ? "Signing In..."
                                             : "Creating Account..."}
@@ -774,15 +874,22 @@ export default function AuthModal({
                                         <ArrowRight
                                             size={15}
                                             className="transition-transform group-hover:translate-x-1"
+                                            style={{ color: "var(--website-accent)" }}
                                         />
                                     </>
                                 )}
                             </button>
                         </form>
 
-                        <div className="mt-5 flex items-center justify-center gap-2 text-[#a3948c]">
+                        <div
+                            className="mt-5 flex items-center justify-center gap-2"
+                            style={{ color: "var(--website-secondary)" }}
+                        >
                             <ShieldCheck size={13} />
-                            <p className="text-[9px]">
+                            <p
+                                className="text-[9px]"
+                                style={{ color: "var(--website-text)", opacity: 0.6 }}
+                            >
                                 Your information is kept safe and secure.
                             </p>
                         </div>
@@ -793,17 +900,25 @@ export default function AuthModal({
             {toast && (
                 <div
                     key={toast.id}
-                    className="fixed right-4 top-4 z-[200] w-[calc(100%-32px)] max-w-[310px] overflow-hidden rounded-[10px] border border-[#eee8e2] bg-white shadow-[0_8px_30px_rgba(45,25,20,0.13)] animate-in slide-in-from-top-2 fade-in duration-200 sm:right-5 sm:top-5"
+                    className="fixed right-4 top-4 z-[200] w-[calc(100%-32px)] max-w-[310px] overflow-hidden rounded-[10px] border bg-[var(--website-surface)] shadow-[0_8px_30px_rgba(45,25,20,0.13)] animate-in slide-in-from-top-2 fade-in duration-200 sm:right-5 sm:top-5"
+                    style={{ borderColor: "var(--website-primary)" }}
                     role="alert"
                     aria-live="polite"
                 >
                     <div className="flex items-center gap-2.5 px-3 py-3">
                         <div
-                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                            style={
                                 toast.type === "success"
-                                    ? "bg-[#edf6ef] text-[#398454]"
-                                    : "bg-[#fff1ef] text-[#c45243]"
-                            }`}
+                                    ? {
+                                        backgroundColor: "var(--website-background)",
+                                        color: "var(--website-secondary)",
+                                    }
+                                    : {
+                                        backgroundColor: "#fff1ef",
+                                        color: "#c45243",
+                                    }
+                            }
                         >
                             {toast.type === "success" ? (
                                 <CircleCheck size={16} strokeWidth={2.2} />
@@ -813,13 +928,19 @@ export default function AuthModal({
                         </div>
 
                         <div className="min-w-0 flex-1">
-                            <p className="text-[11px] font-bold leading-4 text-[#51232d]">
+                            <p
+                                className="text-[11px] font-bold leading-4"
+                                style={{ color: "var(--website-primary)" }}
+                            >
                                 {toast.type === "success"
                                     ? "Success"
                                     : "Unable to continue"}
                             </p>
 
-                            <p className="mt-0.5 break-words text-[10px] leading-[15px] text-[#82746d]">
+                            <p
+                                className="mt-0.5 break-words text-[10px] leading-[15px]"
+                                style={{ color: "var(--website-text)", opacity: 0.7 }}
+                            >
                                 {toast.message}
                             </p>
                         </div>
@@ -830,21 +951,27 @@ export default function AuthModal({
                                 clearTimeout(toastTimerRef.current);
                                 setToast(null);
                             }}
-                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#aa9c94] transition hover:bg-[#f7f3ef] hover:text-[#51232d]"
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition hover:bg-[var(--website-background)]"
+                            style={{ color: "var(--website-text)" }}
                             aria-label="Close notification"
                         >
                             <X size={14} />
                         </button>
                     </div>
 
-                    <div className="h-[2px] w-full bg-[#f4f0ec]">
+                    <div
+                        className="h-[2px] w-full"
+                        style={{ backgroundColor: "var(--website-background)" }}
+                    >
                         <div
                             key={toast.id}
-                            className={`h-full origin-left animate-[toastProgress_3s_linear_forwards] ${
-                                toast.type === "success"
-                                    ? "bg-[#b89559]"
-                                    : "bg-[#c45243]"
-                            }`}
+                            className="h-full origin-left animate-[toastProgress_3s_linear_forwards]"
+                            style={{
+                                backgroundColor:
+                                    toast.type === "success"
+                                        ? "var(--website-secondary)"
+                                        : "#c45243",
+                            }}
                         />
                     </div>
                 </div>

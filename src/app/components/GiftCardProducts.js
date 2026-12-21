@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -116,7 +115,7 @@ function ProductImage({ product, name }) {
     }, [product?._id, product?.sku, image]);
 
     return (
-        <div className="relative w-full overflow-hidden rounded-lg bg-[#F7F1E8] sm:rounded-xl">
+        <div className="relative w-full overflow-hidden rounded-lg bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_12%,var(--website-background,#F8F5EF))] sm:rounded-xl">
             {image && !imageError ? (
                 <img
                     src={image}
@@ -127,8 +126,8 @@ function ProductImage({ product, name }) {
                     onError={() => setImageError(true)}
                 />
             ) : (
-                <div className="flex min-h-[150px] w-full flex-col items-center justify-center rounded-lg bg-gradient-to-br from-[#F8EEDC] via-[#F1DFC3] to-[#E6C99E] text-[#51232D] sm:min-h-[180px]">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#B89559]/40 bg-white/40 sm:h-12 sm:w-12">
+                <div className="flex min-h-[150px] w-full flex-col items-center justify-center rounded-lg bg-[linear-gradient(135deg,var(--website-background,#F8F5EF),color-mix(in_srgb,var(--website-secondary,#B89559)_35%,white))] text-[var(--website-primary,#51232D)] sm:min-h-[180px]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_45%,transparent)] bg-white/50 sm:h-12 sm:w-12">
                         <Gift size={23} strokeWidth={1.3} />
                     </div>
 
@@ -139,9 +138,12 @@ function ProductImage({ product, name }) {
             )}
 
             <div className="absolute left-2 top-2 z-10 flex items-center gap-1 rounded-full border border-white/70 bg-white/90 px-2 py-1 shadow-sm backdrop-blur-sm">
-                <Gift size={9} className="text-[#B89559]" />
+                <Gift
+                    size={9}
+                    className="text-[var(--website-secondary,#B89559)]"
+                />
 
-                <span className="text-[7px] font-bold uppercase tracking-wider text-[#51232D]">
+                <span className="text-[7px] font-bold uppercase tracking-wider text-[var(--website-primary,#51232D)]">
                     Gift Pick
                 </span>
             </div>
@@ -152,9 +154,7 @@ function ProductImage({ product, name }) {
 export default function GiftCardProducts() {
     const [products, setProducts] = useState([]);
     const [categories, setCategories] = useState([]);
-
     const [activeCategory, setActiveCategory] = useState("all");
-
     const [loading, setLoading] = useState(true);
     const [categoryLoading, setCategoryLoading] = useState(true);
     const [error, setError] = useState("");
@@ -325,27 +325,26 @@ export default function GiftCardProducts() {
     };
 
     return (
-        <section className="relative overflow-hidden bg-white px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <section className="relative overflow-hidden bg-[var(--website-surface,#FFFFFF)] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
             <div className="mx-auto max-w-7xl">
-
                 <div className="mb-7 flex items-end justify-between gap-4 sm:mb-9">
                     <div>
-                        <span className="mb-2 inline-block text-[10px] font-bold uppercase tracking-[2.5px] text-[#B89559]">
+                        <span className="mb-2 inline-block text-[10px] font-bold uppercase tracking-[2.5px] text-[var(--website-secondary,#B89559)]">
                             Made For Every Occasion
                         </span>
 
-                        <h2 className="font-serif text-2xl font-semibold tracking-tight text-[#51232D] sm:text-3xl">
+                        <h2 className="font-serif text-2xl font-semibold tracking-tight text-[var(--website-primary,#51232D)] sm:text-3xl">
                             Explore Gift Cards
                         </h2>
 
-                        <p className="mt-2 max-w-md text-xs leading-5 text-gray-500 sm:text-sm">
+                        <p className="mt-2 max-w-md text-xs leading-5 text-[color-mix(in_srgb,var(--website-text,#35151D)_58%,white)] sm:text-sm">
                             Find something special for every celebration and every person you love.
                         </p>
                     </div>
 
                     <Link
                         href="/gift-cards"
-                        className="group mb-1 flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#51232D] transition-colors hover:text-[#B89559] sm:text-sm"
+                        className="group mb-1 flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[var(--website-primary,#51232D)] transition-colors hover:text-[var(--website-secondary,#B89559)] sm:text-sm"
                     >
                         View All
 
@@ -358,15 +357,14 @@ export default function GiftCardProducts() {
 
                 {!categoryLoading && !loading && availableCategories.length > 0 && (
                     <div className="mb-7 overflow-x-auto scrollbar-hide">
-                        <div className="flex w-max min-w-full items-center gap-2 border-b border-[#F0EAE2] pb-3">
-
+                        <div className="flex w-max min-w-full items-center gap-2 border-b border-[color-mix(in_srgb,var(--website-secondary,#B89559)_18%,white)] pb-3">
                             <button
                                 type="button"
                                 onClick={() => handleCategoryChange("all")}
                                 className={`shrink-0 rounded-full px-5 py-2.5 text-xs font-semibold transition-all duration-300 ${
                                     activeCategory === "all"
-                                        ? "bg-[#51232D] text-white shadow-md shadow-[#51232D]/15"
-                                        : "border border-[#EDE2D4] bg-white text-[#6B5550] hover:border-[#B89559] hover:text-[#51232D]"
+                                        ? "bg-[var(--website-primary,#51232D)] text-white shadow-md"
+                                        : "border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_30%,white)] bg-[var(--website-surface,#FFFFFF)] text-[var(--website-text,#35151D)] hover:border-[var(--website-secondary,#B89559)] hover:text-[var(--website-primary,#51232D)]"
                                 }`}
                             >
                                 All Gift Cards
@@ -395,8 +393,8 @@ export default function GiftCardProducts() {
                                         }
                                         className={`shrink-0 rounded-full px-5 py-2.5 text-xs font-semibold transition-all duration-300 ${
                                             isActive
-                                                ? "bg-[#51232D] text-white shadow-md shadow-[#51232D]/15"
-                                                : "border border-[#EDE2D4] bg-white text-[#6B5550] hover:border-[#B89559] hover:text-[#51232D]"
+                                                ? "bg-[var(--website-primary,#51232D)] text-white shadow-md"
+                                                : "border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_30%,white)] bg-[var(--website-surface,#FFFFFF)] text-[var(--website-text,#35151D)] hover:border-[var(--website-secondary,#B89559)] hover:text-[var(--website-primary,#51232D)]"
                                         }`}
                                     >
                                         {categoryName}
@@ -412,7 +410,7 @@ export default function GiftCardProducts() {
                         {[1, 2, 3, 4].map((item) => (
                             <div
                                 key={item}
-                                className="h-10 w-28 shrink-0 animate-pulse rounded-full bg-[#F5F1EB]"
+                                className="h-10 w-28 shrink-0 animate-pulse rounded-full bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_12%,white)]"
                             />
                         ))}
                     </div>
@@ -423,35 +421,35 @@ export default function GiftCardProducts() {
                         {[1, 2, 3, 4].map((item) => (
                             <div
                                 key={item}
-                                className="animate-pulse overflow-hidden rounded-xl border border-[#EAE1D6] bg-white p-2 sm:rounded-2xl sm:p-3"
+                                className="animate-pulse overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_20%,white)] bg-[var(--website-surface,#FFFFFF)] p-2 sm:rounded-2xl sm:p-3"
                             >
-                                <div className="aspect-[4/3] rounded-lg bg-[#F5F1EB]" />
+                                <div className="aspect-[4/3] rounded-lg bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_12%,white)]" />
 
-                                <div className="mx-auto mt-4 h-3 w-3/4 rounded bg-gray-100" />
+                                <div className="mx-auto mt-4 h-3 w-3/4 rounded bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_10%,white)]" />
                             </div>
                         ))}
                     </div>
                 )}
 
                 {!loading && error && (
-                    <div className="rounded-2xl border border-red-100 bg-[#FFFCFC] px-5 py-12 text-center">
+                    <div className="rounded-2xl border border-red-100 bg-[var(--website-background,#F8F5EF)] px-5 py-12 text-center">
                         <Gift
                             size={36}
                             className="mx-auto text-red-400"
                         />
 
-                        <h3 className="mt-3 text-sm font-semibold text-[#51232D]">
+                        <h3 className="mt-3 text-sm font-semibold text-[var(--website-primary,#51232D)]">
                             Unable to load gift cards
                         </h3>
 
-                        <p className="mt-2 text-xs text-gray-500">
+                        <p className="mt-2 text-xs text-[color-mix(in_srgb,var(--website-text,#35151D)_58%,white)]">
                             {error}
                         </p>
 
                         <button
                             type="button"
                             onClick={retryFetch}
-                            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#51232D] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#B89559]"
+                            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--website-primary,#51232D)] px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
                         >
                             <RefreshCw size={13} />
                             Try Again
@@ -461,7 +459,6 @@ export default function GiftCardProducts() {
 
                 {!loading && !error && visibleProducts.length > 0 && (
                     <div className="gift-carousel relative px-1 sm:px-2">
-
                         <Swiper
                             key={activeCategory}
                             modules={[
@@ -547,26 +544,25 @@ export default function GiftCardProducts() {
                                             href={href}
                                             className="group block min-w-0 text-center"
                                         >
-                                            <div className="h-full overflow-hidden rounded-xl border border-[#EAE1D6] bg-white p-2 shadow-[0_3px_12px_rgba(81,35,45,0.04)] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-[#DCC18F] group-hover:shadow-[0_10px_24px_rgba(81,35,45,0.10)] sm:rounded-2xl sm:p-3">
-
+                                            <div className="h-full overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_22%,white)] bg-[var(--website-surface,#FFFFFF)] p-2 shadow-[0_3px_12px_rgba(81,35,45,0.04)] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-[var(--website-accent,#DCC18F)] group-hover:shadow-[0_10px_24px_rgba(81,35,45,0.10)] sm:rounded-2xl sm:p-3">
                                                 <ProductImage
                                                     product={product}
                                                     name={name}
                                                 />
 
                                                 <div className="px-1 pb-1 pt-2.5 sm:pt-3">
-                                                    <h3 className="line-clamp-2 text-[11px] font-semibold leading-4 text-[#3D3330] transition-colors duration-300 group-hover:text-[#8A5B35] sm:text-sm sm:leading-5">
+                                                    <h3 className="line-clamp-2 text-[11px] font-semibold leading-4 text-[var(--website-text,#35151D)] transition-colors duration-300 group-hover:text-[var(--website-primary,#51232D)] sm:text-sm sm:leading-5">
                                                         {name}
                                                     </h3>
 
                                                     <div className="mt-1.5 flex items-center justify-center gap-1.5">
-                                                        <span className="h-px w-3 bg-[#DCC18F]" />
+                                                        <span className="h-px w-3 bg-[var(--website-accent,#DCC18F)]" />
 
-                                                        <span className="text-[7px] font-semibold uppercase tracking-[1px] text-[#A38A69] sm:text-[8px]">
+                                                        <span className="text-[7px] font-semibold uppercase tracking-[1px] text-[var(--website-secondary,#B89559)] sm:text-[8px]">
                                                             Thoughtfully Chosen
                                                         </span>
 
-                                                        <span className="h-px w-3 bg-[#DCC18F]" />
+                                                        <span className="h-px w-3 bg-[var(--website-accent,#DCC18F)]" />
                                                     </div>
                                                 </div>
                                             </div>
@@ -581,7 +577,7 @@ export default function GiftCardProducts() {
                                 <button
                                     type="button"
                                     aria-label="Previous gift cards"
-                                    className="gift-swiper-prev absolute left-0 top-[40%] z-20 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#EDE2D4] bg-white text-[#51232D] shadow-lg transition-all duration-300 hover:scale-110 hover:bg-[#51232D] hover:text-white sm:h-10 sm:w-10"
+                                    className="gift-swiper-prev absolute left-0 top-[40%] z-20 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_30%,white)] bg-[var(--website-surface,#FFFFFF)] text-[var(--website-primary,#51232D)] shadow-lg transition-all duration-300 hover:scale-110 hover:bg-[var(--website-primary,#51232D)] hover:text-white sm:h-10 sm:w-10"
                                 >
                                     <ChevronLeft size={19} />
                                 </button>
@@ -589,7 +585,7 @@ export default function GiftCardProducts() {
                                 <button
                                     type="button"
                                     aria-label="Next gift cards"
-                                    className="gift-swiper-next absolute right-0 top-[40%] z-20 flex h-8 w-8 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#EDE2D4] bg-white text-[#51232D] shadow-lg transition-all duration-300 hover:scale-110 hover:bg-[#51232D] hover:text-white sm:h-10 sm:w-10"
+                                    className="gift-swiper-next absolute right-0 top-[40%] z-20 flex h-8 w-8 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_30%,white)] bg-[var(--website-surface,#FFFFFF)] text-[var(--website-primary,#51232D)] shadow-lg transition-all duration-300 hover:scale-110 hover:bg-[var(--website-primary,#51232D)] hover:text-white sm:h-10 sm:w-10"
                                 >
                                     <ChevronRight size={19} />
                                 </button>
@@ -599,25 +595,26 @@ export default function GiftCardProducts() {
                 )}
 
                 {!loading && !error && visibleProducts.length === 0 && (
-                    <div className="rounded-2xl border border-dashed border-[#E9DFD2] py-14 text-center">
+                    <div className="rounded-2xl border border-dashed border-[color-mix(in_srgb,var(--website-secondary,#B89559)_35%,white)] py-14 text-center">
                         <Gift
                             size={38}
-                            className="mx-auto text-[#B89559]"
+                            className="mx-auto text-[var(--website-secondary,#B89559)]"
                         />
 
-                        <h3 className="mt-3 text-sm font-semibold text-[#51232D]">
+                        <h3 className="mt-3 text-sm font-semibold text-[var(--website-primary,#51232D)]">
                             No gift cards available
                         </h3>
 
-                        <p className="mt-1 text-xs text-gray-500">
+                        <p className="mt-1 text-xs text-[color-mix(in_srgb,var(--website-text,#35151D)_58%,white)]">
                             {activeCategory === "all"
                                 ? "Please check again later."
                                 : "No products available in this category."}
                         </p>
                     </div>
                 )}
-
             </div>
+
+          
         </section>
     );
 }
