@@ -116,7 +116,7 @@ function ProductImage({ product, name }) {
     }, [product?._id, product?.sku, image]);
 
     return (
-        <div className="relative h-[125px] w-full overflow-hidden rounded-lg bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_12%,var(--website-background,#F8F5EF))] sm:h-[155px] sm:rounded-xl lg:h-[175px]">
+        <div className="relative h-[125px] w-full overflow-hidden rounded-lg  sm:h-[155px] sm:rounded-xl lg:h-[175px]">
             {image && !imageError ? (
                 <img
                     src={image}
