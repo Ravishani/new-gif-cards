@@ -95,10 +95,7 @@
     --color-secondary-50: var(--secondary-50);
     --color-secondary-100: var(--secondary-100);
 }
-a {
-    color: unset;
-    text-decoration: none;
-}
+
 * {
     box-sizing: border-box;
 }
@@ -563,10 +560,7 @@ img {
     max-width: 100%;
 }
 
-a {
-    color: inherit;
-    text-decoration: none;
-}
+
 
 button {
     cursor: pointer;
