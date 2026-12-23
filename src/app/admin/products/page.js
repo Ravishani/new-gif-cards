@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -28,6 +27,8 @@ import {
     Upload,
     Trash2,
     ImagePlus,
+    Square,
+    CheckSquare,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import DataTable from "../DataTable";
@@ -222,18 +223,18 @@ function getProductCategoryIds(product) {
         [];
 
     if (Array.isArray(values)) {
-        return values.map(getCategoryId).filter(Boolean);
+        const ids = values.map(getCategoryId).filter(Boolean);
+
+        if (ids.length) return ids;
+    } else if (values) {
+        const id = getCategoryId(values);
+
+        if (id) return [id];
     }
 
-    if (values) {
-        return [getCategoryId(values)].filter(Boolean);
-    }
+    const single = product?.categoryId || product?.category_id;
 
-    if (product?.categoryId || product?.category_id) {
-        return [String(product.categoryId || product.category_id)];
-    }
-
-    return [];
+    return single ? [String(single)] : [];
 }
 
 function getCurrency(product) {
@@ -551,9 +552,12 @@ export default function ProductsPage() {
     const [categoriesLoading, setCategoriesLoading] = useState(true);
     const [syncing, setSyncing] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [bulkActivating, setBulkActivating] = useState(false);
 
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [editingProduct, setEditingProduct] = useState(null);
+
+    const [selectedProductIds, setSelectedProductIds] = useState([]);
 
     const [editStatus, setEditStatus] = useState("new");
     const [editImageFile, setEditImageFile] = useState(null);
@@ -569,6 +573,7 @@ export default function ProductsPage() {
 
     const fileInputRef = useRef(null);
     const previewUrlRef = useRef("");
+    const selectAllRef = useRef(null);
 
     const getAuthHeaders = useCallback((json = false) => {
         const token = getToken();
@@ -590,6 +595,53 @@ export default function ProductsPage() {
             previewUrlRef.current = "";
         }
     };
+
+    const selectableProductIds = useMemo(
+        () =>
+            products
+                .map((product) => String(getProductId(product)))
+                .filter((id) => id && id !== "undefined" && id !== "null"),
+        [products]
+    );
+
+    const selectedCount = selectedProductIds.length;
+
+    const allProductsSelected =
+        selectableProductIds.length > 0 &&
+        selectableProductIds.every((id) => selectedProductIds.includes(id));
+
+    const someProductsSelected =
+        selectedCount > 0 && !allProductsSelected;
+
+    useEffect(() => {
+        if (selectAllRef.current) {
+            selectAllRef.current.indeterminate = someProductsSelected;
+        }
+    }, [someProductsSelected]);
+
+    const toggleProductSelection = useCallback((id) => {
+        const productId = String(id);
+
+        setSelectedProductIds((previous) =>
+            previous.includes(productId)
+                ? previous.filter((item) => item !== productId)
+                : [...previous, productId]
+        );
+    }, []);
+
+    const toggleSelectAllProducts = useCallback(() => {
+        setSelectedProductIds((previous) => {
+            const allSelected =
+                selectableProductIds.length > 0 &&
+                selectableProductIds.every((id) => previous.includes(id));
+
+            return allSelected ? [] : selectableProductIds;
+        });
+    }, [selectableProductIds]);
+
+    const clearSelection = useCallback(() => {
+        setSelectedProductIds([]);
+    }, []);
 
     const fetchCategories = useCallback(async () => {
         try {
@@ -645,9 +697,22 @@ export default function ProductsPage() {
                 throw new Error(result.message || "Unable to fetch products.");
             }
 
-            setProducts(getRows(result, "products"));
+            const fetchedProducts = getRows(result, "products");
+
+            setProducts(fetchedProducts);
+
+            const validIds = new Set(
+                fetchedProducts
+                    .map((product) => String(getProductId(product)))
+                    .filter((id) => id && id !== "undefined" && id !== "null")
+            );
+
+            setSelectedProductIds((previous) =>
+                previous.filter((id) => validIds.has(id))
+            );
         } catch (err) {
             setProducts([]);
+            setSelectedProductIds([]);
             setError(err.message || "Something went wrong.");
         } finally {
             setLoading(false);
@@ -682,6 +747,180 @@ export default function ProductsPage() {
             .map((id) => categoryMap[String(id)] || "Unknown Category")
             .join(", ");
     }, [categoryMap]);
+
+    const activateSelectedProducts = async () => {
+        if (bulkActivating) return;
+
+        const selectedProducts = products.filter((product) =>
+            selectedProductIds.includes(String(getProductId(product)))
+        );
+
+        if (!selectedProducts.length) {
+            await showError("No Products Selected", "Please select at least one product.");
+            return;
+        }
+
+        const productsToActivate = selectedProducts.filter(
+            (product) => getProductStatus(product) !== "active"
+        );
+
+        if (!productsToActivate.length) {
+            await Swal.fire({
+                icon: "info",
+                title: "Already Active",
+                text: "All selected products are already active.",
+                confirmButtonColor: "#51232D",
+                customClass: {
+                    popup: "rounded-2xl",
+                    title: "text-base font-bold",
+                    htmlContainer: "text-xs",
+                },
+            });
+
+            clearSelection();
+            return;
+        }
+
+        const confirmation = await Swal.fire({
+            title: "Activate Selected Products?",
+            text: `${productsToActivate.length} product(s) will be changed to Active status.`,
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, Activate",
+            cancelButtonText: "Cancel",
+            confirmButtonColor: "#51232D",
+            cancelButtonColor: "#64748b",
+            customClass: {
+                popup: "rounded-2xl",
+                title: "text-base font-bold",
+                htmlContainer: "text-xs",
+                confirmButton: "rounded-lg px-4 py-2.5 text-xs",
+                cancelButton: "rounded-lg px-4 py-2.5 text-xs",
+            },
+        });
+
+        if (!confirmation.isConfirmed) return;
+
+        try {
+            setBulkActivating(true);
+            setError("");
+            setNotice("");
+
+            const results = await Promise.allSettled(
+                productsToActivate.map(async (product) => {
+                    const id = getProductId(product);
+
+                    if (!id) {
+                        throw new Error(`${getProductName(product)}: Product ID not found.`);
+                    }
+
+                    const formData = new FormData();
+
+                    formData.append("status", "active");
+                    formData.append(
+                        "categoryIds",
+                        JSON.stringify(getProductCategoryIds(product))
+                    );
+
+                    const response = await fetch(
+                        `${API_URL}/woohoo/products/${encodeURIComponent(id)}`,
+                        {
+                            method: "PUT",
+                            headers: getAuthHeaders(false),
+                            body: formData,
+                        }
+                    );
+
+                    const result = await readResponse(response);
+
+                    if (response.status === 401 || response.status === 403) {
+                        throw new Error("Your admin session is invalid or expired. Please login again.");
+                    }
+
+                    if (!response.ok || result.success === false) {
+                        throw new Error(
+                            result.message || `Unable to activate ${getProductName(product)}.`
+                        );
+                    }
+
+                    return {
+                        id: String(id),
+                        product,
+                    };
+                })
+            );
+
+            const successfulItems = results
+                .filter((result) => result.status === "fulfilled")
+                .map((result) => result.value);
+
+            const failedItems = results
+                .map((result, index) => ({
+                    result,
+                    product: productsToActivate[index],
+                }))
+                .filter((item) => item.result.status === "rejected");
+
+            const successfulIds = successfulItems.map((item) => item.id);
+
+            if (successfulIds.length > 0) {
+                setProducts((previous) =>
+                    previous.map((product) =>
+                        successfulIds.includes(String(getProductId(product)))
+                            ? { ...product, status: "active" }
+                            : product
+                    )
+                );
+
+                setSelectedProduct((previous) =>
+                    previous &&
+                    successfulIds.includes(String(getProductId(previous)))
+                        ? { ...previous, status: "active" }
+                        : previous
+                );
+            }
+
+            clearSelection();
+
+            if (failedItems.length === 0) {
+                setNotice(
+                    `${successfulIds.length} product(s) successfully activated.`
+                );
+
+                await showSuccess(
+                    "Products Activated",
+                    `${successfulIds.length} product(s) are now active.`
+                );
+            } else {
+                const failedNames = failedItems
+                    .slice(0, 4)
+                    .map((item) => getProductName(item.product))
+                    .join(", ");
+
+                await Swal.fire({
+                    icon: "warning",
+                    title: "Partially Completed",
+                    text: `${successfulIds.length} product(s) activated. ${failedItems.length} product(s) failed.${failedNames ? ` Failed: ${failedNames}` : ""}`,
+                    confirmButtonColor: "#51232D",
+                    customClass: {
+                        popup: "rounded-2xl",
+                        title: "text-base font-bold",
+                        htmlContainer: "text-xs",
+                    },
+                });
+            }
+
+            await fetchProducts();
+        } catch (err) {
+            setError(err.message || "Unable to activate selected products.");
+            await showError(
+                "Activation Failed",
+                err.message || "Unable to activate selected products."
+            );
+        } finally {
+            setBulkActivating(false);
+        }
+    };
 
     const syncProducts = async () => {
         const confirmation = await Swal.fire({
@@ -1015,6 +1254,30 @@ export default function ProductsPage() {
 
     const columns = useMemo(() => [
         {
+            id: "select",
+            header: "SELECT",
+            enableSorting: false,
+            size: 65,
+            cell: ({ row }) => {
+                const product = row.original.originalProduct;
+                const id = String(getProductId(product));
+                const checked = selectedProductIds.includes(id);
+
+                return (
+                    <div className="flex min-w-[40px] items-center justify-center">
+                        <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleProductSelection(id)}
+                            disabled={bulkActivating || !id || id === "undefined"}
+                            aria-label={`Select ${getProductName(product)}`}
+                            className="h-[17px] w-[17px] cursor-pointer rounded border-slate-300 accent-[#51232D] transition disabled:cursor-not-allowed"
+                        />
+                    </div>
+                );
+            },
+        },
+        {
             id: "product",
             accessorKey: "tableName",
             header: "PRODUCT",
@@ -1145,7 +1408,11 @@ export default function ProductsPage() {
                 );
             },
         },
-    ], []);
+    ], [
+        selectedProductIds,
+        toggleProductSelection,
+        bulkActivating,
+    ]);
 
     const exportColumns = useMemo(() => [
         { key: "tableName", label: "Product Name" },
@@ -1313,6 +1580,99 @@ export default function ProductsPage() {
                         </div>
                     );
                 })}
+            </div>
+
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div className="flex flex-col gap-3 border-b border-slate-100 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+                    <div className="flex items-center gap-3">
+                        <label className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-50 transition hover:border-[#B89559] hover:bg-[#F8F5EF]">
+                            <input
+                                ref={selectAllRef}
+                                type="checkbox"
+                                checked={allProductsSelected}
+                                onChange={toggleSelectAllProducts}
+                                disabled={loading || bulkActivating || selectableProductIds.length === 0}
+                                className="sr-only"
+                                aria-label="Select all products"
+                            />
+                            {allProductsSelected ? (
+                                <CheckSquare size={19} className="text-[#51232D]" />
+                            ) : someProductsSelected ? (
+                                <span className="flex h-[17px] w-[17px] items-center justify-center rounded border border-[#51232D] bg-[#51232D] text-white">
+                                    <span className="h-0.5 w-2.5 rounded bg-white" />
+                                </span>
+                            ) : (
+                                <Square size={19} className="text-slate-400" />
+                            )}
+                        </label>
+
+                        <div className="min-w-0">
+                            <p className="text-xs font-bold text-slate-800">
+                                Product Selection
+                            </p>
+                            <p className="mt-0.5 text-[10px] text-slate-500">
+                                {loading
+                                    ? "Loading products..."
+                                    : `${selectedCount} of ${selectableProductIds.length} products selected`}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <button
+                            type="button"
+                            onClick={toggleSelectAllProducts}
+                            disabled={loading || bulkActivating || selectableProductIds.length === 0}
+                            className={secondaryButton}
+                        >
+                            {allProductsSelected ? (
+                                <X size={14} />
+                            ) : (
+                                <CheckSquare size={14} />
+                            )}
+                            {allProductsSelected ? "Deselect All" : "Select All"}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={clearSelection}
+                            disabled={selectedCount === 0 || bulkActivating}
+                            className={secondaryButton}
+                        >
+                            Clear Selection
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={activateSelectedProducts}
+                            disabled={selectedCount === 0 || bulkActivating}
+                            className={primaryButton}
+                        >
+                            {bulkActivating ? (
+                                <RefreshCw size={14} className="animate-spin" />
+                            ) : (
+                                <CheckCircle2 size={14} />
+                            )}
+                            {bulkActivating ? "Activating..." : "Activate Selected"}
+                            {selectedCount > 0 && (
+                                <span className="ml-0.5 rounded-md bg-white/15 px-1.5 py-0.5 text-[10px]">
+                                    {selectedCount}
+                                </span>
+                            )}
+                        </button>
+                    </div>
+                </div>
+
+                <div className="px-3.5 py-2.5 sm:px-4">
+                    <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
+                        <span className="inline-flex items-center gap-1.5">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#B89559]" />
+                            Select individual products using the checkbox in each row.
+                        </span>
+                        <span className="hidden text-slate-300 sm:inline">|</span>
+                        <span>Select All applies to all loaded products.</span>
+                    </div>
+                </div>
             </div>
 
             <div className="w-full min-w-0">
