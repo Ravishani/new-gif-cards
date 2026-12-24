@@ -424,9 +424,8 @@ export default function Header({
             href="/"
             onClick={mobile ? closeMobileMenu : undefined}
             aria-label="Home"
-            className={`flex shrink-0 items-center justify-center overflow-hidden ${
-                mobile ? "h-[48px] max-w-[180px]" : "h-[52px] max-w-[210px] lg:h-[58px] lg:max-w-[225px]"
-            }`}
+            className={`flex shrink-0 items-center justify-center overflow-hidden ${mobile ? "h-[48px] max-w-[180px]" : "h-[52px] max-w-[210px] lg:h-[58px] lg:max-w-[225px]"
+                }`}
         >
             {siteLogo ? (
                 <img
@@ -1032,7 +1031,7 @@ export default function Header({
                         <Link
                             href="/"
                             onMouseEnter={() => setActiveDesktopMenu(null)}
-                            className="text-[12px] font-medium transition hover:opacity-70"
+                            className="text-[13px] font-bold transition hover:opacity-70"
                             style={{ color: "var(--foreground)" }}
                         >
                             Home
@@ -1051,7 +1050,7 @@ export default function Header({
                                             activeDesktopMenu === item ? null : item
                                         )
                                     }
-                                    className="flex h-full items-center gap-1.5 border-b-2 text-[12px] font-medium transition"
+                                    className="flex h-full items-center gap-1.5 border-b-2 text-[13px] font-bold transition"
                                     style={{
                                         borderColor:
                                             activeDesktopMenu === item
@@ -1066,24 +1065,23 @@ export default function Header({
                                     {item}
                                     <ChevronDown
                                         size={13}
-                                        className={`transition-transform ${
-                                            activeDesktopMenu === item ? "rotate-180" : ""
-                                        }`}
+                                        className={`transition-transform ${activeDesktopMenu === item ? "rotate-180" : ""
+                                            }`}
                                     />
                                 </button>
                             </div>
                         ))}
 
                         {[
-                            { title: "Occasions", href: "/occasions" },
-                            { title: "Corporate", href: "/corporate" },
+                            { title: "Offers", href: "/offers" },
                             { title: "About Us", href: "/about" },
+                             { title: "Contact Us", href: "/contact" },
                         ].map((item) => (
                             <Link
                                 key={item.title}
                                 href={item.href}
                                 onMouseEnter={() => setActiveDesktopMenu(null)}
-                                className="text-[12px] font-medium transition hover:opacity-70"
+                                className="text-[13px] font-bold transition hover:opacity-70"
                                 style={{ color: "var(--foreground)" }}
                             >
                                 {item.title}
@@ -1121,9 +1119,8 @@ export default function Header({
 
                             <form
                                 onSubmit={handleSearch}
-                                className={`min-w-0 flex-1 overflow-hidden transition-all ${
-                                    searchOpen ? "mr-3 opacity-100" : "mr-0 w-0 opacity-0"
-                                }`}
+                                className={`min-w-0 flex-1 overflow-hidden transition-all ${searchOpen ? "mr-3 opacity-100" : "mr-0 w-0 opacity-0"
+                                    }`}
                             >
                                 <input
                                     ref={searchInputRef}
@@ -1225,21 +1222,18 @@ export default function Header({
 
             {/* Mobile drawer */}
             <div
-                className={`fixed inset-0 z-[60] lg:hidden ${
-                    mobileOpen ? "visible" : "invisible"
-                }`}
+                className={`fixed inset-0 z-[60] lg:hidden ${mobileOpen ? "visible" : "invisible"
+                    }`}
             >
                 <div
                     onClick={closeMobileMenu}
-                    className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${
-                        mobileOpen ? "opacity-100" : "opacity-0"
-                    }`}
+                    className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${mobileOpen ? "opacity-100" : "opacity-0"
+                        }`}
                 />
 
                 <div
-                    className={`absolute bottom-0 left-0 top-0 flex w-[85%] max-w-[370px] flex-col overflow-hidden shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        mobileOpen ? "translate-x-0" : "-translate-x-full"
-                    }`}
+                    className={`absolute bottom-0 left-0 top-0 flex w-[85%] max-w-[370px] flex-col overflow-hidden shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${mobileOpen ? "translate-x-0" : "-translate-x-full"
+                        }`}
                     style={{ backgroundColor: "var(--surface)" }}
                 >
                     <div
@@ -1264,9 +1258,8 @@ export default function Header({
 
                     <div className="relative flex-1 overflow-hidden">
                         <div
-                            className={`absolute inset-0 flex flex-col overflow-y-auto overscroll-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                                activeSubmenu ? "translate-x-full" : "translate-x-0"
-                            }`}
+                            className={`absolute inset-0 flex flex-col overflow-y-auto overscroll-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${activeSubmenu ? "translate-x-full" : "translate-x-0"
+                                }`}
                         >
                             <div className="p-4">
                                 <p
@@ -1280,7 +1273,7 @@ export default function Header({
                                     <Link
                                         href="/"
                                         onClick={closeMobileMenu}
-                                        className="flex h-11 items-center justify-between border-b text-[12px] font-medium"
+                                        className="flex h-11 items-center justify-between border-b text-[13px] font-bold"
                                         style={{
                                             color: "var(--primary)",
                                             borderColor: "var(--border)",
@@ -1289,12 +1282,12 @@ export default function Header({
                                         Home
                                     </Link>
 
-                                    {["Gift Cards", "Categories", "Occasions"].map((item) => (
+                                    {["Gift Cards", "Categories",].map((item) => (
                                         <button
                                             key={item}
                                             type="button"
                                             onClick={() => setActiveSubmenu(item)}
-                                            className="flex h-11 w-full items-center justify-between border-b text-left text-[12px] font-medium"
+                                            className="flex h-11 w-full items-center justify-between border-b text-left text-[13px] font-bold"
                                             style={{
                                                 color: "var(--primary)",
                                                 borderColor: "var(--border)",
@@ -1306,14 +1299,15 @@ export default function Header({
                                     ))}
 
                                     {[
-                                        { title: "Corporate Gifts", href: "/corporate" },
-                                        { title: "About Us", href: "/about" },
+                                         { title: "Offers", href: "/offers" },
+                                         { title: "About Us", href: "/about" },
+                                        { title: "Contact", href: "/contact" },
                                     ].map((item) => (
                                         <Link
                                             key={item.href}
                                             href={item.href}
                                             onClick={closeMobileMenu}
-                                            className="flex h-11 items-center justify-between border-b text-[12px] font-medium"
+                                            className="flex h-11 items-center justify-between border-b text-[13px] font-bold"
                                             style={{
                                                 color: "var(--primary)",
                                                 borderColor: "var(--border)",
@@ -1326,7 +1320,7 @@ export default function Header({
                                 </div>
                             </div>
 
-                            <div className="px-4 pb-4">
+                            {/* <div className="px-4 pb-4">
                                 <div className="mb-3 flex items-center justify-between">
                                     <p
                                         className="text-[10px] font-semibold uppercase tracking-[1.5px]"
@@ -1370,7 +1364,7 @@ export default function Header({
                                         );
                                     })}
                                 </div>
-                            </div>
+                            </div> */}
 
                             <div
                                 className="mx-4 mb-4 rounded-xl p-4 text-white"

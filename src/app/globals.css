@@ -276,7 +276,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px var(--focus-ring);
+    box-shadow:unset;
 }
 
 input,
@@ -293,7 +293,7 @@ textarea::placeholder {
 input:focus,
 textarea:focus,
 select:focus {
-    border-color: var(--secondary);
+    border-color: #ffffff00;
 }
 
 ::-webkit-scrollbar {
@@ -539,7 +539,7 @@ select:focus {
 }
 
 .swal2-backdrop-show {
-    background: color-mix(in srgb, var(--primary) 55%, transparent) !important;
+    background: rgba(81, 35, 45, 0.20) !important;
 }
 
 @keyframes toastProgress {
@@ -578,5 +578,52 @@ button:disabled {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+    }
+}
+.banner-swiper {
+    width: 100%;
+    overflow: hidden;
+    padding-bottom: 24px;
+}
+
+.banner-swiper .swiper-slide {
+    height: auto;
+}
+
+.banner-swiper .swiper-pagination {
+    bottom: 4px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.banner-swiper .swiper-pagination-bullet {
+    width: 23px;
+    height: 6px;
+    margin: 0 !important;
+    border-radius: 20px;
+    background: var(--accent);
+    opacity: 1;
+    transition: all 0.3s ease;
+}
+
+.banner-swiper .swiper-pagination-bullet-active {
+    width: 38px;
+    background: var(--primary);
+}
+
+@media (max-width: 639px) {
+    .banner-swiper {
+        padding-bottom: 22px;
+    }
+
+    .banner-swiper .swiper-pagination-bullet {
+        width: 17px;
+        height: 5px;
+    }
+
+    .banner-swiper .swiper-pagination-bullet-active {
+        width: 30px;
     }
 }

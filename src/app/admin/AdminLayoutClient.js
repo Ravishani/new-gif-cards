@@ -37,7 +37,9 @@ import {
     SlidersHorizontal,
     Check,
     AlertCircle,
-    LoaderCircle
+    LoaderCircle,
+    Image,
+    Images
 } from "lucide-react";
 
 const API_URL = (() => {
@@ -113,7 +115,13 @@ const navigation = [
                 icon: Settings,
                 children: [
                     { label: "General Settings", href: "/admin/settings", icon: SlidersHorizontal },
-                    { label: "Website Colors", href: "/admin/settings/colors",icon: Palette,},]
+                    { label: "Website Colors", href: "/admin/settings/colors", icon: Palette, },
+                    { label: "Banners", href: "/admin/settings/banners", icon: Image, },
+                    { label: "Home Slider", href: "/admin/settings/home-sliders", icon: Images },
+                    { label: "Gallery", href: "/admin/settings/gallery", icon: Images },
+
+
+                ]
             },
             {
                 label: "Support",
@@ -499,8 +507,8 @@ function AdminLayoutContent({ children }) {
                                                 onClick={() => toggleMenu(item.label)}
                                                 title={collapsed && !mobile ? item.label : ""}
                                                 className={`group relative flex w-full items-center gap-3 rounded-[9px] px-3 py-[11px] text-left text-[11px] font-semibold transition-all ${active
-                                                        ? "bg-[#B89559] text-white shadow-[0_5px_15px_rgba(0,0,0,0.12)]"
-                                                        : "text-[#E4D5D0] hover:bg-white/[0.08] hover:text-white"
+                                                    ? "bg-[#B89559] text-white shadow-[0_5px_15px_rgba(0,0,0,0.12)]"
+                                                    : "text-[#E4D5D0] hover:bg-white/[0.08] hover:text-white"
                                                     } ${collapsed && !mobile ? "justify-center px-2" : ""}`}
                                             >
                                                 <Icon
@@ -515,8 +523,8 @@ function AdminLayoutContent({ children }) {
 
                                                         {item.badge && (
                                                             <span className={`rounded-md px-1.5 py-0.5 text-[9px] font-bold ${active
-                                                                    ? "bg-white/20 text-white"
-                                                                    : "bg-white/10 text-[#E8D2A7]"
+                                                                ? "bg-white/20 text-white"
+                                                                : "bg-white/10 text-[#E8D2A7]"
                                                                 }`}>
                                                                 {item.badge}
                                                             </span>
@@ -526,8 +534,8 @@ function AdminLayoutContent({ children }) {
                                                             size={14}
                                                             strokeWidth={2.2}
                                                             className={`shrink-0 transition-transform duration-200 ${isOpen
-                                                                    ? "rotate-90 text-[#F3DCA9]"
-                                                                    : "text-[#D8BFAF]"
+                                                                ? "rotate-90 text-[#F3DCA9]"
+                                                                : "text-[#D8BFAF]"
                                                                 }`}
                                                         />
                                                     </>
@@ -554,8 +562,8 @@ function AdminLayoutContent({ children }) {
                                                 }}
                                                 title={collapsed && !mobile ? item.label : ""}
                                                 className={`group relative flex items-center gap-3 rounded-[9px] px-3 py-[11px] text-[11px] font-semibold transition-all ${active
-                                                        ? "bg-[#B89559] text-white shadow-[0_5px_15px_rgba(0,0,0,0.12)]"
-                                                        : "text-[#E4D5D0] hover:bg-white/[0.08] hover:text-white"
+                                                    ? "bg-[#B89559] text-white shadow-[0_5px_15px_rgba(0,0,0,0.12)]"
+                                                    : "text-[#E4D5D0] hover:bg-white/[0.08] hover:text-white"
                                                     } ${collapsed && !mobile ? "justify-center px-2" : ""}`}
                                             >
                                                 <Icon
@@ -587,8 +595,8 @@ function AdminLayoutContent({ children }) {
                                                 }
                                             >
                                                 <div className={`relative ${collapsed && !mobile
-                                                        ? "overflow-hidden rounded-xl border border-[#DCC18F]/25 bg-gradient-to-br from-[#5D2B35] via-[#49202A] to-[#3D1A23] p-2.5 shadow-[0_18px_45px_rgba(0,0,0,0.35)]"
-                                                        : "min-h-0 overflow-hidden"
+                                                    ? "overflow-hidden rounded-xl border border-[#DCC18F]/25 bg-gradient-to-br from-[#5D2B35] via-[#49202A] to-[#3D1A23] p-2.5 shadow-[0_18px_45px_rgba(0,0,0,0.35)]"
+                                                    : "min-h-0 overflow-hidden"
                                                     }`}>
                                                     {collapsed && !mobile && (
                                                         <div className="pointer-events-none absolute right-0 top-0 h-24 w-24 rounded-full bg-[#B89559]/10 blur-2xl" />
@@ -615,8 +623,8 @@ function AdminLayoutContent({ children }) {
                                                         )}
 
                                                         <div className={`relative ${collapsed && !mobile
-                                                                ? "space-y-1"
-                                                                : "ml-[21px] space-y-1 border-l border-[#DCC18F]/25 py-1 pl-3"
+                                                            ? "space-y-1"
+                                                            : "ml-[21px] space-y-1 border-l border-[#DCC18F]/25 py-1 pl-3"
                                                             }`}>
                                                             {item.children.map((child) => {
                                                                 const ChildIcon = child.icon;
@@ -627,8 +635,8 @@ function AdminLayoutContent({ children }) {
                                                                         {!collapsed && (
                                                                             <span
                                                                                 className={`absolute -left-[17px] top-1/2 z-10 h-[7px] w-[7px] -translate-y-1/2 rounded-full border border-[#51232D] transition-all ${childIsActive
-                                                                                        ? "bg-[#E8D2A7] shadow-[0_0_8px_rgba(232,210,167,0.8)]"
-                                                                                        : "bg-[#B89559]"
+                                                                                    ? "bg-[#E8D2A7] shadow-[0_0_8px_rgba(232,210,167,0.8)]"
+                                                                                    : "bg-[#B89559]"
                                                                                     }`}
                                                                             />
                                                                         )}
@@ -640,13 +648,13 @@ function AdminLayoutContent({ children }) {
                                                                                 setFlyoutMenu("");
                                                                             }}
                                                                             className={`group/sub relative flex items-center gap-2.5 rounded-lg px-2.5 py-[9px] text-[10px] transition-all duration-200 ${childIsActive
-                                                                                    ? "font-bold text-white"
-                                                                                    : "text-[#D9C5BD] hover:translate-x-0.5 hover:bg-white/[0.09] hover:text-white"
+                                                                                ? "font-bold text-white"
+                                                                                : "text-[#D9C5BD] hover:translate-x-0.5 hover:bg-white/[0.09] hover:text-white"
                                                                                 }`}
                                                                         >
                                                                             <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-all ${childIsActive
-                                                                                    ? "bg-white/20 text-white"
-                                                                                    : "bg-white/[0.06] text-[#DCC18F] group-hover/sub:bg-[#B89559]/20"
+                                                                                ? "bg-white/20 text-white"
+                                                                                : "bg-white/[0.06] text-[#DCC18F] group-hover/sub:bg-[#B89559]/20"
                                                                                 }`}>
                                                                                 <ChildIcon size={13} strokeWidth={2} />
                                                                             </span>
@@ -929,8 +937,8 @@ function AdminLayoutContent({ children }) {
                     <div className="relative overflow-hidden rounded-[10px] border border-[#EEE8E1] bg-white shadow-[0_12px_40px_rgba(44,27,27,0.16)]">
                         <div className="flex items-center gap-3 p-3">
                             <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${toast.type === "success"
-                                    ? "bg-[#EAF6EE] text-[#25834A]"
-                                    : "bg-[#FFF5E8] text-[#B87925]"
+                                ? "bg-[#EAF6EE] text-[#25834A]"
+                                : "bg-[#FFF5E8] text-[#B87925]"
                                 }`}>
                                 {toast.type === "success" ? (
                                     <CheckCircle size={18} />
@@ -961,8 +969,8 @@ function AdminLayoutContent({ children }) {
                             <div
                                 key={toast.id}
                                 className={`toast-progress h-full ${toast.type === "success"
-                                        ? "bg-[#B89559]"
-                                        : "bg-[#D69A4C]"
+                                    ? "bg-[#B89559]"
+                                    : "bg-[#D69A4C]"
                                     }`}
                             />
                         </div>

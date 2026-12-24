@@ -116,14 +116,14 @@ function ProductImage({ product, name }) {
     }, [product?._id, product?.sku, image]);
 
     return (
-        <div className="relative h-[125px] w-full overflow-hidden rounded-lg  sm:h-[155px] sm:rounded-xl lg:h-[175px]">
+        <div className="relative h-[125px] w-full overflow-hidden rounded-lg sm:h-[155px] sm:rounded-xl lg:h-[175px]">
             {image && !imageError ? (
                 <img
                     src={image}
                     alt={product?.images?.altText || name}
                     loading="lazy"
                     decoding="async"
-                    className="block h-full w-full rounded-lg object-contain sm:rounded-xl "
+                    className="block h-full w-full rounded-lg object-contain sm:rounded-xl"
                     onError={() => setImageError(true)}
                 />
             ) : (
@@ -287,35 +287,6 @@ export default function GiftCardProducts() {
     const enableLoop = visibleProducts.length > 4;
     const enableAutoplay = visibleProducts.length > 4;
 
-    const handleAutoplayProgress = (swiper, timeLeft, progress) => {
-        if (!swiper.pagination?.el) return;
-
-        const activeFill = swiper.pagination.el.querySelector(
-            ".swiper-pagination-bullet-active .gift-card-dot-fill"
-        );
-
-        if (activeFill) {
-            const percentage = Math.max(
-                0,
-                Math.min(100, (1 - progress) * 100)
-            );
-
-            activeFill.style.width = `${percentage}%`;
-        }
-    };
-
-    const resetPaginationProgress = (swiper) => {
-        if (!swiper.pagination?.el) return;
-
-        const fills = swiper.pagination.el.querySelectorAll(
-            ".gift-card-dot-fill"
-        );
-
-        fills.forEach((fill) => {
-            fill.style.width = "0%";
-        });
-    };
-
     const handleCategoryChange = (categoryId) => {
         setActiveCategory(categoryId);
     };
@@ -434,10 +405,7 @@ export default function GiftCardProducts() {
 
                 {!loading && error && (
                     <div className="rounded-2xl border border-red-100 bg-[var(--website-background,#F8F5EF)] px-5 py-12 text-center">
-                        <Gift
-                            size={36}
-                            className="mx-auto text-red-400"
-                        />
+                        <Gift size={36} className="mx-auto text-red-400" />
 
                         <h3 className="mt-3 text-sm font-semibold text-[var(--website-primary,#51232D)]">
                             Unable to load gift cards
@@ -491,20 +459,7 @@ export default function GiftCardProducts() {
                                     }
                                     : false
                             }
-                            pagination={
-                                enableLoop
-                                    ? {
-                                        clickable: true,
-                                        renderBullet: (index, className) => `
-                                            <span class="${className} gift-card-dot">
-                                                <span class="gift-card-dot-fill"></span>
-                                            </span>
-                                        `,
-                                    }
-                                    : false
-                            }
-                            onAutoplayTimeLeft={handleAutoplayProgress}
-                            onSlideChange={resetPaginationProgress}
+                            pagination={enableLoop ? false : false}
                             breakpoints={{
                                 640: {
                                     slidesPerView: 3,
@@ -517,7 +472,7 @@ export default function GiftCardProducts() {
                                     spaceBetween: 22,
                                 },
                             }}
-                            className="gift-card-swiper !pb-10"
+                            className="gift-card-swiper !pb-2"
                         >
                             {visibleProducts.map((product, index) => {
                                 const id =

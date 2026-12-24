@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
     ArrowRight,
@@ -10,62 +11,50 @@ import {
     Heart,
 } from "lucide-react";
 
-const galleryItems = [
-    {
-        title: "The Perfect Gift",
-        subtitle: "For every special moment",
-        description: "A thoughtful gift card can make someone's ordinary day unforgettable.",
-        image: "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?w=1200&q=85",
-        link: "/gift-cards",
-        label: "Discover Gifts",
-        tag: "MOST LOVED",
-        className: "col-span-2 row-span-2 min-h-[340px] sm:col-span-1 sm:row-span-2 sm:min-h-[500px]",
-        featured: true,
-    },
-    {
-        title: "Fashion & Style",
-        subtitle: "A little style goes a long way",
-        description: "Let them choose something that feels uniquely them.",
-        image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=900&q=85",
-        link: "/categories/fashion",
-        label: "Explore Fashion",
-        tag: "STYLE EDIT",
-        className: "col-span-1 min-h-[190px] sm:min-h-0",
-    },
-    {
-        title: "Celebrate Love",
-        subtitle: "Make moments memorable",
-        description: "Beautiful surprises for the people who mean the most.",
-        image: "https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=900&q=85",
-        link: "/gift-cards",
-        label: "Find a Gift",
-        tag: "SPECIAL MOMENTS",
-        className: "col-span-1 min-h-[190px] sm:min-h-0",
-        offer: "GIFT WITH LOVE",
-    },
-    {
-        title: "Beauty & Self Care",
-        subtitle: "Because they deserve it",
-        description: "Give the gift of relaxation, beauty and a little indulgence.",
-        image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=900&q=85",
-        link: "/categories/beauty",
-        label: "Explore Beauty",
-        tag: "FEEL GOOD",
-        className: "col-span-1 min-h-[190px] sm:min-h-0",
-    },
-    {
-        title: "Little Luxuries",
-        subtitle: "Something special for home",
-        description: "Thoughtful picks to bring warmth and happiness into every space.",
-        image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=900&q=85",
-        link: "/categories/home-living",
-        label: "Discover More",
-        tag: "HOME & LIVING",
-        className: "col-span-1 min-h-[190px] sm:min-h-0",
-    },
-];
+const API_BASE = (
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+).replace(/\/+$/, "").replace(/\/api$/i, "");
+
+const getImageUrl = (image) => {
+    if (!image) return "";
+
+    if (
+        image.startsWith("http://") ||
+        image.startsWith("https://") ||
+        image.startsWith("data:image/")
+    ) {
+        return image;
+    }
+
+    return `${API_BASE}${image.startsWith("/") ? "" : "/"}${image}`;
+};
 
 export default function GiftGallery() {
+    const [galleryItems, setGalleryItems] = useState([]);
+
+    useEffect(() => {
+        const fetchGallery = async () => {
+            try {
+                const response = await fetch(
+                    `${API_BASE}/api/gift-gallery`,
+                    { cache: "no-store" }
+                );
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    setGalleryItems(result.items || []);
+                }
+            } catch (error) {
+                console.error("Gift Gallery Error:", error);
+            }
+        };
+
+        fetchGallery();
+    }, []);
+
+    if (!galleryItems.length) return null;
+
     return (
         <section className="relative overflow-hidden bg-[var(--website-background,#F8F5EF)] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
 
@@ -112,86 +101,102 @@ export default function GiftGallery() {
 
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:grid-rows-2 sm:gap-4 lg:gap-5">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:auto-rows-[270px] sm:gap-4 lg:auto-rows-[285px] lg:gap-5">
 
-                    {galleryItems.map((item, index) => (
-                        <Link
-                            href={item.link}
-                            key={item.title}
-                            className={`group relative isolate block overflow-hidden rounded-2xl bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_15%,var(--website-background,#F8F5EF))] shadow-[0_5px_20px_color-mix(in_srgb,var(--website-primary,#51232D)_8%,transparent)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_18px_40px_color-mix(in_srgb,var(--website-primary,#51232D)_20%,transparent)] ${item.className}`}
-                        >
+                    {galleryItems.map((item, index) => {
+                        const featured = index === 0;
 
-                            <img
-                                src={item.image}
-                                alt={item.title}
-                                loading={index === 0 ? "eager" : "lazy"}
-                                className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-110"
-                            />
+                        return (
+                            <Link
+                                href={item.link || "/gift-cards"}
+                                key={item._id || item.title || index}
+                                className={`group relative isolate block overflow-hidden rounded-2xl bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_15%,var(--website-background,#F8F5EF))] shadow-[0_5px_20px_color-mix(in_srgb,var(--website-primary,#51232D)_8%,transparent)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_18px_40px_color-mix(in_srgb,var(--website-primary,#51232D)_20%,transparent)] ${
+                                    featured
+                                        ? "col-span-2 row-span-2 min-h-[380px] sm:col-span-1 sm:row-span-2 sm:min-h-[560px]"
+                                        : "col-span-1 min-h-[190px] sm:min-h-0"
+                                }`}
+                            >
 
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/5 transition-all duration-500 group-hover:from-[var(--website-primary,#51232D)]/95 group-hover:via-[var(--website-primary,#51232D)]/35" />
+                                <img
+                                    src={getImageUrl(item.image)}
+                                    alt={item.title || "Gift Gallery"}
+                                    loading={index === 0 ? "eager" : "lazy"}
+                                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-110"
+                                />
 
-                            <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 p-3 sm:p-4">
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/5 transition-all duration-500 group-hover:from-[var(--website-primary,#51232D)]/95 group-hover:via-[var(--website-primary,#51232D)]/35" />
 
-                                <span className="rounded-full border border-white/30 bg-black/20 px-2.5 py-1.5 text-[8px] font-bold tracking-[1.3px] text-white backdrop-blur-md sm:px-3 sm:text-[9px]">
-                                    {item.tag}
-                                </span>
+                                <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 p-3 sm:p-4">
 
-                                {item.offer && (
-                                    <span className="rounded-full bg-[var(--website-secondary,#B89559)] px-2.5 py-1.5 text-[8px] font-bold tracking-wider text-white shadow-lg sm:px-3 sm:text-[9px]">
-                                        {item.offer}
-                                    </span>
+                                    {item.tag && (
+                                        <span className="rounded-full border border-white/30 bg-black/20 px-2.5 py-1.5 text-[8px] font-bold tracking-[1.3px] text-white backdrop-blur-md sm:px-3 sm:text-[9px]">
+                                            {item.tag}
+                                        </span>
+                                    )}
+
+                                    {item.offer && (
+                                        <span className="rounded-full bg-[var(--website-secondary,#B89559)] px-2.5 py-1.5 text-[8px] font-bold tracking-wider text-white shadow-lg sm:px-3 sm:text-[9px]">
+                                            {item.offer}
+                                        </span>
+                                    )}
+
+                                </div>
+
+                                {featured && (
+                                    <div className="absolute right-5 top-16 hidden h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-white/15 text-white backdrop-blur-md sm:flex">
+                                        <Gift size={21} strokeWidth={1.3} />
+                                    </div>
                                 )}
 
-                            </div>
+                                <div className="absolute inset-x-0 bottom-0 z-10 p-3 sm:p-5 lg:p-6">
 
-                            {item.featured && (
-                                <div className="absolute right-5 top-16 hidden h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-white/15 text-white backdrop-blur-md sm:flex">
-                                    <Gift size={21} strokeWidth={1.3} />
+                                    {item.subtitle && (
+                                        <span className="mb-1.5 block font-serif text-[11px] italic tracking-wide text-[var(--website-accent,#DCC18F)] sm:text-sm">
+                                            {item.subtitle}
+                                        </span>
+                                    )}
+
+                                    <h3
+                                        className={`font-serif font-semibold leading-tight text-white transition-colors duration-300 group-hover:text-[var(--website-accent,#DCC18F)] ${
+                                            featured
+                                                ? "text-2xl sm:text-3xl lg:text-[38px]"
+                                                : "text-base sm:text-xl lg:text-2xl"
+                                        }`}
+                                    >
+                                        {item.title}
+                                    </h3>
+
+                                    {item.description && (
+                                        <p
+                                            className={`mt-2 text-[10px] leading-4 text-white/80 sm:text-xs sm:leading-5 ${
+                                                featured
+                                                    ? "max-w-sm sm:text-sm"
+                                                    : "line-clamp-2"
+                                            }`}
+                                        >
+                                            {item.description}
+                                        </p>
+                                    )}
+
+                                    {item.label && (
+                                        <div className="mt-3 flex items-center gap-2 text-[10px] font-bold text-[var(--website-accent,#DCC18F)] sm:mt-5 sm:text-xs">
+
+                                            <span className="border-b border-[color-mix(in_srgb,var(--website-accent,#DCC18F)_50%,transparent)] pb-1 transition-colors group-hover:border-[var(--website-accent,#DCC18F)]">
+                                                {item.label}
+                                            </span>
+
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--website-accent,#DCC18F)_50%,transparent)] transition-all duration-300 group-hover:border-[var(--website-accent,#DCC18F)] group-hover:bg-[var(--website-accent,#DCC18F)] group-hover:text-[var(--website-primary,#51232D)]">
+                                                <ArrowUpRight size={14} />
+                                            </span>
+
+                                        </div>
+                                    )}
+
                                 </div>
-                            )}
 
-                            <div className="absolute inset-x-0 bottom-0 z-10 p-3 sm:p-5 lg:p-6">
-
-                                <span className="mb-1.5 block font-serif text-[11px] italic tracking-wide text-[var(--website-accent,#DCC18F)] sm:text-sm">
-                                    {item.subtitle}
-                                </span>
-
-                                <h3
-                                    className={`font-serif font-semibold leading-tight text-white transition-colors duration-300 group-hover:text-[var(--website-accent,#DCC18F)] ${
-                                        item.featured
-                                            ? "text-2xl sm:text-3xl lg:text-[38px]"
-                                            : "text-base sm:text-xl lg:text-2xl"
-                                    }`}
-                                >
-                                    {item.title}
-                                </h3>
-
-                                <p
-                                    className={`mt-2 text-[10px] leading-4 text-white/80 sm:text-xs sm:leading-5 ${
-                                        item.featured
-                                            ? "max-w-sm sm:text-sm"
-                                            : "line-clamp-2"
-                                    }`}
-                                >
-                                    {item.description}
-                                </p>
-
-                                <div className="mt-3 flex items-center gap-2 text-[10px] font-bold text-[var(--website-accent,#DCC18F)] sm:mt-5 sm:text-xs">
-
-                                    <span className="border-b border-[color-mix(in_srgb,var(--website-accent,#DCC18F)_50%,transparent)] pb-1 transition-colors group-hover:border-[var(--website-accent,#DCC18F)]">
-                                        {item.label}
-                                    </span>
-
-                                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--website-accent,#DCC18F)_50%,transparent)] transition-all duration-300 group-hover:border-[var(--website-accent,#DCC18F)] group-hover:bg-[var(--website-accent,#DCC18F)] group-hover:text-[var(--website-primary,#51232D)]">
-                                        <ArrowUpRight size={14} />
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-                        </Link>
-                    ))}
+                            </Link>
+                        );
+                    })}
 
                 </div>
 

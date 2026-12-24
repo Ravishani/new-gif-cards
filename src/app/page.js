@@ -5,13 +5,14 @@ import GiftCardProducts from "./components/GiftCardProducts";
 import Slider from "./components/slider";
 import GiftGallery from "./components/GiftGallery";
 import Bill from "./components/bill";
+import SliderBanner from "./components/sliderBanner";
 
 export default function Home() {
   return (
   <>
-  <Banner/>
-  <Slider/>
+  <SliderBanner/>
   <GiftCardProducts/>
+    <Slider/>
   <GiftGallery/>
   <Bill/>
   </>

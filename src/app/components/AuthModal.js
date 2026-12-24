@@ -321,7 +321,7 @@ export default function AuthModal({
     return (
         <>
             <div
-                className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[var(--website-primary)]/75 p-3 backdrop-blur-[6px] sm:p-5"
+                className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/30 p-3 backdrop-blur-[6px] sm:p-5"
                 onMouseDown={(event) => {
                     if (
                         event.target === event.currentTarget &&
