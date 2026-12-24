@@ -300,7 +300,7 @@ export default function AuthModal({
     };
 
     const inputClass =
-        "h-[44px] w-full rounded-[10px] border border-[var(--website-primary)]/15 bg-[var(--website-surface)] pl-10 pr-3 text-[12px] font-medium text-[var(--website-text)] outline-none transition-all placeholder:font-normal placeholder:text-[var(--website-text)]/40 hover:border-[var(--website-secondary)] focus:border-[var(--website-secondary)] focus:bg-[var(--website-surface)] focus:ring-[3px] focus:ring-[var(--website-secondary)]/10 disabled:opacity-60";
+        "h-[44px] w-full rounded-[10px] border border-[var(--website-secondary)]/30 bg-[var(--website-surface)] pl-10 pr-3 text-[12px] font-medium text-[var(--website-text)] outline-none transition-all placeholder:font-normal placeholder:text-[var(--website-text)]/40 hover:border-[var(--website-secondary)] focus:border-[var(--website-secondary)] focus:ring-[3px] focus:ring-[var(--website-secondary)]/10 disabled:opacity-60";
 
     const labelClass =
         "mb-1.5 flex items-center gap-1.5 text-[10px] font-bold tracking-[0.3px] text-[var(--website-text)]/75";
@@ -316,6 +316,18 @@ export default function AuthModal({
     const accentStyle = {
         backgroundColor: "var(--website-accent)",
         color: "var(--website-primary)",
+    };
+
+    const activeTabStyle = {
+        backgroundColor: "var(--website-primary)",
+        color: "#FFFFFF",
+        boxShadow: "0 2px 8px rgba(60,30,20,0.08)",
+    };
+
+    const inactiveTabStyle = {
+        backgroundColor: "transparent",
+        color: "var(--website-text)",
+        opacity: 0.65,
     };
 
     return (
@@ -492,7 +504,7 @@ export default function AuthModal({
                         <div
                             className="mb-5 grid grid-cols-2 rounded-[10px] border p-1"
                             style={{
-                                borderColor: "var(--website-primary)",
+                                borderColor: "var(--website-secondary)",
                                 backgroundColor: "var(--website-background)",
                             }}
                         >
@@ -503,12 +515,8 @@ export default function AuthModal({
                                 className="h-9 rounded-lg text-[11px] font-bold transition-all"
                                 style={
                                     mode === "login"
-                                        ? {
-                                            backgroundColor: "var(--website-surface)",
-                                            color: "var(--website-primary)",
-                                            boxShadow: "0 2px 8px rgba(60,30,20,0.08)",
-                                        }
-                                        : { color: "var(--website-text)", opacity: 0.6 }
+                                        ? activeTabStyle
+                                        : inactiveTabStyle
                                 }
                             >
                                 Sign In
@@ -521,12 +529,8 @@ export default function AuthModal({
                                 className="h-9 rounded-lg text-[11px] font-bold transition-all"
                                 style={
                                     mode === "register"
-                                        ? {
-                                            backgroundColor: "var(--website-surface)",
-                                            color: "var(--website-primary)",
-                                            boxShadow: "0 2px 8px rgba(60,30,20,0.08)",
-                                        }
-                                        : { color: "var(--website-text)", opacity: 0.6 }
+                                        ? activeTabStyle
+                                        : inactiveTabStyle
                                 }
                             >
                                 Create Account
@@ -587,9 +591,9 @@ export default function AuthModal({
                                             Phone Number
                                         </label>
                                         <div
-                                            className="flex h-[44px] w-full rounded-[10px] border transition-all focus-within:ring-[3px]"
+                                            className="flex h-[44px] w-full rounded-[10px] border transition-all focus-within:border-[var(--website-secondary)] focus-within:ring-[3px] focus-within:ring-[var(--website-secondary)]/10"
                                             style={{
-                                                borderColor: "var(--website-primary)",
+                                                borderColor: "var(--website-secondary)",
                                                 backgroundColor: "var(--website-surface)",
                                             }}
                                         >
@@ -606,8 +610,8 @@ export default function AuthModal({
                                                     }}
                                                     className="flex h-full items-center gap-1.5 rounded-l-[10px] border-r px-2.5 text-[11px] font-semibold transition"
                                                     style={{
-                                                        borderColor: "var(--website-primary)",
-                                                        color: "var(--website-primary)",
+                                                        borderColor: "var(--website-secondary)",
+                                                        color: "var(--website-secondary)",
                                                     }}
                                                 >
                                                     <span className="text-[17px]">
@@ -625,13 +629,13 @@ export default function AuthModal({
                                                     <div
                                                         className="absolute left-0 top-[calc(100%+8px)] z-50 w-[260px] overflow-hidden rounded-xl border shadow-[0_15px_45px_rgba(40,20,15,0.16)]"
                                                         style={{
-                                                            borderColor: "var(--website-primary)",
+                                                            borderColor: "var(--website-secondary)",
                                                             backgroundColor: "var(--website-surface)",
                                                         }}
                                                     >
                                                         <div
                                                             className="border-b p-2.5"
-                                                            style={{ borderColor: "var(--website-primary)" }}
+                                                            style={{ borderColor: "var(--website-secondary)" }}
                                                         >
                                                             <div className="relative">
                                                                 <Search
@@ -646,11 +650,7 @@ export default function AuthModal({
                                                                         setCountrySearch(event.target.value)
                                                                     }
                                                                     placeholder="Search country..."
-                                                                    className="h-9 w-full rounded-lg border bg-transparent pl-9 pr-3 text-[11px] outline-none"
-                                                                    style={{
-                                                                        borderColor: "var(--website-primary)",
-                                                                        color: "var(--website-text)",
-                                                                    }}
+                                                                    className="h-9 w-full rounded-lg border border-[var(--website-secondary)]/30 bg-[var(--website-surface)] pl-9 pr-3 text-[11px] text-[var(--website-text)] outline-none transition placeholder:text-[var(--website-text)]/40 focus:border-[var(--website-secondary)] focus:ring-2 focus:ring-[var(--website-secondary)]/10"
                                                                 />
                                                             </div>
                                                         </div>
@@ -714,8 +714,7 @@ export default function AuthModal({
                                                 value={formData.phone}
                                                 onChange={handleChange}
                                                 placeholder={`${selectedCountry.min}${selectedCountry.min === selectedCountry.max ? " digits" : `-${selectedCountry.max} digits`}`}
-                                                className="h-full min-w-0 flex-1 rounded-r-[10px] bg-transparent px-2.5 text-[12px] font-medium outline-none placeholder:opacity-50"
-                                                style={{ color: "var(--website-text)" }}
+                                                className="h-full min-w-0 flex-1 rounded-r-[10px] bg-transparent px-2.5 text-[12px] font-medium text-[var(--website-text)] outline-none placeholder:text-[var(--website-text)]/40"
                                                 autoComplete="tel-national"
                                                 inputMode="numeric"
                                                 maxLength={selectedCountry.max}
@@ -831,7 +830,7 @@ export default function AuthModal({
                                                 setRememberMe(event.target.checked)
                                             }
                                             className="h-3.5 w-3.5"
-                                            style={{ accentColor: "var(--website-primary)" }}
+                                            style={{ accentColor: "var(--website-secondary)" }}
                                             disabled={loading}
                                         />
                                         Remember me
