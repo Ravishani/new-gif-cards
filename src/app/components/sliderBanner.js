@@ -16,6 +16,10 @@ const API_URL = (
 
 const API_ENDPOINT = `${API_URL}/api/banners`;
 
+// Banner controls
+const showNavigation = false;
+const showDots = false;
+
 const getImageUrl = (image) => {
     if (!image) return "";
 
@@ -30,6 +34,7 @@ export default function SliderBanner() {
     const [mounted, setMounted] = useState(false);
     const [banners, setBanners] = useState([]);
     const [loading, setLoading] = useState(true);
+
     const swiperRef = useRef(null);
 
     useEffect(() => {
@@ -80,6 +85,7 @@ export default function SliderBanner() {
 
     const renderBanner = (banner, index, priority = false) => {
         const desktopImage = getImageUrl(banner.desktopImage);
+
         const mobileImage = getImageUrl(
             banner.mobileImage || banner.desktopImage
         );
@@ -91,7 +97,6 @@ export default function SliderBanner() {
                 href={bannerLink}
                 className="block w-full"
                 aria-label={banner.alt || "Explore banner"}
-                key={banner._id || banner.id || index}
             >
                 <picture className="block w-full">
                     {mobileImage && (
@@ -148,9 +153,13 @@ export default function SliderBanner() {
                     disableOnInteraction: false,
                     pauseOnMouseEnter: true,
                 }}
-                pagination={{
-                    clickable: true,
-                }}
+                pagination={
+                    showDots
+                        ? {
+                              clickable: true,
+                          }
+                        : false
+                }
                 className="banner-swiper w-full"
             >
                 {banners.map((banner, index) => (
@@ -160,23 +169,27 @@ export default function SliderBanner() {
                 ))}
             </Swiper>
 
-            <button
-                type="button"
-                onClick={() => swiperRef.current?.slidePrev()}
-                aria-label="Previous banner"
-                className="absolute left-2 top-1/2 z-20 flex h-8 w-8 -translate-x-3 -translate-y-1/2 items-center justify-center rounded-full border border-[#DCC18F]/70 bg-white/95 text-[#51232D] opacity-0 shadow-lg transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 hover:scale-110 hover:border-[#B89559] hover:bg-[#51232D] hover:text-white sm:left-3 sm:h-10 sm:w-10 md:left-5 md:h-11 md:w-11 lg:left-6 lg:h-12 lg:w-12 max-sm:translate-x-0 max-sm:opacity-100"
-            >
-                <ChevronLeft size={20} strokeWidth={2.2} />
-            </button>
+            {showNavigation && (
+                <>
+                    <button
+                        type="button"
+                        onClick={() => swiperRef.current?.slidePrev()}
+                        aria-label="Previous banner"
+                        className="absolute left-2 top-1/2 z-20 flex h-8 w-8 -translate-x-3 -translate-y-1/2 items-center justify-center rounded-full border border-[#DCC18F]/70 bg-white/95 text-[#51232D] opacity-0 shadow-lg transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 hover:scale-110 hover:border-[#B89559] hover:bg-[#51232D] hover:text-white sm:left-3 sm:h-10 sm:w-10 md:left-5 md:h-11 md:w-11 lg:left-6 lg:h-12 lg:w-12 max-sm:translate-x-0 max-sm:opacity-100"
+                    >
+                        <ChevronLeft size={20} strokeWidth={2.2} />
+                    </button>
 
-            <button
-                type="button"
-                onClick={() => swiperRef.current?.slideNext()}
-                aria-label="Next banner"
-                className="absolute right-2 top-1/2 z-20 flex h-8 w-8 translate-x-3 -translate-y-1/2 items-center justify-center rounded-full border border-[#DCC18F]/70 bg-white/95 text-[#51232D] opacity-0 shadow-lg transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 hover:scale-110 hover:border-[#B89559] hover:bg-[#51232D] hover:text-white sm:right-3 sm:h-10 sm:w-10 md:right-5 md:h-11 md:w-11 lg:right-6 lg:h-12 lg:w-12 max-sm:translate-x-0 max-sm:opacity-100"
-            >
-                <ChevronRight size={20} strokeWidth={2.2} />
-            </button>
+                    <button
+                        type="button"
+                        onClick={() => swiperRef.current?.slideNext()}
+                        aria-label="Next banner"
+                        className="absolute right-2 top-1/2 z-20 flex h-8 w-8 translate-x-3 -translate-y-1/2 items-center justify-center rounded-full border border-[#DCC18F]/70 bg-white/95 text-[#51232D] opacity-0 shadow-lg transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 hover:scale-110 hover:border-[#B89559] hover:bg-[#51232D] hover:text-white sm:right-3 sm:h-10 sm:w-10 md:right-5 md:h-11 md:w-11 lg:right-6 lg:h-12 lg:w-12 max-sm:translate-x-0 max-sm:opacity-100"
+                    >
+                        <ChevronRight size={20} strokeWidth={2.2} />
+                    </button>
+                </>
+            )}
         </section>
     );
 }
