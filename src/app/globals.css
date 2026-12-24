@@ -31,7 +31,7 @@
     --card: var(--website-surface);
 
     --muted: color-mix(in srgb, var(--website-text) 52%, white);
-    --border: color-mix(in srgb, var(--website-text) 12%, var(--website-secondary));
+    --border: color-mix(in srgb, var(--website-text) 12%, var(--website-surface));
 
     --primary-50: color-mix(in srgb, var(--website-primary) 5%, white);
     --primary-100: color-mix(in srgb, var(--website-primary) 10%, white);
