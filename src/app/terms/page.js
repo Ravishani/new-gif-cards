@@ -826,7 +826,7 @@ export default function TermsAndConditions() {
                         Tranzift Legal Information
                     </div>
                     <p className="text-[10px] opacity-50">
-                        © {new Date().getFullYear()} Aashiya Technologies Private Limited. All rights reserved.
+                        © 2026 Aashiya Technologies Private Limited. All rights reserved.
                     </p>
                 </div>
             </div>

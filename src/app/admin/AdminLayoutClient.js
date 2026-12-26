@@ -920,7 +920,7 @@ function AdminLayoutContent({ children }) {
                 <footer className="border-t border-[#EAE3DA] bg-white px-5 py-4 sm:px-8">
                     <div className="flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
                         <p className="text-[9px] text-[#94847A]">
-                            © {new Date().getFullYear()} {siteSettings.siteName}. All rights reserved.
+                            © 2026 {siteSettings.siteName}. All rights reserved.
                         </p>
                         <p className="text-[9px] text-[#94847A]">
                             Crafted for thoughtful gifting

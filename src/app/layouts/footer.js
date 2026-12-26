@@ -422,7 +422,7 @@ export default function Footer() {
         ? settings.copyright
             .replace(/\{year\}/gi, String(new Date().getFullYear()))
             .replace(/\{siteName\}/gi, settings.siteName)
-        : `© ${new Date().getFullYear()} ${settings.siteName}. All rights reserved.`;
+        : `© $2026 ${settings.siteName}. All rights reserved.`;
 
     return (
         <footer className="relative isolate overflow-hidden bg-[var(--website-primary,#51232D)] text-[var(--website-background,#F8F5EF)]">
