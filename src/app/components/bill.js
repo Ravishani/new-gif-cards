@@ -554,25 +554,7 @@ export default function Bill() {
                             )}
                         </section>
 
-                        <section className="mt-10 rounded-2xl border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_25%,transparent)] bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_7%,var(--website-surface,#FFFFFF))] p-5 shadow-[0_8px_30px_color-mix(in_srgb,var(--website-primary,#51232D)_4%,transparent)] sm:mt-12 sm:p-7">
-                            <div className="grid gap-6 sm:grid-cols-3">
-                                <TrustItem
-                                    icon={ShieldCheck}
-                                    title="Secure Experience"
-                                    description="A secure and convenient payment journey."
-                                />
-                                <TrustItem
-                                    icon={Wallet}
-                                    title="Easy Payments"
-                                    description="Manage everyday payments with ease."
-                                />
-                                <TrustItem
-                                    icon={Headphones}
-                                    title="Customer Support"
-                                    description="Assistance whenever you need it."
-                                />
-                            </div>
-                        </section>
+
 
                         <section className="relative mt-9 overflow-hidden rounded-[22px] border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_25%,transparent)] bg-[var(--website-primary,#51232D)] px-6 py-7 text-white shadow-[0_16px_40px_color-mix(in_srgb,var(--website-primary,#51232D)_15%,transparent)] sm:flex sm:items-center sm:justify-between sm:px-9 sm:py-8">
                             <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border border-[var(--website-accent,#DCC18F)]/20" />

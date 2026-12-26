@@ -159,9 +159,7 @@ const occasions = [
 const supportLinks = [
     { name: "About Us", href: "/about" },
     { name: "Contact Us", href: "/contact" },
-    { name: "FAQs", href: "/faq" },
-    { name: "How It Works", href: "/how-it-works" },
-    { name: "Track Gift Card", href: "/track-order" },
+ 
 ];
 
 export default function Footer() {
@@ -573,73 +571,7 @@ export default function Footer() {
                             No spam. Unsubscribe anytime.
                         </div>
 
-                        {(settings.email ||
-                            settings.phone ||
-                            settings.address) && (
-                            <div className="mt-6 space-y-3 rounded-xl border border-[var(--website-background,#F8F5EF)]/15 bg-[var(--website-background,#F8F5EF)]/5 p-4">
-                                <p className="text-[11px] font-bold text-[var(--website-background,#F8F5EF)]">
-                                    Contact Information
-                                </p>
-
-                                {settings.email && (
-                                    <a
-                                        href={`mailto:${settings.email}`}
-                                        className="flex items-center gap-2 break-all text-[11px] text-[var(--website-background,#F8F5EF)]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
-                                    >
-                                        <IconMail
-                                            size={14}
-                                            className="shrink-0 text-[var(--website-accent,#DCC18F)]"
-                                        />
-                                        {settings.email}
-                                    </a>
-                                )}
-
-                                {settings.phone && (
-                                    <a
-                                        href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}
-                                        className="flex items-center gap-2 text-[11px] text-[var(--website-background,#F8F5EF)]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
-                                    >
-                                        <IconPhone
-                                            size={14}
-                                            className="shrink-0 text-[var(--website-accent,#DCC18F)]"
-                                        />
-                                        {settings.phone}
-                                    </a>
-                                )}
-
-                                {settings.address && (
-                                    <p className="flex items-start gap-2 text-[11px] leading-5 text-[var(--website-background,#F8F5EF)]/65">
-                                        <IconMapPin
-                                            size={14}
-                                            className="mt-0.5 shrink-0 text-[var(--website-accent,#DCC18F)]"
-                                        />
-                                        {settings.address}
-                                    </p>
-                                )}
-                            </div>
-                        )}
-
-                        <div className="mt-6 rounded-xl border border-[var(--website-background,#F8F5EF)]/15 bg-[var(--website-background,#F8F5EF)]/5 p-4">
-                            <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--website-secondary,#B89559)]/20 text-[var(--website-accent,#DCC18F)]">
-                                    <IconHeadset size={19} />
-                                </div>
-
-                                <div>
-                                    <p className="text-[11px] font-bold text-[var(--website-background,#F8F5EF)]">
-                                        Need gifting help?
-                                    </p>
-
-                                    <Link
-                                        href="/contact"
-                                        className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[var(--website-accent,#DCC18F)] transition hover:text-[var(--website-background,#F8F5EF)]"
-                                    >
-                                        Contact our team
-                                        <IconArrowRight size={12} />
-                                    </Link>
-                                </div>
-                            </div>
-                        </div>
+                       
                     </div>
                 </div>
 
@@ -690,51 +622,7 @@ export default function Footer() {
                         </div>
                     </div>
 
-                    <div>
-                        <p className="mb-4 text-[11px] font-black uppercase tracking-[0.15em] text-[var(--website-accent,#DCC18F)]">
-                            Popular Gifting
-                        </p>
-
-                        <div className="flex flex-wrap gap-x-5 gap-y-3">
-                            <Link
-                                href="/gift-cards"
-                                className="text-[11px] text-[var(--website-background,#F8F5EF)]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
-                            >
-                                Buy Gift Cards
-                            </Link>
-
-                            <Link
-                                href="/gift-cards"
-                                className="text-[11px] text-[var(--website-background,#F8F5EF)]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
-                            >
-                                Digital Gift Cards
-                            </Link>
-
-                            <Link
-                                href="/corporate-gifting"
-                                className="text-[11px] text-[var(--website-background,#F8F5EF)]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
-                            >
-                                Business Gifting
-                            </Link>
-
-                            <Link
-                                href="/gift-cards"
-                                className="text-[11px] text-[var(--website-background,#F8F5EF)]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
-                            >
-                                Gift Card Offers
-                            </Link>
-                        </div>
-                    </div>
-
-                    <div>
-                        <p className="mb-4 text-[11px] font-black uppercase tracking-[0.15em] text-[var(--website-accent,#DCC18F)]">
-                            Our Promise
-                        </p>
-
-                        <p className="max-w-[310px] text-[11px] leading-6 text-[var(--website-background,#F8F5EF)]/60">
-                            {settings.footerDescription}
-                        </p>
-                    </div>
+                   
                 </div>
 
                 <div className="flex flex-col gap-5 py-7 sm:flex-row sm:items-center sm:justify-between">
