@@ -1,12 +1,28 @@
-
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
-    Gift, UserRound, Minus, Plus, ChevronRight, ChevronDown,
-    CalendarDays, Copy, Check, ListChecks, Store, Heart, X,
-    Pencil, ShieldCheck, ArrowRight, ShoppingCart, MapPin,
-    Mail, PackageCheck, TicketPercent, Sparkles,
+    Gift,
+    UserRound,
+    Minus,
+    Plus,
+    ChevronRight,
+    ChevronDown,
+    CalendarDays,
+    Copy,
+    Check,
+    ListChecks,
+    Store,
+    Heart,
+    X,
+    Pencil,
+    ShieldCheck,
+    ArrowRight,
+    ShoppingCart,
+    Mail,
+    PackageCheck,
+    TicketPercent,
+    Sparkles,
 } from "lucide-react";
 
 import AuthModal from "../../components/AuthModal";
@@ -47,11 +63,7 @@ const getImageUrl = (value) => {
 
     if (!imagePath) return "";
 
-    if (
-        imagePath.startsWith("http://") ||
-        imagePath.startsWith("https://") ||
-        imagePath.startsWith("data:")
-    ) {
+    if (/^(https?:\/\/|data:)/i.test(imagePath)) {
         return imagePath;
     }
 
@@ -59,96 +71,140 @@ const getImageUrl = (value) => {
 
     if (imagePath.startsWith("/")) return `${API_URL}${imagePath}`;
     if (imagePath.startsWith("uploads/")) return `${API_URL}/${imagePath}`;
-    if (imagePath.startsWith("products/")) return `${API_URL}/uploads/${imagePath}`;
+    if (imagePath.startsWith("products/")) {
+        return `${API_URL}/uploads/${imagePath}`;
+    }
 
     return `${API_URL}/uploads/products/${imagePath}`;
 };
 
-const getList = (value) => {
+const getProductImage = (images) => {
+    if (Array.isArray(images)) {
+        return getImageUrl(images[0]);
+    }
+
+    if (typeof images === "string") {
+        try {
+            const parsed = JSON.parse(images);
+
+            if (Array.isArray(parsed)) {
+                return getImageUrl(parsed[0]);
+            }
+
+            return getImageUrl(parsed);
+        } catch {
+            return getImageUrl(images);
+        }
+    }
+
+    return getImageUrl(images);
+};
+
+const getTextList = (value) => {
+    if (!value) return [];
+
     if (Array.isArray(value)) {
         return value
-            .map((item) =>
-                typeof item === "object"
-                    ? item.text || item.description || item.name || ""
-                    : item
-            )
+            .map((item) => {
+                if (typeof item === "string") return item;
+
+                if (typeof item === "object" && item !== null) {
+                    return (
+                        item.text ||
+                        item.description ||
+                        item.name ||
+                        item.value ||
+                        ""
+                    );
+                }
+
+                return String(item);
+            })
+            .map((item) => item.trim())
             .filter(Boolean);
     }
 
-    if (typeof value === "string" && value.trim()) {
-        return value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
+    if (typeof value === "object") {
+        return Object.values(value)
+            .map((item) =>
+                typeof item === "object"
+                    ? item.text || item.description || item.name || ""
+                    : String(item)
+            )
+            .map((item) => item.trim())
+            .filter(Boolean);
+    }
+
+    if (typeof value === "string") {
+        return value
+            .split(/\r?\n/)
+            .map((item) => item.trim())
+            .filter(Boolean);
     }
 
     return [];
 };
 
+const getMixedText = (value) => {
+    if (value === null || value === undefined) return "";
+
+    if (typeof value === "string" || typeof value === "number") {
+        return String(value);
+    }
+
+    if (Array.isArray(value)) {
+        return getTextList(value).join("\n");
+    }
+
+    if (typeof value === "object") {
+        return (
+            value.description ||
+            value.message ||
+            value.text ||
+            value.value ||
+            ""
+        );
+    }
+
+    return "";
+};
+
 export default function ProductDetails({ product = {} }) {
-    const minAmount = Number(product.min_price || 500);
-    const maxAmount = Number(product.max_price || 50000);
+    const minAmount = Number(product.min_price ?? 500);
+    const maxAmount = Number(product.max_price ?? 50000);
     const currency = product.currency_symbol || "₹";
 
-    const productName =
-        product.name || "Joyalukkas Gold and Diamond E-Gift Card";
+    const productName = product.name || "Gift Card";
+    const brandName = product.brandName || productName;
+    const productType = String(product.type || "online").toLowerCase();
 
     const image =
-        getImageUrl(product.images?.[0]) ||
+        getProductImage(product.images) ||
         getImageUrl(product.brand_logo);
 
     const brandLogo = getImageUrl(product.brand_logo);
 
     const brandDescription =
-        product.brand_description ||
-        product.brand?.description ||
         product.description ||
-        "Discover a beautiful gifting experience with this exclusive gift card. Choose your preferred value and share a thoughtful gift with someone special.";
+        `Discover a thoughtful gifting experience with ${brandName}. Choose your preferred gift card value and share it with someone special.`;
+
+    const validity =
+        product.validity || "Validity details are not available.";
+
+    const howToUse = useMemo(
+        () => getTextList(product.howToUse),
+        [product.howToUse]
+    );
+
+    const termsAndConditions = useMemo(
+        () => getTextList(product.termsAndConditions),
+        [product.termsAndConditions]
+    );
+
+    const offerShortDescription = getMixedText(product.offer_short_desc);
+    const couponDescription = getMixedText(product.couponcode_desc);
 
     const [theme, setTheme] = useState(DEFAULT_THEME);
-
-    const instructions = useMemo(
-        () =>
-            getList(
-                product.instructions ||
-                product.terms_and_conditions ||
-                product.terms
-            ),
-        [product]
-    );
-
-    const usageSteps = useMemo(
-        () =>
-            getList(
-                product.how_to_use ||
-                product.redemption_instructions ||
-                product.redeem_instructions
-            ),
-        [product]
-    );
-
-    const storeLocations = useMemo(
-        () =>
-            getList(
-                product.store_locator ||
-                product.store_locations ||
-                product.stores
-            ),
-        [product]
-    );
-
-    const offers = useMemo(() => {
-        const productOffers = Array.isArray(product.offers)
-            ? product.offers
-            : [];
-
-        return productOffers.filter(
-            (offer) =>
-                offer &&
-                (offer.code ||
-                    offer.coupon_code ||
-                    offer.title ||
-                    offer.name ||
-                    offer.description)
-        );
-    }, [product.offers]);
 
     const [amount, setAmount] = useState(
         minAmount <= 1000 && maxAmount >= 1000 ? 1000 : minAmount
@@ -156,7 +212,7 @@ export default function ProductDetails({ product = {} }) {
 
     const [quantity, setQuantity] = useState(1);
     const [purchaseType, setPurchaseType] = useState("self");
-    const [copied, setCopied] = useState("");
+    const [copied, setCopied] = useState(false);
     const [wishlist, setWishlist] = useState(false);
 
     const [showPersonalize, setShowPersonalize] = useState(false);
@@ -183,7 +239,6 @@ export default function ProductDetails({ product = {} }) {
         message: "",
     });
 
-    // Fetch admin-configured website colors and apply CSS variables.
     const loadWebsiteColors = async () => {
         try {
             const response = await fetch(WEBSITE_COLORS_API, {
@@ -208,11 +263,16 @@ export default function ProductDetails({ product = {} }) {
                 {};
 
             const updatedTheme = {
-                primaryColor: settings.primaryColor || DEFAULT_THEME.primaryColor,
-                secondaryColor: settings.secondaryColor || DEFAULT_THEME.secondaryColor,
-                accentColor: settings.accentColor || DEFAULT_THEME.accentColor,
-                backgroundColor: settings.backgroundColor || DEFAULT_THEME.backgroundColor,
-                surfaceColor: settings.surfaceColor || DEFAULT_THEME.surfaceColor,
+                primaryColor:
+                    settings.primaryColor || DEFAULT_THEME.primaryColor,
+                secondaryColor:
+                    settings.secondaryColor || DEFAULT_THEME.secondaryColor,
+                accentColor:
+                    settings.accentColor || DEFAULT_THEME.accentColor,
+                backgroundColor:
+                    settings.backgroundColor || DEFAULT_THEME.backgroundColor,
+                surfaceColor:
+                    settings.surfaceColor || DEFAULT_THEME.surfaceColor,
                 textColor: settings.textColor || DEFAULT_THEME.textColor,
             };
 
@@ -220,12 +280,30 @@ export default function ProductDetails({ product = {} }) {
 
             const root = document.documentElement;
 
-            root.style.setProperty("--website-primary", updatedTheme.primaryColor);
-            root.style.setProperty("--website-secondary", updatedTheme.secondaryColor);
-            root.style.setProperty("--website-accent", updatedTheme.accentColor);
-            root.style.setProperty("--website-background", updatedTheme.backgroundColor);
-            root.style.setProperty("--website-surface", updatedTheme.surfaceColor);
-            root.style.setProperty("--website-text", updatedTheme.textColor);
+            root.style.setProperty(
+                "--website-primary",
+                updatedTheme.primaryColor
+            );
+            root.style.setProperty(
+                "--website-secondary",
+                updatedTheme.secondaryColor
+            );
+            root.style.setProperty(
+                "--website-accent",
+                updatedTheme.accentColor
+            );
+            root.style.setProperty(
+                "--website-background",
+                updatedTheme.backgroundColor
+            );
+            root.style.setProperty(
+                "--website-surface",
+                updatedTheme.surfaceColor
+            );
+            root.style.setProperty(
+                "--website-text",
+                updatedTheme.textColor
+            );
         } catch (error) {
             console.error("Website colors loading error:", error);
         }
@@ -265,7 +343,7 @@ export default function ProductDetails({ product = {} }) {
         (total, item) =>
             total +
             Number(item.amount ?? item.price ?? 0) *
-            Number(item.quantity || 0),
+                Number(item.quantity || 0),
         0
     );
 
@@ -385,13 +463,17 @@ export default function ProductDetails({ product = {} }) {
 
     useEffect(() => {
         if (!cartMessage) return;
+
         const timer = setTimeout(() => setCartMessage(""), 3000);
+
         return () => clearTimeout(timer);
     }, [cartMessage]);
 
     useEffect(() => {
         if (!copied) return;
-        const timer = setTimeout(() => setCopied(""), 1800);
+
+        const timer = setTimeout(() => setCopied(false), 1800);
+
         return () => clearTimeout(timer);
     }, [copied]);
 
@@ -400,7 +482,10 @@ export default function ProductDetails({ product = {} }) {
     };
 
     const updateGiftDetail = (key, value) => {
-        setGiftDetails((prev) => ({ ...prev, [key]: value }));
+        setGiftDetails((prev) => ({
+            ...prev,
+            [key]: value,
+        }));
     };
 
     const validateProduct = (action = null) => {
@@ -451,7 +536,10 @@ export default function ProductDetails({ product = {} }) {
         gift_details: purchaseType === "gift" ? { ...giftDetails } : null,
     });
 
-    const saveCartItem = async (item, authenticated = isAuthenticated) => {
+    const saveCartItem = async (
+        item,
+        authenticated = isAuthenticated
+    ) => {
         if (!authenticated) {
             setPendingCartItem(item);
             setAuthMode("login");
@@ -547,18 +635,26 @@ export default function ProductDetails({ product = {} }) {
             return;
         }
 
-        const updatedQuantity = Math.min(10, Math.max(1, Number(newQuantity)));
+        const updatedQuantity = Math.min(
+            10,
+            Math.max(1, Number(newQuantity))
+        );
 
         try {
-            const response = await fetch(`${API_URL}/api/cart/update/${id}`, {
-                method: "PUT",
-                credentials: "include",
-                headers: {
-                    "Content-Type": "application/json",
-                    Accept: "application/json",
-                },
-                body: JSON.stringify({ quantity: updatedQuantity }),
-            });
+            const response = await fetch(
+                `${API_URL}/api/cart/update/${id}`,
+                {
+                    method: "PUT",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Accept: "application/json",
+                    },
+                    body: JSON.stringify({
+                        quantity: updatedQuantity,
+                    }),
+                }
+            );
 
             const result = await response.json().catch(() => ({}));
 
@@ -590,11 +686,14 @@ export default function ProductDetails({ product = {} }) {
         }
 
         try {
-            const response = await fetch(`${API_URL}/api/cart/remove/${id}`, {
-                method: "DELETE",
-                credentials: "include",
-                headers: { Accept: "application/json" },
-            });
+            const response = await fetch(
+                `${API_URL}/api/cart/remove/${id}`,
+                {
+                    method: "DELETE",
+                    credentials: "include",
+                    headers: { Accept: "application/json" },
+                }
+            );
 
             const result = await response.json().catch(() => ({}));
 
@@ -605,7 +704,9 @@ export default function ProductDetails({ product = {} }) {
                     return;
                 }
 
-                throw new Error(result.message || "Unable to remove item.");
+                throw new Error(
+                    result.message || "Unable to remove item."
+                );
             }
 
             await loadCart();
@@ -779,23 +880,23 @@ export default function ProductDetails({ product = {} }) {
         }
     };
 
-    const copyCoupon = async (code) => {
-        if (!code) return;
+    const copyCoupon = async () => {
+        if (!couponDescription) return;
 
         try {
-            await navigator.clipboard.writeText(code);
-            setCopied(code);
+            await navigator.clipboard.writeText(couponDescription);
+            setCopied(true);
         } catch {
             const textArea = document.createElement("textarea");
-            textArea.value = code;
+            textArea.value = couponDescription;
             document.body.appendChild(textArea);
             textArea.select();
 
             try {
                 document.execCommand("copy");
-                setCopied(code);
+                setCopied(true);
             } catch {
-                alert("Unable to copy coupon code.");
+                alert("Unable to copy offer details.");
             }
 
             document.body.removeChild(textArea);
@@ -814,26 +915,30 @@ export default function ProductDetails({ product = {} }) {
         setPendingAction(null);
     };
 
-    const getOfferCode = (offer) => offer.code || offer.coupon_code || "";
-    const getOfferTitle = (offer) => offer.title || offer.name || "Special Offer";
-    const getOfferDescription = (offer) =>
-        offer.description || offer.discount_description || "";
-
-    const getOfferDiscount = (offer) =>
-        offer.discount ||
-        (offer.discount_value
-            ? `${offer.discount_value}${offer.discount_type === "percentage" ? "%" : ` ${currency}`} OFF`
-            : "OFFER");
+    const isOnline = productType === "online";
+    const isOffline = productType === "offline";
 
     return (
         <main className="min-h-screen bg-[var(--website-background,#F8F5EF)] pb-28 text-[var(--website-text,#35151D)]">
             <div className="border-b border-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] bg-[var(--website-surface,#FFFFFF)]">
-                <div className="mx-auto flex max-w-[1260px] items-center gap-2 px-4 py-3 text-[11px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)] sm:px-6">
-                    <a href="/" className="hover:text-[var(--website-primary,#51232D)]">Home</a>
+                <div className="mx-auto flex max-w-[1260px] items-center gap-2 px-4 py-3 text-[12px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)] sm:px-6">
+                    <a
+                        href="/"
+                        className="hover:text-[var(--website-primary,#51232D)]"
+                    >
+                        Home
+                    </a>
                     <ChevronRight size={12} />
-                    <a href="/gift-cards" className="hover:text-[var(--website-primary,#51232D)]">Gift Cards</a>
+                    <a
+                        href="/gift-cards"
+                        className="hover:text-[var(--website-primary,#51232D)]"
+                    >
+                        Gift Cards
+                    </a>
                     <ChevronRight size={12} />
-                    <span className="max-w-[220px] truncate font-semibold text-[var(--website-primary,#51232D)]">{productName}</span>
+                    <span className="max-w-[220px] truncate font-semibold text-[var(--website-primary,#51232D)]">
+                        {productName}
+                    </span>
                 </div>
             </div>
 
@@ -847,11 +952,20 @@ export default function ProductDetails({ product = {} }) {
 
                                 <button
                                     type="button"
-                                    onClick={() => setWishlist((prev) => !prev)}
+                                    onClick={() =>
+                                        setWishlist((prev) => !prev)
+                                    }
                                     className="absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--website-text,#35151D)_12%,transparent)] bg-[var(--website-surface,#FFFFFF)] text-[var(--website-primary,#51232D)] transition hover:bg-[var(--website-background,#F8F5EF)]"
                                     aria-label="Add to wishlist"
                                 >
-                                    <Heart size={15} fill={wishlist ? "var(--website-primary, #51232D)" : "none"} />
+                                    <Heart
+                                        size={15}
+                                        fill={
+                                            wishlist
+                                                ? "var(--website-primary, #51232D)"
+                                                : "none"
+                                        }
+                                    />
                                 </button>
 
                                 <div className="relative z-10 flex min-h-[225px] items-center justify-center sm:min-h-[280px]">
@@ -864,8 +978,12 @@ export default function ProductDetails({ product = {} }) {
                                     ) : (
                                         <div className="flex aspect-[1.5] w-full max-w-[340px] flex-col items-center justify-center rounded-xl bg-[linear-gradient(135deg,var(--website-primary,#51232D),var(--website-secondary,#B89559))] text-[var(--website-accent,#DCC18F)] shadow-xl">
                                             <Gift size={42} />
-                                            <h2 className="mt-3 font-serif text-2xl">GIFT CARD</h2>
-                                            <p className="mt-1 text-[10px] text-white/75">A Gift of Happiness</p>
+                                            <h2 className="mt-3 font-serif text-2xl">
+                                                GIFT CARD
+                                            </h2>
+                                            <p className="mt-1 text-[10px] text-white/75">
+                                                A Gift of Happiness
+                                            </p>
                                         </div>
                                     )}
                                 </div>
@@ -876,29 +994,52 @@ export default function ProductDetails({ product = {} }) {
                             </div>
 
                             <div className="px-4 py-5 text-center sm:px-6">
-                                <div className="mx-auto mb-2 flex w-fit items-center gap-1.5 rounded-full bg-[#EAF2E9] px-2.5 py-1 text-[9px] font-semibold text-[#527A4F]">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-[#5C9663]" />
-                                    Available
+                                <div className="mx-auto mb-2 flex w-fit items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_15%,var(--website-background,#F8F5EF))] px-2.5 py-1 text-[9px] font-semibold text-[var(--website-primary,#51232D)]">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--website-secondary,#B89559)]" />
+                                    {product.status === "active"
+                                        ? "Available"
+                                        : product.status === "inactive"
+                                          ? "Currently Unavailable"
+                                          : "Gift Card"}
                                 </div>
 
                                 <h1 className="mx-auto max-w-lg font-serif text-xl font-semibold leading-snug text-[var(--website-primary,#51232D)] sm:text-2xl">
                                     {productName}
                                 </h1>
 
+                                {product.brandName && (
+                                    <p className="mt-1 text-[11px] font-medium text-[var(--website-secondary,#B89559)]">
+                                        {brandName}
+                                    </p>
+                                )}
+
                                 <div className="mt-3 flex justify-center gap-5 text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_70%,transparent)]">
-                                    <span className="flex items-center gap-1.5">
-                                        <Check size={13} className="text-[var(--website-secondary,#B89559)]" />
-                                        Online
-                                    </span>
-                                    <span className="flex items-center gap-1.5">
-                                        <Check size={13} className="text-[var(--website-secondary,#B89559)]" />
-                                        Offline
-                                    </span>
+                                    {(isOnline || !isOffline) && (
+                                        <span className="flex items-center gap-1.5">
+                                            <Check
+                                                size={13}
+                                                className="text-[var(--website-secondary,#B89559)]"
+                                            />
+                                            Online
+                                        </span>
+                                    )}
+
+                                    {(isOffline || !isOnline) && (
+                                        <span className="flex items-center gap-1.5">
+                                            <Check
+                                                size={13}
+                                                className="text-[var(--website-secondary,#B89559)]"
+                                            />
+                                            Offline
+                                        </span>
+                                    )}
                                 </div>
 
                                 <button
                                     type="button"
-                                    onClick={() => setShowBrandDetails((prev) => !prev)}
+                                    onClick={() =>
+                                        setShowBrandDetails((prev) => !prev)
+                                    }
                                     aria-expanded={showBrandDetails}
                                     className={`mx-auto mt-4 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[10px] font-semibold transition ${
                                         showBrandDetails
@@ -907,11 +1048,24 @@ export default function ProductDetails({ product = {} }) {
                                     }`}
                                 >
                                     <Store size={13} />
-                                    {showBrandDetails ? "Hide Brand Details" : "About the Brand"}
-                                    <ChevronDown size={13} className={`transition-transform ${showBrandDetails ? "rotate-180" : ""}`} />
+                                    {showBrandDetails
+                                        ? "Hide Brand Details"
+                                        : "About the Brand"}
+                                    <ChevronDown
+                                        size={13}
+                                        className={`transition-transform ${
+                                            showBrandDetails ? "rotate-180" : ""
+                                        }`}
+                                    />
                                 </button>
 
-                                <div className={`grid text-left transition-all duration-300 ${showBrandDetails ? "mt-3 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0"}`}>
+                                <div
+                                    className={`grid text-left transition-all duration-300 ${
+                                        showBrandDetails
+                                            ? "mt-3 grid-rows-[1fr] opacity-100"
+                                            : "mt-0 grid-rows-[0fr] opacity-0"
+                                    }`}
+                                >
                                     <div className="overflow-hidden">
                                         <div className="rounded-xl border border-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] bg-[linear-gradient(135deg,var(--website-background,#F8F5EF),var(--website-surface,#FFFFFF))] p-4">
                                             <div className="flex items-center gap-3">
@@ -919,19 +1073,29 @@ export default function ProductDetails({ product = {} }) {
                                                     <Store size={16} />
                                                 </div>
                                                 <div>
-                                                    <p className="text-[12px] font-semibold text-[var(--website-primary,#51232D)]">About {productName}</p>
-                                                    <p className="text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_50%,transparent)]">Brand information</p>
+                                                    <p className="text-[12px] font-semibold text-[var(--website-primary,#51232D)]">
+                                                        About {brandName}
+                                                    </p>
+                                                    <p className="text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_50%,transparent)]">
+                                                        Brand information
+                                                    </p>
                                                 </div>
                                             </div>
 
-                                            <p className="mt-3 text-[11px] leading-6 text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">
+                                            <p className="mt-3 whitespace-pre-line text-[14px] leading-6 text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">
                                                 {brandDescription}
                                             </p>
 
                                             {brandLogo && (
                                                 <div className="mt-3 flex items-center gap-2 border-t border-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] pt-3">
-                                                    <img src={brandLogo} alt="Brand logo" className="h-8 max-w-[90px] object-contain" />
-                                                    <span className="text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_50%,transparent)]">Official brand</span>
+                                                    <img
+                                                        src={brandLogo}
+                                                        alt={brandName}
+                                                        className="h-8 max-w-[90px] object-contain"
+                                                    />
+                                                    <span className="text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_50%,transparent)]">
+                                                        Official brand
+                                                    </span>
                                                 </div>
                                             )}
                                         </div>
@@ -943,27 +1107,40 @@ export default function ProductDetails({ product = {} }) {
                                         <CalendarDays size={16} />
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-bold text-[var(--website-primary,#51232D)]">Validity</p>
+                                        <p className="text-[10px] font-bold text-[var(--website-primary,#51232D)]">
+                                            Validity
+                                        </p>
                                         <p className="mt-0.5 text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">
-                                            {product.validity || "12 months from date of purchase"}
+                                            {validity}
                                         </p>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="mt-3 grid grid-cols-3 divide-x divide-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] rounded-xl border border-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] bg-[var(--website-surface,#FFFFFF)] p-2">
-                            <button type="button" onClick={() => scrollTo("instructions")} className="flex flex-col items-center justify-center gap-1.5 rounded-lg py-2 text-[9px] font-semibold text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)] hover:bg-[var(--website-background,#F8F5EF)] sm:flex-row sm:text-[10px]">
-                                <ListChecks size={16} className="text-[var(--website-secondary,#B89559)]" />
-                                Instructions
+                        <div className="mt-3 grid grid-cols-2 divide-x divide-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] rounded-xl border border-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] bg-[var(--website-surface,#FFFFFF)] p-2">
+                            <button
+                                type="button"
+                                onClick={() => scrollTo("instructions")}
+                                className="flex flex-col items-center justify-center gap-1.5 rounded-lg py-2 text-[9px] font-semibold text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)] hover:bg-[var(--website-background,#F8F5EF)] sm:flex-row sm:text-[10px]"
+                            >
+                                <ListChecks
+                                    size={16}
+                                    className="text-[var(--website-secondary,#B89559)]"
+                                />
+                                Terms & Conditions
                             </button>
-                            <button type="button" onClick={() => scrollTo("how-to-use")} className="flex flex-col items-center justify-center gap-1.5 rounded-lg py-2 text-[9px] font-semibold text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)] hover:bg-[var(--website-background,#F8F5EF)] sm:flex-row sm:text-[10px]">
-                                <Gift size={16} className="text-[var(--website-secondary,#B89559)]" />
+
+                            <button
+                                type="button"
+                                onClick={() => scrollTo("how-to-use")}
+                                className="flex flex-col items-center justify-center gap-1.5 rounded-lg py-2 text-[9px] font-semibold text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)] hover:bg-[var(--website-background,#F8F5EF)] sm:flex-row sm:text-[10px]"
+                            >
+                                <Gift
+                                    size={16}
+                                    className="text-[var(--website-secondary,#B89559)]"
+                                />
                                 How to Use
-                            </button>
-                            <button type="button" onClick={() => scrollTo("store-locator")} className="flex flex-col items-center justify-center gap-1.5 rounded-lg py-2 text-[9px] font-semibold text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)] hover:bg-[var(--website-background,#F8F5EF)] sm:flex-row sm:text-[10px]">
-                                <Store size={16} className="text-[var(--website-secondary,#B89559)]" />
-                                Store Locator
                             </button>
                         </div>
                     </div>
@@ -973,11 +1150,17 @@ export default function ProductDetails({ product = {} }) {
                             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--website-background,#F8F5EF)] text-[var(--website-secondary,#B89559)]">
                                 <Gift size={19} />
                             </div>
+
                             <div>
-                                <h2 className="text-xs font-bold text-[var(--website-primary,#51232D)]">Digital Gift Card</h2>
-                                <p className="mt-1 text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">Instant delivery through Email / SMS</p>
+                                <h2 className="text-xs font-bold text-[var(--website-primary,#51232D)]">
+                                    Digital Gift Card
+                                </h2>
+                                <p className="mt-1 text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">
+                                    Instant delivery through Email / SMS
+                                </p>
                             </div>
-                            <div className="ml-auto flex items-center gap-1 text-[9px] font-semibold text-[#64815F]">
+
+                            <div className="ml-auto flex items-center gap-1 text-[9px] font-semibold text-[var(--website-secondary,#B89559)]">
                                 <ShieldCheck size={14} />
                                 Secure
                             </div>
@@ -985,123 +1168,132 @@ export default function ProductDetails({ product = {} }) {
 
                         <div className="rounded-xl border border-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] bg-[var(--website-surface,#FFFFFF)] p-4 shadow-sm sm:p-5">
                             <div className="mb-3 flex items-center justify-between">
-                                <h2 className="text-xs font-bold text-[var(--website-primary,#51232D)]">Select Gift Card Value</h2>
-                                <span className="text-[9px] font-bold tracking-wider text-[var(--website-secondary,#B89559)]">CUSTOM VALUE</span>
+                                <h2 className="text-xs font-bold text-[var(--website-primary,#51232D)]">
+                                    Select Gift Card Value
+                                </h2>
+                                <span className="text-[9px] font-bold tracking-wider text-[var(--website-secondary,#B89559)]">
+                                    CUSTOM VALUE
+                                </span>
                             </div>
 
                             <p className="mb-3 text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">
-                                Enter between {formatPrice(minAmount)} and {formatPrice(maxAmount)}
+                                Enter between {formatPrice(minAmount)} and{" "}
+                                {formatPrice(maxAmount)}
                             </p>
 
                             <div className="flex items-center rounded-lg border border-[color-mix(in_srgb,var(--website-text,#35151D)_15%,transparent)] bg-[var(--website-background,#F8F5EF)] px-3 focus-within:border-[var(--website-secondary,#B89559)]">
-                                <span className="text-sm font-bold text-[var(--website-primary,#51232D)]">{currency}</span>
+                                <span className="text-sm font-bold text-[var(--website-primary,#51232D)]">
+                                    {currency}
+                                </span>
                                 <input
                                     type="number"
                                     min={minAmount}
                                     max={maxAmount}
                                     value={amount}
-                                    onChange={(e) => updateAmount(e.target.value)}
+                                    onChange={(e) =>
+                                        updateAmount(e.target.value)
+                                    }
                                     className="h-11 w-full bg-transparent px-3 text-sm font-semibold outline-none"
                                     placeholder="Enter amount"
                                 />
                             </div>
 
-                            {amount !== "" && (Number(amount) < minAmount || Number(amount) > maxAmount) && (
-                                <p className="mt-2 text-[10px] text-red-500">Please enter a valid gift card amount.</p>
-                            )}
+                            {amount !== "" &&
+                                (Number(amount) < minAmount ||
+                                    Number(amount) > maxAmount) && (
+                                    <p className="mt-2 text-[10px] text-red-500">
+                                        Please enter a valid gift card amount.
+                                    </p>
+                                )}
                         </div>
 
-                        {offers.length > 0 && (
+                        {(offerShortDescription || couponDescription) && (
                             <div className="overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--website-text,#35151D)_12%,transparent)] bg-[var(--website-surface,#FFFFFF)] shadow-sm">
                                 <div className="relative overflow-hidden bg-[linear-gradient(110deg,var(--website-primary,#51232D),var(--website-secondary,#B89559))] px-3.5 py-3 text-white">
                                     <div className="absolute -right-5 -top-8 h-24 w-24 rounded-full border border-white/10" />
-                                    <div className="relative flex items-center justify-between gap-2">
-                                        <div className="flex items-center gap-2.5">
-                                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-[var(--website-accent,#DCC18F)]">
-                                                <TicketPercent size={18} />
-                                            </div>
-                                            <div>
-                                                <h2 className="text-xs font-bold">Exclusive Offers</h2>
-                                                <p className="mt-0.5 text-[9px] text-white/70">Extra savings on your gift card</p>
-                                            </div>
+
+                                    <div className="relative flex items-center gap-2.5">
+                                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-[var(--website-accent,#DCC18F)]">
+                                            <TicketPercent size={18} />
                                         </div>
-                                        <span className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--website-accent,#DCC18F)]/30 bg-white/10 px-2 py-1 text-[8px] font-bold text-[var(--website-accent,#DCC18F)]">
-                                            <Sparkles size={10} />
-                                            {offers.length} OFFERS
-                                        </span>
+                                        <div>
+                                            <h2 className="text-xs font-bold">
+                                                Exclusive Offers
+                                            </h2>
+                                            <p className="mt-0.5 text-[9px] text-white/70">
+                                                Special benefits on your gift
+                                                card
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div className="p-3">
-                                    <div className="mb-3 flex items-center justify-between">
-                                        <p className="text-[10px] font-bold text-[var(--website-primary,#51232D)]">Available Coupons</p>
-                                        <p className="text-[9px] text-[color-mix(in_srgb,var(--website-text,#35151D)_55%,transparent)]">{offers.length} Available</p>
-                                    </div>
+                                <div className="space-y-3 p-3">
+                                    {offerShortDescription && (
+                                        <div className="rounded-lg border border-[color-mix(in_srgb,var(--website-secondary,#B89559)_25%,transparent)] bg-[var(--website-background,#F8F5EF)] p-3">
+                                            <div className="mb-2 flex items-center gap-2">
+                                                <Sparkles
+                                                    size={14}
+                                                    className="text-[var(--website-secondary,#B89559)]"
+                                                />
+                                                <h3 className="text-[11px] font-bold text-[var(--website-primary,#51232D)]">
+                                                    Offer Details
+                                                </h3>
+                                            </div>
 
-                                    <div className="grid max-h-[260px] grid-cols-2 gap-2 overflow-y-auto pr-1 [scrollbar-width:thin]">
-                                        {offers.map((offer, index) => {
-                                            const code = getOfferCode(offer);
-                                            const title = getOfferTitle(offer);
-                                            const description = getOfferDescription(offer);
-                                            const discount = getOfferDiscount(offer);
+                                            <p className="whitespace-pre-line text-[12px] leading-5 text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">
+                                                {offerShortDescription}
+                                            </p>
+                                        </div>
+                                    )}
 
-                                            return (
-                                                <div
-                                                    key={offer._id || offer.id || code || `${title}-${index}`}
-                                                    className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-[color-mix(in_srgb,var(--website-text,#35151D)_12%,transparent)] bg-[var(--website-background,#F8F5EF)] transition hover:border-[var(--website-secondary,#B89559)]"
-                                                >
-                                                    <div className="flex items-center gap-2 border-b border-dashed border-[color-mix(in_srgb,var(--website-secondary,#B89559)_35%,transparent)] bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_15%,var(--website-background,#F8F5EF))] px-2.5 py-2">
-                                                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--website-surface,#FFFFFF)] text-[var(--website-secondary,#B89559)]">
-                                                            <TicketPercent size={14} />
-                                                        </div>
-                                                        <div className="min-w-0 flex-1">
-                                                            <p className="truncate text-[11px] font-extrabold text-[var(--website-primary,#51232D)]">{discount}</p>
-                                                            <p className="text-[8px] font-semibold text-[var(--website-secondary,#B89559)]">SPECIAL OFFER</p>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="flex flex-1 flex-col p-2.5">
-                                                        <div className="flex items-start justify-between gap-1">
-                                                            <h3 className="line-clamp-2 min-h-[28px] text-[10px] font-bold leading-4 text-[var(--website-primary,#51232D)]">{title}</h3>
-                                                            <span className="shrink-0 rounded-full bg-[#EAF1E8] px-1 py-0.5 text-[7px] font-bold text-[#587A51]">ACTIVE</span>
-                                                        </div>
-
-                                                        {description && (
-                                                            <p className="mt-1 line-clamp-2 min-h-[28px] text-[9px] leading-3.5 text-[color-mix(in_srgb,var(--website-text,#35151D)_65%,transparent)]">{description}</p>
-                                                        )}
-
-                                                        <div className="mt-auto border-t border-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] pt-2">
-                                                            <p className="mb-1 text-[8px] font-semibold uppercase tracking-wider text-[color-mix(in_srgb,var(--website-text,#35151D)_55%,transparent)]">Coupon Code</p>
-                                                            <div className="flex min-w-0 items-center justify-between gap-1">
-                                                                <span className="min-w-0 truncate text-[10px] font-extrabold tracking-wider text-[var(--website-primary,#51232D)]">{code || "No code"}</span>
-                                                                {code && (
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => copyCoupon(code)}
-                                                                        className={`flex shrink-0 items-center gap-1 rounded-md px-2 py-1.5 text-[8px] font-bold transition ${
-                                                                            copied === code
-                                                                                ? "bg-[#EAF1E8] text-[#527A4F]"
-                                                                                : "bg-[var(--website-primary,#51232D)] text-white hover:opacity-90"
-                                                                        }`}
-                                                                    >
-                                                                        {copied === code ? <><Check size={10} /> COPIED</> : <><Copy size={10} /> COPY</>}
-                                                                    </button>
-                                                                )}
-                                                            </div>
-                                                            {offer.payment_method && (
-                                                                <p className="mt-1.5 truncate text-[8px] text-[color-mix(in_srgb,var(--website-text,#35151D)_55%,transparent)]">Payment: {offer.payment_method}</p>
-                                                            )}
-                                                        </div>
-                                                    </div>
+                                    {couponDescription && (
+                                        <div className="rounded-lg border border-dashed border-[var(--website-secondary,#B89559)] bg-[var(--website-background,#F8F5EF)] p-3">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <div className="flex items-center gap-2">
+                                                    <TicketPercent
+                                                        size={14}
+                                                        className="text-[var(--website-secondary,#B89559)]"
+                                                    />
+                                                    <p className="text-[10px] font-bold text-[var(--website-primary,#51232D)]">
+                                                        Coupon / Offer Code
+                                                    </p>
                                                 </div>
-                                            );
-                                        })}
-                                    </div>
 
-                                    <div className="mt-3 flex items-start gap-1.5 rounded-md bg-[var(--website-background,#F8F5EF)] px-2.5 py-2">
-                                        <ShieldCheck size={11} className="mt-0.5 shrink-0 text-[var(--website-secondary,#B89559)]" />
+                                                <button
+                                                    type="button"
+                                                    onClick={copyCoupon}
+                                                    className="flex shrink-0 items-center gap-1 rounded-md bg-[var(--website-primary,#51232D)] px-2.5 py-1.5 text-[9px] font-bold text-white transition hover:opacity-90"
+                                                >
+                                                    {copied ? (
+                                                        <>
+                                                            <Check size={11} />
+                                                            COPIED
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <Copy size={11} />
+                                                            COPY
+                                                        </>
+                                                    )}
+                                                </button>
+                                            </div>
+
+                                            <p className="mt-2 whitespace-pre-line break-words text-[12px] leading-5 text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">
+                                                {couponDescription}
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    <div className="flex items-start gap-1.5 rounded-md bg-[var(--website-background,#F8F5EF)] px-2.5 py-2">
+                                        <ShieldCheck
+                                            size={11}
+                                            className="mt-0.5 shrink-0 text-[var(--website-secondary,#B89559)]"
+                                        />
                                         <p className="text-[8px] leading-3.5 text-[color-mix(in_srgb,var(--website-text,#35151D)_65%,transparent)]">
-                                            Offers are subject to applicable terms, payment eligibility and availability.
+                                            Offers are subject to applicable
+                                            terms, payment eligibility and
+                                            availability.
                                         </p>
                                     </div>
                                 </div>
@@ -1109,7 +1301,9 @@ export default function ProductDetails({ product = {} }) {
                         )}
 
                         <div className="rounded-xl border border-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] bg-[var(--website-surface,#FFFFFF)] p-4 shadow-sm sm:p-5">
-                            <h2 className="mb-3 text-xs font-bold text-[var(--website-primary,#51232D)]">Who is this gift for?</h2>
+                            <h2 className="mb-3 text-xs font-bold text-[var(--website-primary,#51232D)]">
+                                Who is this gift for?
+                            </h2>
 
                             <div className="grid grid-cols-2 gap-2.5">
                                 <button
@@ -1121,9 +1315,16 @@ export default function ProductDetails({ product = {} }) {
                                             : "border-[color-mix(in_srgb,var(--website-text,#35151D)_12%,transparent)]"
                                     }`}
                                 >
-                                    <UserRound size={19} className="mb-2 text-[var(--website-secondary,#B89559)]" />
-                                    <h3 className="text-[11px] font-bold text-[var(--website-primary,#51232D)]">For Myself</h3>
-                                    <p className="mt-1 text-[9px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">Buy for personal use</p>
+                                    <UserRound
+                                        size={19}
+                                        className="mb-2 text-[var(--website-secondary,#B89559)]"
+                                    />
+                                    <h3 className="text-[14px] font-bold text-[var(--website-primary,#51232D)]">
+                                        For Myself
+                                    </h3>
+                                    <p className="mt-1 text-[9px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">
+                                        Buy for personal use
+                                    </p>
                                 </button>
 
                                 <button
@@ -1135,16 +1336,25 @@ export default function ProductDetails({ product = {} }) {
                                             : "border-[color-mix(in_srgb,var(--website-text,#35151D)_12%,transparent)]"
                                     }`}
                                 >
-                                    <Gift size={19} className="mb-2 text-[var(--website-secondary,#B89559)]" />
-                                    <h3 className="text-[11px] font-bold text-[var(--website-primary,#51232D)]">Buy as a Gift</h3>
-                                    <p className="mt-1 text-[9px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">Send to someone special</p>
+                                    <Gift
+                                        size={19}
+                                        className="mb-2 text-[var(--website-secondary,#B89559)]"
+                                    />
+                                    <h3 className="text-[14px] font-bold text-[var(--website-primary,#51232D)]">
+                                        Buy as a Gift
+                                    </h3>
+                                    <p className="mt-1 text-[9px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">
+                                        Send to someone special
+                                    </p>
                                 </button>
                             </div>
 
                             {purchaseType === "gift" && (
                                 <div className="mt-3">
                                     <div className="mb-1.5 flex items-center justify-between">
-                                        <label className="text-[10px] font-semibold text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">Recipient Email</label>
+                                        <label className="text-[10px] font-semibold text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">
+                                            Recipient Email
+                                        </label>
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -1157,19 +1367,28 @@ export default function ProductDetails({ product = {} }) {
                                             Personalize
                                         </button>
                                     </div>
+
                                     <input
                                         type="email"
                                         value={giftDetails.email}
-                                        onChange={(e) => updateGiftDetail("email", e.target.value)}
+                                        onChange={(e) =>
+                                            updateGiftDetail(
+                                                "email",
+                                                e.target.value
+                                            )
+                                        }
                                         placeholder="Enter recipient email"
-                                        className="h-10 w-full rounded-lg border border-[color-mix(in_srgb,var(--website-text,#35151D)_15%,transparent)] bg-[var(--website-background,#F8F5EF)] px-3 text-[11px] outline-none focus:border-[var(--website-secondary,#B89559)]"
+                                        className="h-10 w-full rounded-lg border border-[color-mix(in_srgb,var(--website-text,#35151D)_15%,transparent)] bg-[var(--website-background,#F8F5EF)] px-3 text-[14px] outline-none focus:border-[var(--website-secondary,#B89559)]"
                                     />
                                 </div>
                             )}
                         </div>
 
                         <div className="flex items-center gap-2 px-1 text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">
-                            <ShieldCheck size={15} className="text-[var(--website-secondary,#B89559)]" />
+                            <ShieldCheck
+                                size={15}
+                                className="text-[var(--website-secondary,#B89559)]"
+                            />
                             Secure checkout · Trusted gifting experience
                         </div>
                     </div>
@@ -1177,112 +1396,126 @@ export default function ProductDetails({ product = {} }) {
             </section>
 
             <section className="mx-auto max-w-[1260px] space-y-3 px-4 pb-6 sm:px-6">
-                <div id="instructions" className="scroll-mt-6 rounded-xl border border-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] bg-[var(--website-surface,#FFFFFF)] p-4 sm:p-5">
+                <div
+                    id="instructions"
+                    className="scroll-mt-6 rounded-xl border border-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] bg-[var(--website-surface,#FFFFFF)] p-4 sm:p-5"
+                >
                     <div className="flex items-center gap-3">
                         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--website-background,#F8F5EF)] text-[var(--website-secondary,#B89559)]">
                             <ListChecks size={18} />
                         </div>
                         <div>
-                            <h2 className="text-sm font-bold text-[var(--website-primary,#51232D)]">Instructions & Terms</h2>
-                            <p className="mt-0.5 text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">Important information about your gift card</p>
+                            <h2 className="text-sm font-bold text-[var(--website-primary,#51232D)]">
+                                Terms & Conditions
+                            </h2>
+                            <p className="mt-0.5 text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">
+                                Important information about your gift card
+                            </p>
                         </div>
                     </div>
 
-                    {instructions.length ? (
+                    {termsAndConditions.length > 0 ? (
                         <ul className="mt-4 space-y-3">
-                            {instructions.map((item, index) => (
-                                <li key={index} className="flex items-start gap-2.5 text-[11px] leading-6 text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">
-                                    <Check size={14} className="mt-1 shrink-0 text-[var(--website-secondary,#B89559)]" />
+                            {termsAndConditions.map((item, index) => (
+                                <li
+                                    key={index}
+                                    className="flex items-start gap-2.5 text-[14px] leading-6 text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]"
+                                >
+                                    <Check
+                                        size={14}
+                                        className="mt-1 shrink-0 text-[var(--website-secondary,#B89559)]"
+                                    />
                                     <span>{item}</span>
                                 </li>
                             ))}
                         </ul>
                     ) : (
-                        <p className="mt-4 text-[11px] leading-6 text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">
-                            Please check the gift card validity and redemption conditions before use. Gift cards are subject to the brand's applicable terms and conditions.
+                        <p className="mt-4 text-[14px] leading-6 text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">
+                            This gift card is subject to the brand's applicable
+                            terms and conditions. Please check the validity and
+                            redemption conditions before use.
                         </p>
                     )}
                 </div>
 
-                <div id="how-to-use" className="scroll-mt-6 rounded-xl border border-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] bg-[var(--website-surface,#FFFFFF)] p-4 sm:p-5">
+                <div
+                    id="how-to-use"
+                    className="scroll-mt-6 rounded-xl border border-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] bg-[var(--website-surface,#FFFFFF)] p-4 sm:p-5"
+                >
                     <div className="flex items-center gap-3">
                         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--website-background,#F8F5EF)] text-[var(--website-secondary,#B89559)]">
                             <Gift size={18} />
                         </div>
                         <div>
-                            <h2 className="text-sm font-bold text-[var(--website-primary,#51232D)]">How to Use</h2>
-                            <p className="mt-0.5 text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">Redeem your digital gift card</p>
+                            <h2 className="text-sm font-bold text-[var(--website-primary,#51232D)]">
+                                How to Use
+                            </h2>
+                            <p className="mt-0.5 text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">
+                                Redeem your digital gift card
+                            </p>
                         </div>
                     </div>
 
-                    {usageSteps.length ? (
+                    {howToUse.length > 0 ? (
                         <div className="mt-4 space-y-3">
-                            {usageSteps.map((item, index) => (
-                                <div key={index} className="flex items-start gap-3">
+                            {howToUse.map((item, index) => (
+                                <div
+                                    key={index}
+                                    className="flex items-start gap-3"
+                                >
                                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--website-secondary,#B89559)_20%,var(--website-background,#F8F5EF))] text-[10px] font-bold text-[var(--website-secondary,#B89559)]">
                                         {index + 1}
                                     </span>
-                                    <p className="text-[11px] leading-6 text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">{item}</p>
+                                    <p className="text-[14px] leading-6 text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">
+                                        {item}
+                                    </p>
                                 </div>
                             ))}
                         </div>
                     ) : (
                         <div className="mt-4 grid gap-3 sm:grid-cols-3">
                             <div className="rounded-lg bg-[var(--website-background,#F8F5EF)] p-3">
-                                <Mail size={18} className="mb-2 text-[var(--website-secondary,#B89559)]" />
-                                <p className="text-[11px] font-bold text-[var(--website-primary,#51232D)]">Receive</p>
-                                <p className="mt-1 text-[10px] leading-5 text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">Receive your digital gift card through the registered email.</p>
+                                <Mail
+                                    size={18}
+                                    className="mb-2 text-[var(--website-secondary,#B89559)]"
+                                />
+                                <p className="text-[14px] font-bold text-[var(--website-primary,#51232D)]">
+                                    Receive
+                                </p>
+                                <p className="mt-1 text-[10px] leading-5 text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">
+                                    Receive your digital gift card through the
+                                    registered email.
+                                </p>
                             </div>
+
                             <div className="rounded-lg bg-[var(--website-background,#F8F5EF)] p-3">
-                                <PackageCheck size={18} className="mb-2 text-[var(--website-secondary,#B89559)]" />
-                                <p className="text-[11px] font-bold text-[var(--website-primary,#51232D)]">Open</p>
-                                <p className="mt-1 text-[10px] leading-5 text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">Open the gift card and check its redemption details.</p>
+                                <PackageCheck
+                                    size={18}
+                                    className="mb-2 text-[var(--website-secondary,#B89559)]"
+                                />
+                                <p className="text-[14px] font-bold text-[var(--website-primary,#51232D)]">
+                                    Open
+                                </p>
+                                <p className="mt-1 text-[10px] leading-5 text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">
+                                    Open the gift card and check its redemption
+                                    details.
+                                </p>
                             </div>
+
                             <div className="rounded-lg bg-[var(--website-background,#F8F5EF)] p-3">
-                                <Check size={18} className="mb-2 text-[var(--website-secondary,#B89559)]" />
-                                <p className="text-[11px] font-bold text-[var(--website-primary,#51232D)]">Redeem</p>
-                                <p className="mt-1 text-[10px] leading-5 text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">Use the gift card according to the brand's redemption instructions.</p>
+                                <Check
+                                    size={18}
+                                    className="mb-2 text-[var(--website-secondary,#B89559)]"
+                                />
+                                <p className="text-[14px] font-bold text-[var(--website-primary,#51232D)]">
+                                    Redeem
+                                </p>
+                                <p className="mt-1 text-[10px] leading-5 text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">
+                                    Use the gift card according to the brand's
+                                    redemption instructions.
+                                </p>
                             </div>
                         </div>
-                    )}
-                </div>
-
-                <div id="store-locator" className="scroll-mt-6 rounded-xl border border-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] bg-[var(--website-surface,#FFFFFF)] p-4 sm:p-5">
-                    <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--website-background,#F8F5EF)] text-[var(--website-secondary,#B89559)]">
-                            <MapPin size={18} />
-                        </div>
-                        <div>
-                            <h2 className="text-sm font-bold text-[var(--website-primary,#51232D)]">Store Locator</h2>
-                            <p className="mt-0.5 text-[10px] text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">Find participating stores</p>
-                        </div>
-                    </div>
-
-                    {storeLocations.length ? (
-                        <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                            {storeLocations.map((location, index) => (
-                                <div key={index} className="flex items-start gap-2.5 rounded-lg border border-[color-mix(in_srgb,var(--website-text,#35151D)_10%,transparent)] bg-[var(--website-background,#F8F5EF)] p-3">
-                                    <MapPin size={15} className="mt-0.5 shrink-0 text-[var(--website-secondary,#B89559)]" />
-                                    <p className="text-[11px] leading-5 text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">{location}</p>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="mt-4 text-[11px] leading-6 text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">
-                            Please visit the official brand website to find participating stores and available redemption locations.
-                        </p>
-                    )}
-
-                    {product.store_locator_url && (
-                        <a
-                            href={product.store_locator_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[var(--website-primary,#51232D)] px-4 py-2.5 text-[10px] font-bold text-white transition hover:opacity-90"
-                        >
-                            Find a Store
-                            <ArrowRight size={13} />
-                        </a>
                     )}
                 </div>
             </section>
@@ -1290,7 +1523,9 @@ export default function ProductDetails({ product = {} }) {
             <div className="fixed bottom-0 left-0 right-0 z-40 px-2.5 pb-2.5 sm:px-5">
                 <div className="mx-auto flex max-w-[1260px] items-center justify-between gap-2 rounded-xl border border-[color-mix(in_srgb,var(--website-text,#35151D)_12%,transparent)] bg-[var(--website-surface,#FFFFFF)] px-3 py-2.5 shadow-lg sm:px-5 sm:py-3">
                     <div className="min-w-0">
-                        <p className="text-[9px] uppercase tracking-wider text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">Total Amount</p>
+                        <p className="text-[9px] uppercase tracking-wider text-[color-mix(in_srgb,var(--website-text,#35151D)_60%,transparent)]">
+                            Total Amount
+                        </p>
                         <p className="mt-0.5 text-base font-bold text-[var(--website-primary,#51232D)] sm:text-xl">
                             {formatPrice((Number(amount) || 0) * quantity)}
                         </p>
@@ -1300,17 +1535,29 @@ export default function ProductDetails({ product = {} }) {
                         <div className="flex items-center gap-2 rounded-lg bg-[var(--website-background,#F8F5EF)] px-2 py-2">
                             <button
                                 type="button"
-                                onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
+                                onClick={() =>
+                                    setQuantity((prev) =>
+                                        Math.max(1, prev - 1)
+                                    )
+                                }
                                 disabled={quantity <= 1}
                                 className="text-[var(--website-primary,#51232D)] disabled:opacity-30"
                                 aria-label="Decrease quantity"
                             >
                                 <Minus size={14} />
                             </button>
-                            <span className="min-w-4 text-center text-[11px] font-bold">{quantity}</span>
+
+                            <span className="min-w-4 text-center text-[14px] font-bold">
+                                {quantity}
+                            </span>
+
                             <button
                                 type="button"
-                                onClick={() => setQuantity((prev) => Math.min(10, prev + 1))}
+                                onClick={() =>
+                                    setQuantity((prev) =>
+                                        Math.min(10, prev + 1)
+                                    )
+                                }
                                 disabled={quantity >= 10}
                                 className="text-[var(--website-primary,#51232D)] disabled:opacity-30"
                                 aria-label="Increase quantity"
@@ -1326,8 +1573,12 @@ export default function ProductDetails({ product = {} }) {
                             className="flex items-center gap-1.5 rounded-lg border border-[var(--website-primary,#51232D)] px-3 py-3 text-[10px] font-bold text-[var(--website-primary,#51232D)] transition hover:bg-[var(--website-background,#F8F5EF)] disabled:opacity-60 sm:px-4 sm:text-xs"
                         >
                             <ShoppingCart size={14} />
-                            <span className="hidden sm:inline">{cartLoading ? "Adding..." : "Add to Cart"}</span>
-                            <span className="sm:hidden">{cartLoading ? "Adding..." : "Add"}</span>
+                            <span className="hidden sm:inline">
+                                {cartLoading ? "Adding..." : "Add to Cart"}
+                            </span>
+                            <span className="sm:hidden">
+                                {cartLoading ? "Adding..." : "Add"}
+                            </span>
                         </button>
 
                         <button
@@ -1344,8 +1595,11 @@ export default function ProductDetails({ product = {} }) {
             </div>
 
             {cartMessage && (
-                <div className="fixed bottom-24 left-1/2 z-[55] flex max-w-[90vw] -translate-x-1/2 items-center gap-2 rounded-lg bg-[var(--website-primary,#51232D)] px-4 py-3 text-[11px] font-semibold text-white shadow-xl">
-                    <Check size={15} className="shrink-0 text-[var(--website-accent,#DCC18F)]" />
+                <div className="fixed bottom-24 left-1/2 z-[55] flex max-w-[90vw] -translate-x-1/2 items-center gap-2 rounded-lg bg-[var(--website-primary,#51232D)] px-4 py-3 text-[14px] font-semibold text-white shadow-xl">
+                    <Check
+                        size={15}
+                        className="shrink-0 text-[var(--website-accent,#DCC18F)]"
+                    />
                     {cartMessage}
                 </div>
             )}
@@ -1361,9 +1615,14 @@ export default function ProductDetails({ product = {} }) {
                     >
                         <div className="flex items-center justify-between bg-[var(--website-primary,#51232D)] px-5 py-4 text-white">
                             <div>
-                                <h2 className="font-serif text-xl font-semibold">Personalize Your Gift</h2>
-                                <p className="mt-1 text-[10px] text-white/65">Add a personal touch to your gift</p>
+                                <h2 className="font-serif text-xl font-semibold">
+                                    Personalize Your Gift
+                                </h2>
+                                <p className="mt-1 text-[10px] text-white/65">
+                                    Add a personal touch to your gift
+                                </p>
                             </div>
+
                             <button
                                 type="button"
                                 onClick={closePersonalize}
@@ -1376,36 +1635,57 @@ export default function ProductDetails({ product = {} }) {
 
                         <div className="space-y-3 p-5">
                             <div>
-                                <label className="mb-1.5 block text-[10px] font-semibold text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">Recipient Name</label>
+                                <label className="mb-1.5 block text-[10px] font-semibold text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">
+                                    Recipient Name
+                                </label>
                                 <input
                                     type="text"
                                     value={giftDetails.recipient}
-                                    onChange={(e) => updateGiftDetail("recipient", e.target.value)}
+                                    onChange={(e) =>
+                                        updateGiftDetail(
+                                            "recipient",
+                                            e.target.value
+                                        )
+                                    }
                                     placeholder="Enter recipient name"
-                                    className="h-10 w-full rounded-lg border border-[color-mix(in_srgb,var(--website-text,#35151D)_15%,transparent)] bg-transparent px-3 text-[11px] outline-none focus:border-[var(--website-secondary,#B89559)]"
+                                    className="h-10 w-full rounded-lg border border-[color-mix(in_srgb,var(--website-text,#35151D)_15%,transparent)] bg-transparent px-3 text-[14px] outline-none focus:border-[var(--website-secondary,#B89559)]"
                                 />
                             </div>
 
                             <div>
-                                <label className="mb-1.5 block text-[10px] font-semibold text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">Recipient Email *</label>
+                                <label className="mb-1.5 block text-[10px] font-semibold text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">
+                                    Recipient Email *
+                                </label>
                                 <input
                                     type="email"
                                     value={giftDetails.email}
-                                    onChange={(e) => updateGiftDetail("email", e.target.value)}
+                                    onChange={(e) =>
+                                        updateGiftDetail(
+                                            "email",
+                                            e.target.value
+                                        )
+                                    }
                                     placeholder="Enter recipient email"
-                                    className="h-10 w-full rounded-lg border border-[color-mix(in_srgb,var(--website-text,#35151D)_15%,transparent)] bg-transparent px-3 text-[11px] outline-none focus:border-[var(--website-secondary,#B89559)]"
+                                    className="h-10 w-full rounded-lg border border-[color-mix(in_srgb,var(--website-text,#35151D)_15%,transparent)] bg-transparent px-3 text-[14px] outline-none focus:border-[var(--website-secondary,#B89559)]"
                                 />
                             </div>
 
                             <div>
-                                <label className="mb-1.5 block text-[10px] font-semibold text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">Personal Message</label>
+                                <label className="mb-1.5 block text-[10px] font-semibold text-[color-mix(in_srgb,var(--website-text,#35151D)_75%,transparent)]">
+                                    Personal Message
+                                </label>
                                 <textarea
                                     rows={3}
                                     maxLength={250}
                                     value={giftDetails.message}
-                                    onChange={(e) => updateGiftDetail("message", e.target.value)}
+                                    onChange={(e) =>
+                                        updateGiftDetail(
+                                            "message",
+                                            e.target.value
+                                        )
+                                    }
                                     placeholder="Write a lovely message..."
-                                    className="w-full resize-none rounded-lg border border-[color-mix(in_srgb,var(--website-text,#35151D)_15%,transparent)] bg-transparent px-3 py-2.5 text-[11px] outline-none focus:border-[var(--website-secondary,#B89559)]"
+                                    className="w-full resize-none rounded-lg border border-[color-mix(in_srgb,var(--website-text,#35151D)_15%,transparent)] bg-transparent px-3 py-2.5 text-[14px] outline-none focus:border-[var(--website-secondary,#B89559)]"
                                 />
                                 <p className="mt-1 text-right text-[9px] text-[color-mix(in_srgb,var(--website-text,#35151D)_55%,transparent)]">
                                     {giftDetails.message.length}/250
@@ -1416,7 +1696,7 @@ export default function ProductDetails({ product = {} }) {
                                 type="button"
                                 onClick={savePersonalization}
                                 disabled={cartLoading || checkoutLoading}
-                                className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--website-primary,#51232D)] text-[11px] font-bold text-white hover:opacity-90 disabled:opacity-60"
+                                className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--website-primary,#51232D)] text-[14px] font-bold text-white hover:opacity-90 disabled:opacity-60"
                             >
                                 Save Gift Details
                                 <Check size={14} />

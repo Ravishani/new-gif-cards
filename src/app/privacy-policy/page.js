@@ -5,7 +5,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
     ShieldCheck,
-    FileText,
     UserRound,
     LockKeyhole,
     Globe,
@@ -17,21 +16,18 @@ import {
     Cookie,
     Mail,
     RefreshCw,
-    AlertCircle,
-    CalendarDays,
-    Handshake,
     Building2,
     FileCheck,
     BadgeCheck,
     Database,
-    Eye,
     Clock,
     Trash2,
     Share2,
-    Smartphone,
-    MapPin,
+    Menu,
+    X,
     Fingerprint,
-    Scale,
+    List,
+    ArrowUpRight,
 } from "lucide-react";
 
 const API_URL = (
@@ -231,17 +227,6 @@ const sections = [
     },
 ];
 
-const fullWidthSections = [
-    "interpretation",
-    "data-collection",
-    "cookies",
-    "data-usage",
-    "data-sharing",
-    "data-retention",
-    "data-rights",
-    "contact-information",
-];
-
 function getThemeSettings(result) {
     return (
         result?.data?.settings ||
@@ -256,6 +241,8 @@ function getThemeSettings(result) {
 
 export default function PrivacyPolicy() {
     const [theme, setTheme] = useState(DEFAULT_THEME);
+    const [activeSection, setActiveSection] = useState("interpretation");
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const loadWebsiteColors = async () => {
         try {
@@ -272,25 +259,14 @@ export default function PrivacyPolicy() {
             const result = await response.json();
             const settings = getThemeSettings(result);
 
-            const updatedTheme = {
+            setTheme({
                 primaryColor: settings.primaryColor || DEFAULT_THEME.primaryColor,
                 secondaryColor: settings.secondaryColor || DEFAULT_THEME.secondaryColor,
                 accentColor: settings.accentColor || DEFAULT_THEME.accentColor,
                 backgroundColor: settings.backgroundColor || DEFAULT_THEME.backgroundColor,
                 surfaceColor: settings.surfaceColor || DEFAULT_THEME.surfaceColor,
                 textColor: settings.textColor || DEFAULT_THEME.textColor,
-            };
-
-            setTheme(updatedTheme);
-
-            const root = document.documentElement;
-
-            root.style.setProperty("--website-primary", updatedTheme.primaryColor);
-            root.style.setProperty("--website-secondary", updatedTheme.secondaryColor);
-            root.style.setProperty("--website-accent", updatedTheme.accentColor);
-            root.style.setProperty("--website-background", updatedTheme.backgroundColor);
-            root.style.setProperty("--website-surface", updatedTheme.surfaceColor);
-            root.style.setProperty("--website-text", updatedTheme.textColor);
+            });
         } catch (error) {
             console.error("Website colors loading error:", error);
         }
@@ -299,22 +275,49 @@ export default function PrivacyPolicy() {
     useEffect(() => {
         loadWebsiteColors();
 
-        const handleWebsiteColorsUpdated = () => {
-            loadWebsiteColors();
-        };
+        const handleWebsiteColorsUpdated = () => loadWebsiteColors();
 
-        window.addEventListener(
-            "websiteColorsUpdated",
-            handleWebsiteColorsUpdated
-        );
+        window.addEventListener("websiteColorsUpdated", handleWebsiteColorsUpdated);
 
         return () => {
-            window.removeEventListener(
-                "websiteColorsUpdated",
-                handleWebsiteColorsUpdated
-            );
+            window.removeEventListener("websiteColorsUpdated", handleWebsiteColorsUpdated);
         };
     }, []);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            let current = sections[0].id;
+
+            sections.forEach((section) => {
+                const element = document.getElementById(section.id);
+
+                if (element && element.getBoundingClientRect().top <= 190) {
+                    current = section.id;
+                }
+            });
+
+            setActiveSection(current);
+        };
+
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+
+    const navigateToSection = (id) => {
+        setActiveSection(id);
+        setMobileMenuOpen(false);
+
+        document.getElementById(id)?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+        });
+    };
+
+    const activeIndex = sections.findIndex(
+        (section) => section.id === activeSection
+    );
+
+    const progress = ((activeIndex + 1) / sections.length) * 100;
 
     const renderParagraph = (paragraph, index) => {
         const email = "support@tranzift.com";
@@ -328,7 +331,7 @@ export default function PrivacyPolicy() {
                     {parts[0]}
                     <a
                         href={`mailto:${email}`}
-                        className="font-semibold text-[var(--website-primary)] underline decoration-[var(--website-secondary)] underline-offset-4 transition hover:opacity-70"
+                        className="font-semibold text-[var(--website-primary)] underline decoration-[var(--website-secondary)] underline-offset-4 hover:opacity-70"
                     >
                         {email}
                     </a>
@@ -347,7 +350,7 @@ export default function PrivacyPolicy() {
                         href={website}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-semibold text-[var(--website-primary)] underline decoration-[var(--website-secondary)] underline-offset-4"
+                        className="font-semibold text-[var(--website-primary)] underline decoration-[var(--website-secondary)] underline-offset-4 hover:opacity-70"
                     >
                         {website}
                     </a>
@@ -361,7 +364,7 @@ export default function PrivacyPolicy() {
 
     return (
         <main
-            className="min-h-screen bg-[var(--website-background)] text-[var(--website-text)]"
+            className="min-h-screen bg-[var(--website-background)] font-sans text-[var(--website-text)]"
             style={{
                 "--website-primary": theme.primaryColor,
                 "--website-secondary": theme.secondaryColor,
@@ -371,176 +374,153 @@ export default function PrivacyPolicy() {
                 "--website-text": theme.textColor,
             }}
         >
-            {/* Hero */}
             <section className="relative isolate overflow-hidden bg-[var(--website-primary)] text-white">
-                <div className="pointer-events-none absolute -right-24 -top-36 h-96 w-96 rounded-full border border-white/10" />
-                <div className="pointer-events-none absolute -bottom-52 right-1/3 h-[28rem] w-[28rem] rounded-full border border-white/10" />
-                <div className="pointer-events-none absolute left-1/3 top-0 h-72 w-72 rounded-full bg-white/5 blur-3xl" />
+                <div className="pointer-events-none absolute -right-28 -top-32 h-72 w-72 rounded-full border border-white/10" />
+                <div className="pointer-events-none absolute -bottom-48 left-1/3 h-80 w-80 rounded-full border border-white/10" />
+                <div className="pointer-events-none absolute right-1/4 top-0 h-56 w-56 rounded-full bg-white/5 blur-3xl" />
 
-                <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[1.2fr_0.8fr] lg:px-8 lg:py-20">
-                    <div>
-                        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2">
-                            <ShieldCheck size={15} className="text-[var(--website-accent)]" />
-                            <span className="text-[10px] font-bold uppercase tracking-[2px] text-white/90">
+                <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
+                    <div className="max-w-2xl">
+                        <div className="mb-3 flex items-center gap-3">
+                            <span className="h-px w-8 bg-[var(--website-accent)]" />
+                            <span className="text-[10px] font-bold uppercase tracking-[3px] text-[var(--website-accent)]">
                                 Privacy Center
                             </span>
+                            <ShieldCheck size={13} className="text-[var(--website-accent)]" />
                         </div>
 
-                        <h1 className="max-w-2xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-                            Privacy{" "}
-                            <span className="text-[var(--website-accent)]">
-                                Policy
+                        <h1 className="font-serif text-[29px] font-medium leading-[1.15] tracking-tight sm:text-[37px] lg:text-[43px]">
+                            Your Privacy,
+                            <span className="mt-1 block font-normal italic text-[var(--website-accent)]">
+                                Our Commitment.
                             </span>
                         </h1>
 
-                        <p className="mt-5 max-w-xl text-sm leading-7 text-white/75 sm:text-base">
-                            At Tranzift, your privacy matters. Learn how we
-                            collect, use, protect and manage your personal
-                            information when you use our website and services.
+                        <p className="mt-3 max-w-xl text-[12px] leading-6 text-white/75 sm:text-[13px]">
+                            At Tranzift, protecting your personal information
+                            is an important responsibility. Explore how we
+                            collect, use, manage and safeguard your data when
+                            you interact with our website and services.
                         </p>
 
-                        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium text-white/85">
-                            <span className="flex items-center gap-2">
-                                <CheckCircle2 size={16} className="text-[var(--website-accent)]" />
+                        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2.5 text-[10px] font-semibold text-white/85 sm:text-[11px]">
+                            <span className="flex items-center gap-1.5">
+                                <CheckCircle2 size={14} className="text-[var(--website-accent)]" />
                                 Data protection
                             </span>
-                            <span className="flex items-center gap-2">
-                                <ShieldCheck size={16} className="text-[var(--website-accent)]" />
+                            <span className="flex items-center gap-1.5">
+                                <ShieldCheck size={14} className="text-[var(--website-accent)]" />
                                 Privacy commitment
                             </span>
-                            <span className="flex items-center gap-2">
-                                <LockKeyhole size={16} className="text-[var(--website-accent)]" />
+                            <span className="flex items-center gap-1.5">
+                                <LockKeyhole size={14} className="text-[var(--website-accent)]" />
                                 Secure information
                             </span>
                         </div>
-                    </div>
 
-                    <div className="relative mx-auto flex w-full max-w-sm items-center justify-center lg:justify-end">
-                        <div className="absolute h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-
-                        <div className="relative w-full rounded-3xl border border-white/15 bg-white/10 p-7 shadow-2xl backdrop-blur-sm">
-                            <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl border border-white/20 bg-white/10 text-[var(--website-accent)]">
-                                <ShieldCheck size={48} strokeWidth={1.4} />
-                            </div>
-
-                            <div className="mt-6 text-center">
-                                <p className="text-lg font-bold text-white">
-                                    Your Privacy Matters
+                        <div className="mt-6 grid max-w-md grid-cols-3 gap-3 border-t border-white/15 pt-5">
+                            <div>
+                                <p className="font-serif text-2xl font-semibold text-[var(--website-accent)]">
+                                    {String(sections.length).padStart(2, "0")}
                                 </p>
-                                <p className="mt-2 text-xs leading-6 text-white/70">
-                                    Understand how your information is
-                                    collected, processed and protected.
+                                <p className="mt-1 text-[9px] text-white/65 sm:text-[10px]">
+                                    Policy sections
                                 </p>
                             </div>
-
-                            <div className="mt-6 grid grid-cols-2 gap-3">
-                                <div className="rounded-xl border border-white/10 bg-white/10 p-3 text-center">
-                                    <p className="text-2xl font-extrabold text-[var(--website-accent)]">
-                                        {String(sections.length).padStart(2, "0")}
-                                    </p>
-                                    <p className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-white/70">
-                                        Privacy sections
-                                    </p>
-                                </div>
-
-                                <div className="rounded-xl border border-white/10 bg-white/10 p-3 text-center">
-                                    <LockKeyhole className="mx-auto text-[var(--website-accent)]" size={23} />
-                                    <p className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-white/70">
-                                        Data security
-                                    </p>
-                                </div>
+                            <div>
+                                <ShieldCheck size={19} className="text-[var(--website-accent)]" />
+                                <p className="mt-2 text-[9px] text-white/65 sm:text-[10px]">
+                                    Privacy protection
+                                </p>
+                            </div>
+                            <div>
+                                <Fingerprint size={19} className="text-[var(--website-accent)]" />
+                                <p className="mt-2 text-[9px] text-white/65 sm:text-[10px]">
+                                    Data security
+                                </p>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            {/* Breadcrumb */}
-            <div className="border-b border-[color-mix(in_srgb,var(--website-text)_12%,transparent)] bg-[var(--website-surface)]">
-                <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3.5 text-[11px] sm:px-6 lg:px-8">
+            <div className="border-b border-[color-mix(in_srgb,var(--website-text)_10%,transparent)] bg-[var(--website-surface)]">
+                <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 text-[11px] sm:px-6 lg:px-8">
                     <Link
                         href="/"
-                        className="font-medium opacity-60 transition hover:text-[var(--website-primary)] hover:opacity-100"
+                        className="font-medium opacity-55 transition hover:text-[var(--website-primary)] hover:opacity-100"
                     >
                         Home
                     </Link>
-
-                    <ChevronRight size={13} className="opacity-40" />
-
+                    <ChevronRight size={12} className="opacity-35" />
                     <span className="font-semibold text-[var(--website-primary)]">
                         Privacy Policy
                     </span>
                 </div>
             </div>
 
-            {/* Quick Information */}
-            <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div className="flex items-center gap-3 rounded-xl border border-[color-mix(in_srgb,var(--website-text)_10%,transparent)] bg-[var(--website-surface)] p-4 shadow-sm">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--website-secondary)_15%,var(--website-background))] text-[var(--website-secondary)]">
-                            <Database size={21} />
-                        </div>
-                        <div>
-                            <p className="text-sm font-bold text-[var(--website-primary)]">
-                                Personal Data
-                            </p>
-                            <p className="mt-1 text-[10px] opacity-60">
-                                How we handle your information
-                            </p>
-                        </div>
-                    </div>
+            <section className="mx-auto max-w-7xl px-4 pt-7 sm:px-6 lg:px-8 lg:pt-8">
+                <div className="grid gap-2.5 sm:grid-cols-3 sm:gap-3">
+                    {[
+                        {
+                            icon: Database,
+                            title: "Personal Data",
+                            description: "How we collect and process your information.",
+                        },
+                        {
+                            icon: LockKeyhole,
+                            title: "Data Security",
+                            description: "How we work to protect your information.",
+                        },
+                        {
+                            icon: UserRound,
+                            title: "Your Privacy Rights",
+                            description: "Understand your rights and data choices.",
+                        },
+                    ].map((item, index) => {
+                        const Icon = item.icon;
 
-                    <div className="flex items-center gap-3 rounded-xl border border-[color-mix(in_srgb,var(--website-text)_10%,transparent)] bg-[var(--website-surface)] p-4 shadow-sm">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--website-secondary)_15%,var(--website-background))] text-[var(--website-secondary)]">
-                            <LockKeyhole size={21} />
-                        </div>
-                        <div>
-                            <p className="text-sm font-bold text-[var(--website-primary)]">
-                                Data Security
-                            </p>
-                            <p className="mt-1 text-[10px] opacity-60">
-                                Protecting your information
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-3 rounded-xl border border-[color-mix(in_srgb,var(--website-text)_10%,transparent)] bg-[var(--website-surface)] p-4 shadow-sm">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--website-secondary)_15%,var(--website-background))] text-[var(--website-secondary)]">
-                            <UserRound size={21} />
-                        </div>
-                        <div>
-                            <p className="text-sm font-bold text-[var(--website-primary)]">
-                                Your Privacy Rights
-                            </p>
-                            <p className="mt-1 text-[10px] opacity-60">
-                                Access and manage your data
-                            </p>
-                        </div>
-                    </div>
+                        return (
+                            <div
+                                key={index}
+                                className="group flex items-start gap-3 rounded-xl border border-[color-mix(in_srgb,var(--website-secondary)_20%,white)] bg-[var(--website-surface)] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-[var(--website-accent)] hover:shadow-sm"
+                            >
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--website-secondary)_14%,var(--website-background))] text-[var(--website-secondary)] transition group-hover:bg-[var(--website-primary)] group-hover:text-white">
+                                    <Icon size={17} strokeWidth={1.7} />
+                                </div>
+                                <div>
+                                    <h3 className="text-[12px] font-bold text-[var(--website-primary)]">
+                                        {item.title}
+                                    </h3>
+                                    <p className="mt-1 text-[11px] leading-5 opacity-60">
+                                        {item.description}
+                                    </p>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
             </section>
 
-            {/* Introduction */}
-            <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-                <div className="relative overflow-hidden rounded-2xl border border-[color-mix(in_srgb,var(--website-secondary)_25%,transparent)] bg-[var(--website-surface)] p-5 shadow-sm sm:p-8">
-                    <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-[color-mix(in_srgb,var(--website-secondary)_10%,transparent)] blur-3xl" />
+            <section className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+                <div className="relative overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--website-secondary)_25%,white)] bg-[var(--website-surface)] p-4 sm:p-5">
+                    <div className="pointer-events-none absolute -right-12 -top-20 h-48 w-48 rounded-full bg-[color-mix(in_srgb,var(--website-secondary)_10%,transparent)] blur-3xl" />
 
                     <div className="relative">
-                        <div className="mb-4 flex items-center gap-2">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--website-secondary)_15%,var(--website-background))] text-[var(--website-secondary)]">
-                                <Building2 size={18} />
+                        <div className="mb-3 flex items-center gap-2.5">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--website-secondary)_15%,var(--website-background))] text-[var(--website-secondary)]">
+                                <Building2 size={16} />
                             </div>
-
-                            <span className="text-[10px] font-bold uppercase tracking-[2px] text-[var(--website-secondary)]">
+                            <span className="text-[9px] font-bold uppercase tracking-[2px] text-[var(--website-secondary)]">
                                 Welcome to Tranzift
                             </span>
                         </div>
 
-                        <h2 className="text-2xl font-extrabold tracking-tight text-[var(--website-primary)] sm:text-3xl">
+                        <h2 className="font-serif text-xl font-semibold tracking-tight text-[var(--website-primary)] sm:text-2xl">
                             About Our Privacy Policy
                         </h2>
 
-                        <div className="mt-5 max-w-5xl space-y-4 text-[12px] leading-7 opacity-75 sm:text-[13px]">
+                        <div className="mt-3 max-w-5xl space-y-2.5 text-[12px] leading-6 text-[var(--website-text)] opacity-75 sm:text-[13px]">
                             <p>
                                 This Privacy Policy describes Our policies and
                                 procedures on the collection, use and disclosure
@@ -548,14 +528,12 @@ export default function PrivacyPolicy() {
                                 and tells You about Your privacy rights and
                                 how the law protects You.
                             </p>
-
                             <p>
                                 We use Your Personal Data to provide and improve
-                                the Service. By using the Service, You agree to
-                                the collection and use of information in
+                                the Service. By using the Service, You agree
+                                to the collection and use of information in
                                 accordance with this Privacy Policy.
                             </p>
-
                             <p>
                                 This policy applies to information collected
                                 through the Tranzift website, services and
@@ -566,129 +544,261 @@ export default function PrivacyPolicy() {
                 </div>
             </section>
 
-            {/* Privacy Sections */}
-            <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-                <div className="mb-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                    <div>
-                        <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[2px] text-[var(--website-secondary)]">
-                            <ShieldCheck size={15} />
+            <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8 lg:pb-12">
+                <div className="mb-5">
+                    <div className="mb-2 flex items-center gap-2">
+                        <span className="h-px w-7 bg-[var(--website-secondary)]" />
+                        <span className="text-[9px] font-bold uppercase tracking-[2px] text-[var(--website-secondary)]">
                             Privacy Information
-                        </div>
-
-                        <h2 className="text-2xl font-extrabold tracking-tight text-[var(--website-primary)] sm:text-3xl">
-                            How We Protect Your Information
-                        </h2>
-
-                        <p className="mt-2 text-xs opacity-60">
-                            Review our privacy practices and information policies.
-                        </p>
+                        </span>
+                        <ShieldCheck size={12} className="text-[var(--website-secondary)]" />
                     </div>
 
-                    <div className="flex items-center gap-2 self-start rounded-full border border-[color-mix(in_srgb,var(--website-secondary)_25%,transparent)] bg-[color-mix(in_srgb,var(--website-secondary)_10%,var(--website-surface))] px-3 py-2 text-[10px] font-semibold text-[var(--website-primary)] sm:self-auto">
-                        <FileCheck size={14} className="text-[var(--website-secondary)]" />
-                        {sections.length} Sections Included
-                    </div>
+                    <h2 className="font-serif text-xl font-semibold tracking-tight text-[var(--website-primary)] sm:text-2xl">
+                        Understanding Your Privacy
+                    </h2>
+
+                    <p className="mt-1.5 text-[11px] leading-5 opacity-60 sm:text-[12px]">
+                        Everything you need to know about how Tranzift handles
+                        your personal information.
+                    </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    {sections.map((section, index) => {
-                        const Icon = section.icon;
-                        const isFullWidth = fullWidthSections.includes(section.id);
-
-                        return (
-                            <article
-                                id={section.id}
-                                key={section.id}
-                                className={`group scroll-mt-24 overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--website-text)_10%,transparent)] bg-[var(--website-surface)] shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--website-secondary)_45%,transparent)] hover:shadow-md ${
-                                    isFullWidth ? "md:col-span-2" : ""
-                                }`}
-                            >
-                                <div className="h-1 w-full bg-[linear-gradient(90deg,var(--website-primary),var(--website-secondary),var(--website-accent))]" />
-
-                                <div className="p-5 sm:p-6">
-                                    <div className="mb-4 flex items-center gap-3">
-                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--website-secondary)_14%,var(--website-background))] text-[var(--website-secondary)] transition group-hover:bg-[var(--website-primary)] group-hover:text-white">
-                                            <Icon size={20} />
+                <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[245px_minmax(0,1fr)] lg:gap-6">
+                    <aside className="h-fit lg:sticky lg:top-24">
+                        <div className="overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--website-secondary)_20%,white)] bg-[var(--website-surface)] shadow-[0_3px_12px_rgba(81,35,45,0.04)]">
+                            <div className="bg-[var(--website-primary)] px-3.5 py-3.5 text-white">
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10">
+                                            <List size={15} />
                                         </div>
-
-                                        <div className="min-w-0 flex-1">
-                                            <p className="mb-1 text-[9px] font-bold uppercase tracking-[1.5px] text-[var(--website-secondary)]">
-                                                Section {String(index + 1).padStart(2, "0")}
-                                            </p>
-
-                                            <h3 className="text-sm font-bold leading-snug text-[var(--website-primary)] sm:text-base">
-                                                {section.title}
+                                        <div>
+                                            <h3 className="text-[11px] font-bold">
+                                                Table of Contents
                                             </h3>
+                                            <p className="mt-0.5 text-[9px] text-white/60">
+                                                Policy navigation
+                                            </p>
                                         </div>
+                                    </div>
 
-                                        <span className="hidden text-2xl font-extrabold text-[color-mix(in_srgb,var(--website-secondary)_20%,transparent)] sm:block">
-                                            {String(index + 1).padStart(2, "0")}
+                                    <button
+                                        type="button"
+                                        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                                        className="rounded-md border border-white/15 p-1.5 text-white transition hover:bg-white/10 lg:hidden"
+                                        aria-label="Toggle contents"
+                                    >
+                                        {mobileMenuOpen ? <X size={15} /> : <Menu size={15} />}
+                                    </button>
+                                </div>
+
+                                <div className="mt-3">
+                                    <div className="mb-1.5 flex items-center justify-between text-[9px] font-medium text-white/65">
+                                        <span>Reading progress</span>
+                                        <span>
+                                            {String(activeIndex + 1).padStart(2, "0")} / {String(sections.length).padStart(2, "0")}
                                         </span>
                                     </div>
-
-                                    <div className={`space-y-3 text-[11px] leading-7 opacity-75 sm:text-xs ${
-                                        isFullWidth ? "md:columns-2 md:gap-8" : ""
-                                    }`}>
-                                        {section.content?.map((paragraph, paragraphIndex) =>
-                                            renderParagraph(paragraph, paragraphIndex)
-                                        )}
+                                    <div className="h-1 overflow-hidden rounded-full bg-white/15">
+                                        <div
+                                            className="h-full rounded-full bg-[var(--website-accent)] transition-all duration-300"
+                                            style={{ width: `${progress}%` }}
+                                        />
                                     </div>
+                                </div>
+                            </div>
 
-                                    {section.bullets && (
-                                        <ul className={`mt-4 grid grid-cols-1 gap-2.5 ${
-                                            isFullWidth ? "sm:grid-cols-2" : ""
-                                        }`}>
-                                            {section.bullets.map((item, bulletIndex) => (
-                                                <li
-                                                    key={bulletIndex}
-                                                    className="flex items-start gap-2.5 rounded-lg bg-[var(--website-background)] p-3 text-[11px] leading-5"
-                                                >
-                                                    <CheckCircle2
-                                                        size={15}
-                                                        className="mt-0.5 shrink-0 text-[var(--website-secondary)]"
-                                                    />
-                                                    <span className="opacity-80">
-                                                        {item}
-                                                    </span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
+                            <nav className={`p-2 ${mobileMenuOpen ? "block" : "hidden lg:block"}`}>
+                                <p className="mb-1.5 px-2 pt-1 text-[9px] font-bold uppercase tracking-[1.5px] opacity-40">
+                                    Policy Sections
+                                </p>
 
-                                    {section.after && (
-                                        <div className="mt-4 space-y-3 border-t border-[color-mix(in_srgb,var(--website-text)_10%,transparent)] pt-4 text-[11px] leading-7 opacity-75 sm:text-xs">
-                                            {section.after.map((paragraph, paragraphIndex) =>
-                                                renderParagraph(paragraph, paragraphIndex)
+                                <div className="space-y-0.5">
+                                    {sections.map((section, index) => {
+                                        const active = activeSection === section.id;
+
+                                        return (
+                                            <button
+                                                key={section.id}
+                                                type="button"
+                                                onClick={() => navigateToSection(section.id)}
+                                                className={`group relative flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left transition ${
+                                                    active
+                                                        ? "bg-[color-mix(in_srgb,var(--website-secondary)_13%,var(--website-background))] text-[var(--website-primary)]"
+                                                        : "text-[var(--website-text)] opacity-65 hover:bg-[var(--website-background)] hover:opacity-100"
+                                                }`}
+                                            >
+                                                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[9px] font-bold ${
+                                                    active
+                                                        ? "bg-[var(--website-primary)] text-white"
+                                                        : "bg-[var(--website-background)] opacity-70"
+                                                }`}>
+                                                    {String(index + 1).padStart(2, "0")}
+                                                </span>
+
+                                                <span className="min-w-0 flex-1 text-[10px] font-semibold leading-[1.45]">
+                                                    {section.title}
+                                                </span>
+
+                                                <ChevronRight
+                                                    size={12}
+                                                    className={`shrink-0 ${active ? "text-[var(--website-secondary)]" : "opacity-30"}`}
+                                                />
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </nav>
+
+                            <div className="border-t border-[color-mix(in_srgb,var(--website-text)_9%,transparent)] p-2.5">
+                                <div className="flex items-start gap-2 rounded-lg bg-[var(--website-background)] p-2.5">
+                                    <ShieldCheck size={15} className="mt-0.5 shrink-0 text-[var(--website-secondary)]" />
+                                    <div>
+                                        <h4 className="text-[10px] font-bold text-[var(--website-primary)]">
+                                            Your Privacy Matters
+                                        </h4>
+                                        <p className="mt-1 text-[9px] leading-4 opacity-60">
+                                            We are committed to handling your information responsibly.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a
+                            href="mailto:support@tranzift.com"
+                            className="mt-2.5 flex items-center justify-between rounded-xl border border-[color-mix(in_srgb,var(--website-secondary)_25%,white)] bg-[var(--website-surface)] px-3 py-2.5 transition hover:border-[var(--website-secondary)]"
+                        >
+                            <div className="flex items-center gap-2">
+                                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--website-secondary)_13%,var(--website-background))] text-[var(--website-secondary)]">
+                                    <Mail size={14} />
+                                </div>
+                                <div>
+                                    <p className="text-[10px] font-bold text-[var(--website-primary)]">
+                                        Need help?
+                                    </p>
+                                    <p className="mt-0.5 text-[9px] opacity-55">
+                                        Contact our support team
+                                    </p>
+                                </div>
+                            </div>
+                            <ArrowUpRight size={14} className="text-[var(--website-secondary)]" />
+                        </a>
+                    </aside>
+
+                    <div className="min-w-0">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[color-mix(in_srgb,var(--website-secondary)_18%,white)] bg-[var(--website-surface)] px-3.5 py-3">
+                            <div>
+                                <p className="text-[9px] font-bold uppercase tracking-[1.5px] text-[var(--website-secondary)]">
+                                    Official Document
+                                </p>
+                                <h3 className="mt-0.5 font-serif text-base font-semibold text-[var(--website-primary)]">
+                                    Privacy Policy Details
+                                </h3>
+                            </div>
+                            <div className="flex items-center gap-1.5 rounded-lg bg-[var(--website-background)] px-2.5 py-1.5 text-[9px] font-bold text-[var(--website-primary)]">
+                                <FileCheck size={12} className="text-[var(--website-secondary)]" />
+                                {sections.length} Sections
+                            </div>
+                        </div>
+
+                        <div className="space-y-3">
+                            {sections.map((section, index) => {
+                                const Icon = section.icon;
+                                const active = activeSection === section.id;
+
+                                return (
+                                    <article
+                                        id={section.id}
+                                        key={section.id}
+                                        className={`scroll-mt-24 overflow-hidden rounded-xl border bg-[var(--website-surface)] transition duration-300 ${
+                                            active
+                                                ? "border-[color-mix(in_srgb,var(--website-secondary)_55%,transparent)] shadow-[0_4px_16px_rgba(81,35,45,0.05)]"
+                                                : "border-[color-mix(in_srgb,var(--website-secondary)_18%,white)]"
+                                        }`}
+                                    >
+                                        <div className="flex items-center gap-2.5 border-b border-[color-mix(in_srgb,var(--website-text)_8%,transparent)] px-3.5 py-3 sm:px-4">
+                                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--website-secondary)_14%,var(--website-background))] text-[var(--website-secondary)]">
+                                                <Icon size={16} strokeWidth={1.7} />
+                                            </div>
+
+                                            <div className="min-w-0 flex-1">
+                                                <p className="mb-0.5 text-[8px] font-bold uppercase tracking-[1.5px] text-[var(--website-secondary)]">
+                                                    Section {String(index + 1).padStart(2, "0")}
+                                                </p>
+                                                <h3 className="font-serif text-[15px] font-semibold leading-snug tracking-tight text-[var(--website-primary)] sm:text-base">
+                                                    {section.title}
+                                                </h3>
+                                            </div>
+
+                                            <span className="hidden font-serif text-lg font-semibold text-[color-mix(in_srgb,var(--website-secondary)_35%,transparent)] sm:block">
+                                                {String(index + 1).padStart(2, "0")}
+                                            </span>
+                                        </div>
+
+                                        <div className="px-3.5 py-4 sm:px-4 sm:py-5">
+                                            <div className="space-y-2.5 text-[12px] font-normal leading-6 text-[var(--website-text)] opacity-75 sm:text-[13px]">
+                                                {section.content?.map((paragraph, paragraphIndex) =>
+                                                    renderParagraph(paragraph, paragraphIndex)
+                                                )}
+                                            </div>
+
+                                            {section.bullets && (
+                                                <div className="mt-4 space-y-1.5">
+                                                    {section.bullets.map((item, bulletIndex) => (
+                                                        <div
+                                                            key={bulletIndex}
+                                                            className="flex items-start gap-2 rounded-lg border border-[color-mix(in_srgb,var(--website-secondary)_12%,white)] bg-[var(--website-background)] px-2.5 py-2.5"
+                                                        >
+                                                            <CheckCircle2
+                                                                size={13}
+                                                                className="mt-1 shrink-0 text-[var(--website-secondary)]"
+                                                                strokeWidth={2}
+                                                            />
+                                                            <p className="text-[11px] font-normal leading-5 text-[var(--website-text)] opacity-80 sm:text-[12px]">
+                                                                {item}
+                                                            </p>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+
+                                            {section.after && (
+                                                <div className="mt-4 space-y-2.5 border-t border-[color-mix(in_srgb,var(--website-text)_9%,transparent)] pt-4 text-[12px] font-normal leading-6 text-[var(--website-text)] opacity-75 sm:text-[13px]">
+                                                    {section.after.map((paragraph, paragraphIndex) =>
+                                                        renderParagraph(paragraph, paragraphIndex)
+                                                    )}
+                                                </div>
                                             )}
                                         </div>
-                                    )}
-                                </div>
-                            </article>
-                        );
-                    })}
+                                    </article>
+                                );
+                            })}
+                        </div>
+                    </div>
                 </div>
             </section>
 
-            {/* Contact CTA */}
-            <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
-                <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(115deg,var(--website-primary),var(--website-secondary))] p-6 text-white shadow-lg sm:p-9">
-                    <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border border-white/10" />
-                    <div className="pointer-events-none absolute -bottom-28 right-1/3 h-64 w-64 rounded-full border border-white/10" />
+            <section className="mx-auto max-w-7xl px-4 pb-9 sm:px-6 lg:px-8">
+                <div className="relative overflow-hidden rounded-xl bg-[linear-gradient(115deg,var(--website-primary),var(--website-secondary))] p-5 text-white sm:p-6">
+                    <div className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full border border-white/10" />
+                    <div className="pointer-events-none absolute -bottom-32 right-1/3 h-56 w-56 rounded-full border border-white/10" />
 
-                    <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+                    <div className="relative flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
                         <div className="max-w-xl">
-                            <div className="mb-3 flex items-center gap-2 text-[var(--website-accent)]">
-                                <MessageCircle size={19} />
-                                <span className="text-[10px] font-bold uppercase tracking-[2px]">
+                            <div className="mb-2.5 flex items-center gap-2 text-[var(--website-accent)]">
+                                <MessageCircle size={15} />
+                                <span className="text-[9px] font-bold uppercase tracking-[2px]">
                                     Need Assistance?
                                 </span>
                             </div>
 
-                            <h2 className="text-2xl font-extrabold sm:text-3xl">
+                            <h2 className="font-serif text-xl font-semibold leading-tight tracking-tight sm:text-2xl">
                                 Have Questions About Your Privacy?
                             </h2>
 
-                            <p className="mt-3 text-xs leading-6 text-white/75 sm:text-sm">
+                            <p className="mt-2 text-[11px] leading-6 text-white/75 sm:text-[12px]">
                                 If you have any questions or concerns about
                                 this Privacy Policy or how we handle your
                                 personal information, our support team is
@@ -697,7 +807,7 @@ export default function PrivacyPolicy() {
 
                             <a
                                 href="mailto:support@tranzift.com"
-                                className="mt-3 inline-block text-xs font-semibold text-[var(--website-accent)] underline underline-offset-4"
+                                className="mt-2 inline-block text-[11px] font-semibold text-[var(--website-accent)] underline underline-offset-4"
                             >
                                 support@tranzift.com
                             </a>
@@ -705,28 +815,27 @@ export default function PrivacyPolicy() {
 
                         <Link
                             href="/contact"
-                            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--website-accent)] px-6 py-3.5 text-xs font-bold text-[var(--website-primary)] shadow-sm transition hover:brightness-110"
+                            className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--website-accent)] px-5 py-2.5 text-[10px] font-bold uppercase tracking-[1px] text-[var(--website-primary)] transition hover:-translate-y-0.5 hover:brightness-110"
                         >
                             Contact Us
-                            <ArrowRight size={16} />
+                            <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
                         </Link>
                     </div>
                 </div>
             </section>
 
-            {/* Footer Note */}
-            <div className="border-t border-[color-mix(in_srgb,var(--website-text)_10%,transparent)] bg-[var(--website-surface)]">
-                <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
-                    <div className="flex items-center gap-2 text-[10px] opacity-60">
-                        <BadgeCheck size={14} className="text-[var(--website-secondary)]" />
+            <footer className="border-t border-[color-mix(in_srgb,var(--website-text)_10%,transparent)] bg-[var(--website-surface)]">
+                <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2.5 px-4 py-5 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
+                    <div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--website-primary)]">
+                        <BadgeCheck size={15} className="text-[var(--website-secondary)]" />
                         Tranzift Privacy Information
                     </div>
 
-                    <p className="text-[10px] opacity-50">
+                    <p className="text-[10px] opacity-55">
                         © 2026 Aashiya Technologies Private Limited. All rights reserved.
                     </p>
                 </div>
-            </div>
+            </footer>
         </main>
     );
 }

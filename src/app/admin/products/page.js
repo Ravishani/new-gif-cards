@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -29,6 +30,7 @@ import {
     ImagePlus,
     Square,
     CheckSquare,
+    Plus,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import DataTable from "../DataTable";
@@ -47,6 +49,9 @@ const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 const inputClass =
     "h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-700 outline-none transition focus:border-[#B89559] focus:ring-2 focus:ring-[#B89559]/10";
+
+const textareaClass =
+    "w-full min-w-0 resize-y rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs leading-5 text-slate-700 outline-none transition focus:border-[#B89559] focus:ring-2 focus:ring-[#B89559]/10";
 
 const primaryButton =
     "inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#51232D] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[#3e1922] disabled:cursor-not-allowed disabled:opacity-50";
@@ -177,6 +182,31 @@ function getBrand(product) {
         product?.brand?.name ||
         product?.rawData?.brandName ||
         product?.raw_payload?.brandName ||
+        ""
+    );
+}
+
+function getProductType(product) {
+    return String(
+        product?.type ||
+        product?.productType ||
+        product?.product_type ||
+        "online"
+    ).toLowerCase();
+}
+
+function getHowToUse(product) {
+    return product?.howToUse || product?.how_to_use || "";
+}
+
+function getValidity(product) {
+    return product?.validity || "Upto 2 Years from the date of issue";
+}
+
+function getTermsAndConditions(product) {
+    return (
+        product?.termsAndConditions ||
+        product?.terms_and_conditions ||
         ""
     );
 }
@@ -350,9 +380,7 @@ function getProductImage(product) {
         product?.uploaded_image ||
         "";
 
-    if (savedImage) {
-        return normalizeImageUrl(savedImage);
-    }
+    if (savedImage) return normalizeImageUrl(savedImage);
 
     const directImages = [
         product?.image,
@@ -387,10 +415,10 @@ function getProductImage(product) {
                 typeof item === "string"
                     ? item
                     : item?.url ||
-                      item?.src ||
-                      item?.image ||
-                      item?.large ||
-                      item?.medium;
+                    item?.src ||
+                    item?.image ||
+                    item?.large ||
+                    item?.medium;
 
             if (image) return normalizeImageUrl(image);
         }
@@ -402,10 +430,10 @@ function getProductImage(product) {
                 typeof item === "string"
                     ? item
                     : item?.url ||
-                      item?.src ||
-                      item?.image ||
-                      item?.large ||
-                      item?.medium;
+                    item?.src ||
+                    item?.image ||
+                    item?.large ||
+                    item?.medium;
 
             if (image) return normalizeImageUrl(image);
         }
@@ -556,8 +584,20 @@ export default function ProductsPage() {
 
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [editingProduct, setEditingProduct] = useState(null);
+    const [isAddingProduct, setIsAddingProduct] = useState(false);
 
     const [selectedProductIds, setSelectedProductIds] = useState([]);
+
+    const [editName, setEditName] = useState("");
+    const [editSku, setEditSku] = useState("");
+    const [editBrand, setEditBrand] = useState("");
+    const [editType, setEditType] = useState("online");
+    const [editDescription, setEditDescription] = useState("");
+    const [editHowToUse, setEditHowToUse] = useState("");
+    const [editValidity, setEditValidity] = useState(
+        "Upto 2 Years from the date of issue"
+    );
+    const [editTermsAndConditions, setEditTermsAndConditions] = useState("");
 
     const [editStatus, setEditStatus] = useState("new");
     const [editImageFile, setEditImageFile] = useState(null);
@@ -748,6 +788,324 @@ export default function ProductsPage() {
             .join(", ");
     }, [categoryMap]);
 
+    const openAddModal = () => {
+        clearPreviewUrl();
+
+        setIsAddingProduct(true);
+        setEditingProduct(null);
+
+        setEditName("");
+        setEditSku("");
+        setEditBrand("");
+        setEditType("online");
+        setEditDescription("");
+        setEditHowToUse("");
+        setEditValidity("Upto 2 Years from the date of issue");
+        setEditTermsAndConditions("");
+
+        setEditStatus("new");
+        setEditImageFile(null);
+        setEditImagePreview("");
+        setRemoveImage(false);
+        setEditCategoryIds([]);
+        setCategorySearch("");
+        setError("");
+        setNotice("");
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+    };
+
+    const openEditModal = (product) => {
+        clearPreviewUrl();
+
+        setIsAddingProduct(false);
+        setEditingProduct(product);
+
+        setEditName(
+            getProductName(product) === "Unnamed Product"
+                ? ""
+                : getProductName(product)
+        );
+        setEditSku(
+            getProductSku(product) === "—"
+                ? ""
+                : getProductSku(product)
+        );
+        setEditBrand(getBrand(product));
+        setEditType(getProductType(product));
+        setEditDescription(getDescription(product));
+        setEditHowToUse(getHowToUse(product));
+        setEditValidity(getValidity(product));
+        setEditTermsAndConditions(getTermsAndConditions(product));
+
+        setEditStatus(getProductStatus(product));
+        setEditImageFile(null);
+        setEditImagePreview(getProductImage(product));
+        setRemoveImage(false);
+        setEditCategoryIds(getProductCategoryIds(product));
+        setCategorySearch("");
+        setError("");
+        setNotice("");
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+    };
+
+    const closeEditModal = () => {
+        if (saving) return;
+
+        clearPreviewUrl();
+
+        setIsAddingProduct(false);
+        setEditingProduct(null);
+
+        setEditName("");
+        setEditSku("");
+        setEditBrand("");
+        setEditType("online");
+        setEditDescription("");
+        setEditHowToUse("");
+        setEditValidity("Upto 2 Years from the date of issue");
+        setEditTermsAndConditions("");
+
+        setEditStatus("new");
+        setEditImageFile(null);
+        setEditImagePreview("");
+        setRemoveImage(false);
+        setEditCategoryIds([]);
+        setCategorySearch("");
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+    };
+
+    const handleImageChange = (event) => {
+        const file = event.target.files?.[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            showError("Invalid Image", "Please select a valid image file.");
+            event.target.value = "";
+            return;
+        }
+
+        if (file.size > MAX_IMAGE_SIZE) {
+            showError("Image Too Large", "Please select an image smaller than 5 MB.");
+            event.target.value = "";
+            return;
+        }
+
+        clearPreviewUrl();
+
+        const preview = URL.createObjectURL(file);
+
+        previewUrlRef.current = preview;
+
+        setEditImageFile(file);
+        setEditImagePreview(preview);
+        setRemoveImage(false);
+    };
+
+    const handleRemoveImage = async () => {
+        const confirmation = await Swal.fire({
+            title: "Remove Product Image?",
+            text: "The current product image will be removed when you save changes.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, Remove",
+            cancelButtonText: "Cancel",
+            confirmButtonColor: "#51232D",
+            cancelButtonColor: "#64748b",
+            customClass: {
+                popup: "rounded-2xl",
+                title: "text-base font-bold",
+                htmlContainer: "text-xs",
+            },
+        });
+
+        if (!confirmation.isConfirmed) return;
+
+        clearPreviewUrl();
+
+        setEditImageFile(null);
+        setEditImagePreview("");
+        setRemoveImage(true);
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+    };
+
+    const toggleCategory = (categoryId) => {
+        const id = String(categoryId);
+
+        setEditCategoryIds((previous) =>
+            previous.includes(id)
+                ? previous.filter((item) => item !== id)
+                : [...previous, id]
+        );
+    };
+
+    const filteredCategories = useMemo(() => {
+        const search = categorySearch.trim().toLowerCase();
+
+        if (!search) return categories;
+
+        return categories.filter((category) =>
+            getCategoryName(category).toLowerCase().includes(search)
+        );
+    }, [categories, categorySearch]);
+
+    const updateProduct = async (event) => {
+        event.preventDefault();
+
+        if (!editName.trim()) {
+            await showError("Product Name Required", "Please enter product name.");
+            return;
+        }
+
+        if (!editSku.trim()) {
+            await showError("SKU Required", "Please enter product SKU.");
+            return;
+        }
+
+        if (!editDescription.trim()) {
+            await showError("Description Required", "Please enter product description.");
+            return;
+        }
+
+        if (!editHowToUse.trim()) {
+            await showError("How to Use Required", "Please enter how to use instructions.");
+            return;
+        }
+
+        if (!editValidity.trim()) {
+            await showError("Validity Required", "Please enter product validity.");
+            return;
+        }
+
+        if (!editTermsAndConditions.trim()) {
+            await showError("Terms & Conditions Required", "Please enter terms and conditions.");
+            return;
+        }
+
+        const isCreate = isAddingProduct;
+
+        const confirmation = await Swal.fire({
+            title: isCreate ? "Add New Product?" : "Save Product Changes?",
+            text: isCreate
+                ? "The new product will be added to your product catalogue."
+                : "Your product details, status, image and categories will be updated.",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: isCreate ? "Yes, Add Product" : "Yes, Save Changes",
+            cancelButtonText: "Cancel",
+            confirmButtonColor: "#51232D",
+            cancelButtonColor: "#64748b",
+            customClass: {
+                popup: "rounded-2xl",
+                title: "text-base font-bold",
+                htmlContainer: "text-xs",
+            },
+        });
+
+        if (!confirmation.isConfirmed) return;
+
+        try {
+            setSaving(true);
+            setError("");
+            setNotice("");
+
+            const formData = new FormData();
+
+            formData.append("name", editName.trim());
+            formData.append("sku", editSku.trim());
+            formData.append("brandName", editBrand.trim());
+            formData.append("type", editType);
+            formData.append("description", editDescription.trim());
+            formData.append("howToUse", editHowToUse.trim());
+            formData.append("validity", editValidity.trim());
+            formData.append("termsAndConditions", editTermsAndConditions.trim());
+            formData.append("status", editStatus);
+            formData.append("categoryIds", JSON.stringify(editCategoryIds));
+
+            if (editImageFile) {
+                formData.append("image", editImageFile);
+            }
+
+            if (!isCreate && removeImage) {
+                formData.append("removeImage", "true");
+            }
+
+            const id = !isCreate ? getProductId(editingProduct) : null;
+
+            if (!isCreate && !id) {
+                throw new Error("Product ID not found.");
+            }
+
+            const response = await fetch(
+                isCreate
+                    ? `${API_URL}/woohoo/products`
+                    : `${API_URL}/woohoo/products/${encodeURIComponent(id)}`,
+                {
+                    method: isCreate ? "POST" : "PUT",
+                    headers: getAuthHeaders(false),
+                    body: formData,
+                }
+            );
+
+            const result = await readResponse(response);
+
+            if (response.status === 401 || response.status === 403) {
+                throw new Error("Your admin session is invalid or expired. Please login again.");
+            }
+
+            if (!response.ok || result.success === false) {
+                throw new Error(
+                    result.message ||
+                    (isCreate
+                        ? "Unable to add product."
+                        : "Unable to update product.")
+                );
+            }
+
+            clearPreviewUrl();
+
+            setIsAddingProduct(false);
+            setEditingProduct(null);
+            setEditImageFile(null);
+            setEditImagePreview("");
+            setRemoveImage(false);
+
+            await fetchProducts();
+
+            await showSuccess(
+                isCreate ? "Product Added" : "Product Updated",
+                result.message ||
+                (isCreate
+                    ? "Product added successfully."
+                    : "Product details updated successfully.")
+            );
+        } catch (err) {
+            setError(
+                err.message ||
+                (isCreate ? "Unable to add product." : "Unable to update product.")
+            );
+
+            await showError(
+                isCreate ? "Add Product Failed" : "Update Failed",
+                err.message
+            );
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const activateSelectedProducts = async () => {
         if (bulkActivating) return;
 
@@ -874,7 +1232,7 @@ export default function ProductsPage() {
 
                 setSelectedProduct((previous) =>
                     previous &&
-                    successfulIds.includes(String(getProductId(previous)))
+                        successfulIds.includes(String(getProductId(previous)))
                         ? { ...previous, status: "active" }
                         : previous
                 );
@@ -883,9 +1241,7 @@ export default function ProductsPage() {
             clearSelection();
 
             if (failedItems.length === 0) {
-                setNotice(
-                    `${successfulIds.length} product(s) successfully activated.`
-                );
+                setNotice(`${successfulIds.length} product(s) successfully activated.`);
 
                 await showSuccess(
                     "Products Activated",
@@ -913,6 +1269,7 @@ export default function ProductsPage() {
             await fetchProducts();
         } catch (err) {
             setError(err.message || "Unable to activate selected products.");
+
             await showError(
                 "Activation Failed",
                 err.message || "Unable to activate selected products."
@@ -975,237 +1332,9 @@ export default function ProductsPage() {
             );
         } catch (err) {
             setError(err.message || "Product synchronization failed.");
-            showError("Synchronization Failed", err.message);
+            await showError("Synchronization Failed", err.message);
         } finally {
             setSyncing(false);
-        }
-    };
-
-    const openEditModal = (product) => {
-        clearPreviewUrl();
-
-        setEditingProduct(product);
-        setEditStatus(getProductStatus(product));
-        setEditImageFile(null);
-        setEditImagePreview(getProductImage(product));
-        setRemoveImage(false);
-        setEditCategoryIds(getProductCategoryIds(product));
-        setCategorySearch("");
-        setError("");
-        setNotice("");
-
-        if (fileInputRef.current) {
-            fileInputRef.current.value = "";
-        }
-    };
-
-    const closeEditModal = () => {
-        if (saving) return;
-
-        clearPreviewUrl();
-
-        setEditingProduct(null);
-        setEditStatus("new");
-        setEditImageFile(null);
-        setEditImagePreview("");
-        setRemoveImage(false);
-        setEditCategoryIds([]);
-        setCategorySearch("");
-
-        if (fileInputRef.current) {
-            fileInputRef.current.value = "";
-        }
-    };
-
-    const handleImageChange = (event) => {
-        const file = event.target.files?.[0];
-
-        if (!file) return;
-
-        if (!file.type.startsWith("image/")) {
-            showError("Invalid Image", "Please select a valid image file.");
-            event.target.value = "";
-            return;
-        }
-
-        if (file.size > MAX_IMAGE_SIZE) {
-            showError("Image Too Large", "Please select an image smaller than 5 MB.");
-            event.target.value = "";
-            return;
-        }
-
-        clearPreviewUrl();
-
-        const preview = URL.createObjectURL(file);
-
-        previewUrlRef.current = preview;
-
-        setEditImageFile(file);
-        setEditImagePreview(preview);
-        setRemoveImage(false);
-    };
-
-    const handleRemoveImage = async () => {
-        const confirmation = await Swal.fire({
-            title: "Remove Product Image?",
-            text: "The current product image will be removed when you save changes.",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonText: "Yes, Remove",
-            cancelButtonText: "Cancel",
-            confirmButtonColor: "#51232D",
-            cancelButtonColor: "#64748b",
-            customClass: {
-                popup: "rounded-2xl",
-                title: "text-base font-bold",
-                htmlContainer: "text-xs",
-            },
-        });
-
-        if (!confirmation.isConfirmed) return;
-
-        clearPreviewUrl();
-
-        setEditImageFile(null);
-        setEditImagePreview("");
-        setRemoveImage(true);
-
-        if (fileInputRef.current) {
-            fileInputRef.current.value = "";
-        }
-    };
-
-    const toggleCategory = (categoryId) => {
-        const id = String(categoryId);
-
-        setEditCategoryIds((previous) =>
-            previous.includes(id)
-                ? previous.filter((item) => item !== id)
-                : [...previous, id]
-        );
-    };
-
-    const filteredCategories = useMemo(() => {
-        const search = categorySearch.trim().toLowerCase();
-
-        if (!search) return categories;
-
-        return categories.filter((category) =>
-            getCategoryName(category).toLowerCase().includes(search)
-        );
-    }, [categories, categorySearch]);
-
-    const updateProduct = async (event) => {
-        event.preventDefault();
-
-        if (!editingProduct) return;
-
-        const confirmation = await Swal.fire({
-            title: "Save Product Changes?",
-            text: "Your product status, image and category assignments will be updated.",
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Yes, Save Changes",
-            cancelButtonText: "Cancel",
-            confirmButtonColor: "#51232D",
-            cancelButtonColor: "#64748b",
-            customClass: {
-                popup: "rounded-2xl",
-                title: "text-base font-bold",
-                htmlContainer: "text-xs",
-            },
-        });
-
-        if (!confirmation.isConfirmed) return;
-
-        try {
-            const id = getProductId(editingProduct);
-
-            if (!id) {
-                throw new Error("Product ID not found.");
-            }
-
-            setSaving(true);
-            setError("");
-            setNotice("");
-
-            const formData = new FormData();
-
-            formData.append("status", editStatus);
-            formData.append("categoryIds", JSON.stringify(editCategoryIds));
-
-            if (editImageFile) {
-                formData.append("image", editImageFile);
-            }
-
-            if (removeImage) {
-                formData.append("removeImage", "true");
-            }
-
-            const response = await fetch(
-                `${API_URL}/woohoo/products/${encodeURIComponent(id)}`,
-                {
-                    method: "PUT",
-                    headers: getAuthHeaders(false),
-                    body: formData,
-                }
-            );
-
-            const result = await readResponse(response);
-
-            if (response.status === 401 || response.status === 403) {
-                throw new Error("Your admin session is invalid or expired. Please login again.");
-            }
-
-            if (!response.ok || result.success === false) {
-                throw new Error(result.message || "Unable to update product.");
-            }
-
-            const updatedProduct =
-                result.data?.product ||
-                result.product ||
-                result.data ||
-                {};
-
-            const finalProduct = {
-                ...editingProduct,
-                ...updatedProduct,
-                status: editStatus,
-                categoryIds: editCategoryIds,
-            };
-
-            setProducts((previous) =>
-                previous.map((product) =>
-                    String(getProductId(product)) === String(id)
-                        ? { ...product, ...finalProduct }
-                        : product
-                )
-            );
-
-            if (
-                selectedProduct &&
-                String(getProductId(selectedProduct)) === String(id)
-            ) {
-                setSelectedProduct(finalProduct);
-            }
-
-            clearPreviewUrl();
-            setEditingProduct(null);
-            setEditImageFile(null);
-            setEditImagePreview("");
-            setRemoveImage(false);
-
-            await fetchProducts();
-
-            await showSuccess(
-                "Product Updated",
-                result.message || "Product, image and categories updated successfully."
-            );
-        } catch (err) {
-            setError(err.message || "Unable to update product.");
-            showError("Update Failed", err.message);
-        } finally {
-            setSaving(false);
         }
     };
 
@@ -1214,10 +1343,9 @@ export default function ProductsPage() {
 
         try {
             await navigator.clipboard.writeText(String(value));
-
             await showSuccess("Copied Successfully", "Value copied to clipboard.");
         } catch {
-            showError("Copy Failed", "Unable to copy this value.");
+            await showError("Copy Failed", "Unable to copy this value.");
         }
     };
 
@@ -1511,18 +1639,29 @@ export default function ProductsPage() {
                     </div>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={() => {
-                        fetchProducts();
-                        fetchCategories();
-                    }}
-                    disabled={loading || syncing}
-                    className={`${secondaryButton} w-full sm:w-auto`}
-                >
-                    <RotateCcw size={14} className={loading ? "animate-spin" : ""} />
-                    Refresh Products
-                </button>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <button
+                        type="button"
+                        onClick={openAddModal}
+                        className={`${primaryButton} w-full sm:w-auto`}
+                    >
+                        <Plus size={15} />
+                        Add Product
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => {
+                            fetchProducts();
+                            fetchCategories();
+                        }}
+                        disabled={loading || syncing}
+                        className={`${secondaryButton} w-full sm:w-auto`}
+                    >
+                        <RotateCcw size={14} className={loading ? "animate-spin" : ""} />
+                        Refresh Products
+                    </button>
+                </div>
             </div>
 
             {error && (
@@ -1625,11 +1764,7 @@ export default function ProductsPage() {
                             disabled={loading || bulkActivating || selectableProductIds.length === 0}
                             className={secondaryButton}
                         >
-                            {allProductsSelected ? (
-                                <X size={14} />
-                            ) : (
-                                <CheckSquare size={14} />
-                            )}
+                            {allProductsSelected ? <X size={14} /> : <CheckSquare size={14} />}
                             {allProductsSelected ? "Deselect All" : "Select All"}
                         </button>
 
@@ -1685,7 +1820,7 @@ export default function ProductsPage() {
                     filterOptions={filterOptions}
                     filterKey="tableStatus"
                     searchPlaceholder="Search name, SKU, brand..."
-                    emptyMessage="No products found. Sync Woohoo products to get started."
+                    emptyMessage="No products found. Add a product or sync Woohoo products to get started."
                     pageSizeOptions={[10, 25, 50, 100]}
                     defaultPageSize={10}
                     exportFileName="woohoo-products"
@@ -1757,6 +1892,7 @@ export default function ProductsPage() {
                                 <DetailItem label="Minimum Price" value={formatPrice(getMinPrice(selectedProduct))} icon={IndianRupee} />
                                 <DetailItem label="Maximum Price" value={formatPrice(getMaxPrice(selectedProduct))} icon={IndianRupee} />
                                 <DetailItem label="Brand" value={getBrand(selectedProduct)} icon={ShoppingBag} />
+                                <DetailItem label="Product Type" value={getProductType(selectedProduct)} icon={Tag} />
                                 <DetailItem label="Last Synced" value={formatDate(getLastSync(selectedProduct))} icon={CalendarDays} />
                                 <DetailItem label="Created At" value={formatDate(selectedProduct.createdAt || selectedProduct.created_at)} icon={CalendarDays} />
                             </div>
@@ -1794,8 +1930,35 @@ export default function ProductsPage() {
                                 <p className="mb-2 text-[11px] font-semibold text-slate-700">
                                     Description
                                 </p>
-                                <p className="break-words rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs leading-5 text-slate-500">
+                                <p className="whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs leading-5 text-slate-500">
                                     {getDescription(selectedProduct) || "No description available."}
+                                </p>
+                            </div>
+
+                            <div className="mt-4">
+                                <p className="mb-2 text-[11px] font-semibold text-slate-700">
+                                    How to Use
+                                </p>
+                                <p className="whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs leading-5 text-slate-500">
+                                    {getHowToUse(selectedProduct) || "No instructions available."}
+                                </p>
+                            </div>
+
+                            <div className="mt-4">
+                                <p className="mb-2 text-[11px] font-semibold text-slate-700">
+                                    Validity
+                                </p>
+                                <p className="break-words rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs leading-5 text-slate-500">
+                                    {getValidity(selectedProduct)}
+                                </p>
+                            </div>
+
+                            <div className="mt-4">
+                                <p className="mb-2 text-[11px] font-semibold text-slate-700">
+                                    Terms & Conditions
+                                </p>
+                                <p className="whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs leading-5 text-slate-500">
+                                    {getTermsAndConditions(selectedProduct) || "No terms and conditions available."}
                                 </p>
                             </div>
 
@@ -1878,29 +2041,36 @@ export default function ProductsPage() {
                 </div>
             )}
 
-            {editingProduct && (
+            {(editingProduct || isAddingProduct) && (
                 <div
                     className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-[3px] sm:items-center sm:p-4"
                     onClick={closeEditModal}
                 >
                     <div
-                        className="max-h-[94dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl"
+                        className="max-h-[94dvh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl"
                         onClick={(event) => event.stopPropagation()}
                     >
                         <div className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3.5 sm:px-5">
                             <div className="flex items-center gap-2.5">
                                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F8F5EF] text-[#51232D]">
-                                    <Pencil size={16} />
+                                    {isAddingProduct ? (
+                                        <ImagePlus size={16} />
+                                    ) : (
+                                        <Pencil size={16} />
+                                    )}
                                 </div>
                                 <div>
                                     <h3 className="text-sm font-bold text-slate-900">
-                                        Edit Product
+                                        {isAddingProduct ? "Add New Product" : "Edit Product"}
                                     </h3>
                                     <p className="mt-0.5 text-[10px] text-slate-500">
-                                        Update product image, status and categories.
+                                        {isAddingProduct
+                                            ? "Enter product details to add a new product."
+                                            : "Update product information, image and categories."}
                                     </p>
                                 </div>
                             </div>
+
                             <button
                                 type="button"
                                 onClick={closeEditModal}
@@ -1912,19 +2082,159 @@ export default function ProductsPage() {
                         </div>
 
                         <form onSubmit={updateProduct} className="space-y-4 p-4 sm:p-5">
-                            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                                <ProductImage product={editingProduct} size="h-12 w-12" />
-                                <div className="min-w-0">
-                                    <p className="break-words text-xs font-bold text-slate-800">
-                                        {getProductName(editingProduct)}
+                            {!isAddingProduct && editingProduct && (
+                                <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                                    <ProductImage product={editingProduct} size="h-12 w-12" />
+                                    <div className="min-w-0">
+                                        <p className="break-words text-xs font-bold text-slate-800">
+                                            {getProductName(editingProduct)}
+                                        </p>
+                                        <p className="mt-1 text-[10px] text-slate-500">
+                                            SKU: {getProductSku(editingProduct)}
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="rounded-xl border border-slate-200 p-3.5">
+                                <div className="mb-3">
+                                    <p className="text-xs font-bold text-slate-800">
+                                        Basic Product Information
                                     </p>
-                                    <p className="mt-1 text-[10px] text-slate-500">
-                                        SKU: {getProductSku(editingProduct)}
+                                    <p className="mt-1 text-[10px] text-slate-400">
+                                        Enter product name, SKU, brand and product type.
                                     </p>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    <div>
+                                        <label className="mb-1.5 block text-[11px] font-semibold text-slate-700">
+                                            Product Name <span className="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={editName}
+                                            onChange={(event) => setEditName(event.target.value)}
+                                            placeholder="Enter product name"
+                                            className={inputClass}
+                                            required
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-1.5 block text-[11px] font-semibold text-slate-700">
+                                            SKU <span className="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={editSku}
+                                            onChange={(event) => setEditSku(event.target.value)}
+                                            placeholder="Enter product SKU"
+                                            className={inputClass}
+                                            required
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-1.5 block text-[11px] font-semibold text-slate-700">
+                                            Brand Name
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={editBrand}
+                                            onChange={(event) => setEditBrand(event.target.value)}
+                                            placeholder="Enter brand name"
+                                            className={inputClass}
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-1.5 block text-[11px] font-semibold text-slate-700">
+                                            Product Type <span className="text-red-500">*</span>
+                                        </label>
+                                        <select
+                                            value={editType}
+                                            onChange={(event) => setEditType(event.target.value)}
+                                            className={inputClass}
+                                            required
+                                        >
+                                            <option value="online">Online</option>
+                                            <option value="offline">Offline</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div>
+                            <div className="rounded-xl border border-slate-200 p-3.5">
+                                <div className="mb-3">
+                                    <p className="text-xs font-bold text-slate-800">
+                                        Product Description
+                                    </p>
+                                    <p className="mt-1 text-[10px] text-slate-400">
+                                        Add product description and usage information.
+                                    </p>
+                                </div>
+
+                                <div className="space-y-3">
+                                    <div>
+                                        <label className="mb-1.5 block text-[11px] font-semibold text-slate-700">
+                                            Description <span className="text-red-500">*</span>
+                                        </label>
+                                        <textarea
+                                            value={editDescription}
+                                            onChange={(event) => setEditDescription(event.target.value)}
+                                            placeholder="Enter product description"
+                                            rows={3}
+                                            className={textareaClass}
+                                            required
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-1.5 block text-[11px] font-semibold text-slate-700">
+                                            How to Use <span className="text-red-500">*</span>
+                                        </label>
+                                        <textarea
+                                            value={editHowToUse}
+                                            onChange={(event) => setEditHowToUse(event.target.value)}
+                                            placeholder="Enter instructions for using this product"
+                                            rows={3}
+                                            className={textareaClass}
+                                            required
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-1.5 block text-[11px] font-semibold text-slate-700">
+                                            Validity <span className="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={editValidity}
+                                            onChange={(event) => setEditValidity(event.target.value)}
+                                            placeholder="Enter product validity"
+                                            className={inputClass}
+                                            required
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="mb-1.5 block text-[11px] font-semibold text-slate-700">
+                                            Terms & Conditions <span className="text-red-500">*</span>
+                                        </label>
+                                        <textarea
+                                            value={editTermsAndConditions}
+                                            onChange={(event) => setEditTermsAndConditions(event.target.value)}
+                                            placeholder="Enter terms and conditions"
+                                            rows={4}
+                                            className={textareaClass}
+                                            required
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="rounded-xl border border-slate-200 p-3.5">
                                 <label className="mb-1.5 block text-[11px] font-semibold text-slate-700">
                                     Product Status
                                 </label>
@@ -2157,7 +2467,9 @@ export default function ProductsPage() {
                                     ) : (
                                         <Save size={14} />
                                     )}
-                                    {saving ? "Saving..." : "Save Changes"}
+                                    {saving
+                                        ? (isAddingProduct ? "Adding Product..." : "Saving...")
+                                        : (isAddingProduct ? "Add Product" : "Save Changes")}
                                 </button>
                             </div>
                         </form>

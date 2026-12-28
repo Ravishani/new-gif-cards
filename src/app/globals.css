@@ -10,6 +10,8 @@
     --website-background: #F8F5EF;
     --website-surface: #FFFFFF;
     --website-text: #35151D;
+    --website-footer-background: #35151D;
+    --website-footer-text: #FFFFFF;
 
     --background: var(--website-background);
     --foreground: var(--website-text);
@@ -29,6 +31,9 @@
 
     --surface: var(--website-surface);
     --card: var(--website-surface);
+
+    --footer-background: var(--website-footer-background);
+    --footer-text: var(--website-footer-text);
 
     --muted: color-mix(in srgb, var(--website-text) 52%, white);
     --border: color-mix(in srgb, var(--website-text) 12%, var(--website-surface));
@@ -84,6 +89,9 @@
 
     --color-card: var(--card);
     --color-surface: var(--surface);
+
+    --color-footer: var(--footer-background);
+    --color-footer-text: var(--footer-text);
 
     --color-button-primary: var(--button-primary);
     --color-button-secondary: var(--button-secondary);
@@ -142,6 +150,14 @@ select {
 
 .bg-theme-surface {
     background-color: var(--surface);
+}
+
+.bg-theme-footer {
+    background-color: var(--footer-background);
+}
+
+.text-theme-footer {
+    color: var(--footer-text);
 }
 
 .text-theme-primary {

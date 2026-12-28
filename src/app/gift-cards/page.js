@@ -295,7 +295,7 @@ export default function GiftCardProducts() {
                                         <div className="px-1 pb-1 pt-2.5 text-center sm:pt-3">
                                             <h3
                                                 title={name}
-                                                className="h-5 truncate whitespace-nowrap text-[10px] font-semibold leading-5 text-[var(--website-text,#35151D)] transition-colors duration-300 group-hover:text-[var(--website-primary,#51232D)] sm:h-6 sm:text-xs sm:leading-6 lg:text-sm"
+                                                className="h-5 truncate whitespace-nowrap text-[10px] font-semibold leading-5 text-[var(--website-text,#35151D)] transition-colors duration-300 group-hover:text-[var(--website-primary,#51232D)] sm:h-6 sm:text-xs sm:leading-6 lg:text-[1rem]"
                                             >
                                                 {name}
                                             </h3>
@@ -303,7 +303,7 @@ export default function GiftCardProducts() {
                                             <div className="mt-1.5 flex items-center justify-center gap-1.5">
                                                 <span className="h-px w-3 bg-[var(--website-accent,#DCC18F)]" />
 
-                                                <span className="text-[7px] font-semibold uppercase tracking-[1px] text-[var(--website-secondary,#B89559)] sm:text-[8px]">
+                                                <span className="text-[7px] font-semibold uppercase tracking-[1px] text-[var(--website-secondary,#B89559)] sm:text-[10px]">
                                                     Thoughtfully Chosen
                                                 </span>
 

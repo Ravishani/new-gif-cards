@@ -39,6 +39,12 @@ const API_ORIGIN = API_URL.replace(/\/api$/, "");
 const PRODUCTS_ENDPOINT = `${API_URL}/products`;
 const CATEGORIES_ENDPOINT = `${API_URL}/categories`;
 const SITE_SETTINGS_ENDPOINT = `${API_URL}/site-settings`;
+const WEBSITE_COLORS_ENDPOINT = `${API_URL}/website-colors`;
+
+const defaultFooterColors = {
+    footerBackgroundColor: "#35151D",
+    footerTextColor: "#FFFFFF",
+};
 
 const getImageUrl = (path) => {
     if (!path || typeof path !== "string") return "";
@@ -170,6 +176,7 @@ export default function Footer() {
     const [products, setProducts] = useState([]);
 
     const [settings, setSettings] = useState(defaultSettings);
+    const [footerColors, setFooterColors] = useState(defaultFooterColors);
     const [footerLoading, setFooterLoading] = useState(true);
 
     const fetchSiteSettings = useCallback(async (signal) => {
@@ -227,6 +234,50 @@ export default function Footer() {
             if (error.name === "AbortError") return;
 
             console.error("Footer Site Settings Error:", error);
+        }
+    }, []);
+
+    const fetchWebsiteColors = useCallback(async (signal) => {
+        try {
+            const response = await fetch(WEBSITE_COLORS_ENDPOINT, {
+                method: "GET",
+                headers: {
+                    Accept: "application/json",
+                },
+                cache: "no-store",
+                signal,
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || result?.success === false) {
+                throw new Error(
+                    result?.message || "Unable to load website colors."
+                );
+            }
+
+            if (signal?.aborted) return;
+
+            const colors =
+                result?.data?.colors ||
+                result?.data?.websiteColors ||
+                result?.data ||
+                result?.colors ||
+                result?.websiteColors ||
+                {};
+
+            setFooterColors({
+                footerBackgroundColor:
+                    colors.footerBackgroundColor ||
+                    defaultFooterColors.footerBackgroundColor,
+                footerTextColor:
+                    colors.footerTextColor ||
+                    defaultFooterColors.footerTextColor,
+            });
+        } catch (error) {
+            if (error.name === "AbortError") return;
+
+            console.error("Footer Website Colors Error:", error);
         }
     }, []);
 
@@ -316,9 +367,10 @@ export default function Footer() {
 
         fetchSiteSettings(controller.signal);
         fetchFooterData(controller.signal);
+        fetchWebsiteColors(controller.signal);
 
         return () => controller.abort();
-    }, [fetchSiteSettings, fetchFooterData]);
+    }, [fetchSiteSettings, fetchFooterData, fetchWebsiteColors]);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -420,10 +472,16 @@ export default function Footer() {
         ? settings.copyright
             .replace(/\{year\}/gi, String(new Date().getFullYear()))
             .replace(/\{siteName\}/gi, settings.siteName)
-        : `© $2026 ${settings.siteName}. All rights reserved.`;
+        : `© ${new Date().getFullYear()} ${settings.siteName}. All rights reserved.`;
 
     return (
-        <footer className="relative isolate overflow-hidden bg-[var(--website-primary,#51232D)] text-[var(--website-background,#F8F5EF)]">
+        <footer
+            style={{
+                "--website-footer-background": footerColors.footerBackgroundColor,
+                "--website-footer-text": footerColors.footerTextColor,
+            }}
+            className="relative isolate overflow-hidden bg-[var(--website-footer-background,var(--website-primary,#51232D))] text-[var(--website-footer-text,var(--website-background,#F8F5EF))]"
+        >
             <div className="pointer-events-none absolute -left-40 -top-40 h-[450px] w-[450px] rounded-full bg-[var(--website-secondary,#B89559)] opacity-15 blur-[140px]" />
 
             <div className="pointer-events-none absolute -right-40 top-1/4 h-[450px] w-[450px] rounded-full bg-[var(--website-accent,#DCC18F)] opacity-10 blur-[140px]" />
@@ -452,17 +510,17 @@ export default function Footer() {
                                 />
                             ) : (
                                 <span className="flex items-center gap-3">
-                                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--website-secondary,#B89559)] text-[var(--website-background,#F8F5EF)] shadow-lg">
+                                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--website-secondary,#B89559)] text-[var(--website-footer-text,var(--website-background,#F8F5EF))] shadow-lg">
                                         <IconGift size={27} stroke={1.7} />
                                     </span>
-                                    <span className="text-lg font-bold text-[var(--website-background,#F8F5EF)]">
+                                    <span className="text-lg font-bold text-[var(--website-footer-text,var(--website-background,#F8F5EF))]">
                                         {settings.siteName}
                                     </span>
                                 </span>
                             )}
                         </Link>
 
-                        <p className="mt-5 max-w-[290px] text-[13px] leading-[1.9] text-[var(--website-background,#F8F5EF)]/65">
+                        <p className="mt-5 max-w-[290px] text-[13px] leading-[1.9] text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/65">
                             {settings.footerDescription}
                         </p>
 
@@ -475,7 +533,7 @@ export default function Footer() {
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         aria-label={social.label}
-                                        className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--website-background,#F8F5EF)]/15 bg-[var(--website-background,#F8F5EF)]/5 text-[var(--website-background,#F8F5EF)]/70 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--website-accent,#DCC18F)] hover:bg-[var(--website-secondary,#B89559)] hover:text-[var(--website-background,#F8F5EF)]"
+                                        className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--website-footer-text,var(--website-background,#F8F5EF))]/15 bg-[var(--website-footer-text,var(--website-background,#F8F5EF))]/5 text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/70 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--website-accent,#DCC18F)] hover:bg-[var(--website-secondary,#B89559)] hover:text-[var(--website-footer-text,var(--website-background,#F8F5EF))]"
                                     >
                                         {social.icon}
                                     </a>
@@ -488,7 +546,7 @@ export default function Footer() {
                                 size={13}
                                 className="text-[var(--website-accent,#DCC18F)]"
                             />
-                            <span className="text-[10px] font-semibold tracking-wide text-[var(--website-background,#F8F5EF)]/70">
+                            <span className="text-[12px] font-semibold tracking-wide text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/70">
                                 A little gift, a lot of happiness
                             </span>
                         </div>
@@ -524,19 +582,19 @@ export default function Footer() {
                                     <IconSparkles size={16} />
                                 </span>
 
-                                <h3 className="text-[12px] font-black uppercase tracking-[0.16em] text-[var(--website-background,#F8F5EF)]">
+                                <h3 className="text-[13px] font-black uppercase tracking-[0.16em] text-[var(--website-footer-text,var(--website-background,#F8F5EF))]">
                                     Gift Inspiration
                                 </h3>
                             </div>
 
-                            <p className="mt-4 text-[13px] leading-6 text-[var(--website-background,#F8F5EF)]/65">
+                            <p className="mt-4 text-[13px] leading-6 text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/65">
                                 Discover new gift cards, special offers and
                                 exciting gifting ideas delivered to your inbox.
                             </p>
                         </div>
 
                         <form onSubmit={handleSubscribe}>
-                            <div className="flex h-[52px] items-center rounded-lg border border-[var(--website-background,#F8F5EF)]/20 bg-[var(--website-background,#F8F5EF)]/10 p-1 transition-all focus-within:border-[var(--website-accent,#DCC18F)]">
+                            <div className="flex h-[52px] items-center rounded-lg border border-[var(--website-footer-text,var(--website-background,#F8F5EF))]/20 bg-[var(--website-footer-text,var(--website-background,#F8F5EF))]/10 p-1 transition-all focus-within:border-[var(--website-accent,#DCC18F)]">
                                 <IconMail
                                     size={17}
                                     className="ml-3 shrink-0 text-[var(--website-accent,#DCC18F)]"
@@ -550,20 +608,20 @@ export default function Footer() {
                                     }
                                     placeholder="Your email address"
                                     required
-                                    className="h-full min-w-0 flex-1 bg-transparent px-3 text-[12px] text-[var(--website-background,#F8F5EF)] outline-none placeholder:text-[var(--website-background,#F8F5EF)]/45"
+                                    className="h-full min-w-0 flex-1 bg-transparent px-3 text-[13px] text-[var(--website-footer-text,var(--website-background,#F8F5EF))] outline-none placeholder:text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/45"
                                 />
 
                                 <button
                                     type="submit"
                                     aria-label="Subscribe"
-                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--website-secondary,#B89559)] text-[var(--website-background,#F8F5EF)] transition-all hover:bg-[var(--website-accent,#DCC18F)] hover:text-[var(--website-primary,#51232D)]"
+                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--website-secondary,#B89559)] text-[var(--website-footer-text,var(--website-background,#F8F5EF))] transition-all hover:bg-[var(--website-accent,#DCC18F)] hover:text-[var(--website-primary,#51232D)]"
                                 >
                                     <IconSend size={17} />
                                 </button>
                             </div>
                         </form>
 
-                        <div className="mt-3 flex items-center gap-2 text-[10px] text-[var(--website-background,#F8F5EF)]/50">
+                        <div className="mt-3 flex items-center gap-2 text-[12px] text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/50">
                             <IconShieldCheck
                                 size={14}
                                 className="text-[var(--website-accent,#DCC18F)]"
@@ -575,7 +633,7 @@ export default function Footer() {
                     </div>
                 </div>
 
-                <div className="border-y border-[var(--website-background,#F8F5EF)]/15 py-6">
+                <div className="border-y border-[var(--website-footer-text,var(--website-background,#F8F5EF))]/15 py-6">
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
                         <InfoCard
                             icon={<IconCreditCard size={20} />}
@@ -603,9 +661,9 @@ export default function Footer() {
                     </div>
                 </div>
 
-                <div className="grid gap-8 border-b border-[var(--website-background,#F8F5EF)]/15 py-8 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-8 border-b border-[var(--website-footer-text,var(--website-background,#F8F5EF))]/15 py-8 sm:grid-cols-2 lg:grid-cols-3">
                     <div>
-                        <p className="mb-4 text-[11px] font-black uppercase tracking-[0.15em] text-[var(--website-accent,#DCC18F)]">
+                        <p className="mb-4 text-[12px] font-black uppercase tracking-[0.15em] text-[var(--website-accent,#DCC18F)]">
                             Customer Support
                         </p>
 
@@ -614,7 +672,7 @@ export default function Footer() {
                                 <Link
                                     key={item.name}
                                     href={item.href}
-                                    className="text-[11px] text-[var(--website-background,#F8F5EF)]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
+                                    className="text-[12px] text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/65 transition hover:text-[var(--website-accent,#DCC18F)]"
                                 >
                                     {item.name}
                                 </Link>
@@ -627,11 +685,11 @@ export default function Footer() {
 
                 <div className="flex flex-col gap-5 py-7 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <p className="text-[11px] font-medium text-[var(--website-background,#F8F5EF)]/65">
+                        <p className="text-[12px] font-medium text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/65">
                             {copyrightText}
                         </p>
 
-                        <p className="mt-1.5 text-[10px] text-[var(--website-background,#F8F5EF)]/45">
+                        <p className="mt-1.5 text-[12px] text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/45">
                             {settings.siteName} — Thoughtful Gifting. Endless Happiness.
                         </p>
                     </div>
@@ -639,21 +697,21 @@ export default function Footer() {
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                         <Link
                             href="/privacy-policy"
-                            className="text-[11px] font-medium text-[var(--website-background,#F8F5EF)]/60 transition hover:text-[var(--website-accent,#DCC18F)]"
+                            className="text-[12px] font-medium text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/60 transition hover:text-[var(--website-accent,#DCC18F)]"
                         >
                             Privacy Policy
                         </Link>
 
                         <Link
                             href="/terms"
-                            className="text-[11px] font-medium text-[var(--website-background,#F8F5EF)]/60 transition hover:text-[var(--website-accent,#DCC18F)]"
+                            className="text-[12px] font-medium text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/60 transition hover:text-[var(--website-accent,#DCC18F)]"
                         >
                             Terms & Conditions
                         </Link>
 
                         <Link
                             href="/refund-policy"
-                            className="text-[11px] font-medium text-[var(--website-background,#F8F5EF)]/60 transition hover:text-[var(--website-accent,#DCC18F)]"
+                            className="text-[12px] font-medium text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/60 transition hover:text-[var(--website-accent,#DCC18F)]"
                         >
                             Refund Policy
                         </Link>
@@ -665,7 +723,7 @@ export default function Footer() {
                 type="button"
                 onClick={scrollToTop}
                 aria-label="Back to top"
-                className={`group fixed bottom-5 right-5 z-50 flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[var(--website-accent,#DCC18F)]/50 bg-[var(--website-primary,#51232D)] text-[var(--website-background,#F8F5EF)] shadow-xl backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:scale-105 sm:bottom-7 sm:right-7 ${
+                className={`group fixed bottom-5 right-5 z-50 flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[var(--website-accent,#DCC18F)]/50 bg-[var(--website-footer-background,var(--website-primary,#51232D))] text-[var(--website-footer-text,var(--website-background,#F8F5EF))] shadow-xl backdrop-blur-xl transition-all duration-500 hover:-translate-y-1 hover:scale-105 sm:bottom-7 sm:right-7 ${
                     scrollProgress > 5
                         ? "visible translate-y-0 opacity-100"
                         : "invisible translate-y-5 opacity-0"
@@ -702,7 +760,7 @@ export default function Footer() {
                     />
                 </svg>
 
-                <span className="absolute inset-[7px] rounded-full bg-[var(--website-primary,#51232D)] transition group-hover:bg-[var(--website-secondary,#B89559)]" />
+                <span className="absolute inset-[7px] rounded-full bg-[var(--website-footer-background,var(--website-primary,#51232D))] transition group-hover:bg-[var(--website-secondary,#B89559)]" />
 
                 <IconArrowUp
                     size={19}
@@ -727,12 +785,12 @@ function FooterColumn({
                     {icon}
                 </span>
 
-                <h3 className="text-[12px] font-black uppercase tracking-[0.13em] text-[var(--website-background,#F8F5EF)]">
+                <h3 className="text-[13px] font-black uppercase tracking-[0.13em] text-[var(--website-footer-text,var(--website-background,#F8F5EF))]">
                     {title}
                 </h3>
             </div>
 
-            <p className="mt-2 text-[10px] text-[var(--website-accent,#DCC18F)]/75">
+            <p className="mt-2 text-[12px] text-[var(--website-accent,#DCC18F)]/75">
                 {subtitle}
             </p>
 
@@ -740,7 +798,7 @@ function FooterColumn({
                 {loading ? (
                     [1, 2, 3, 4, 5].map((item) => (
                         <li key={item}>
-                            <div className="h-3 w-28 animate-pulse rounded bg-[var(--website-background,#F8F5EF)]/15" />
+                            <div className="h-3 w-28 animate-pulse rounded bg-[var(--website-footer-text,var(--website-background,#F8F5EF))]/15" />
                         </li>
                     ))
                 ) : links.length > 0 ? (
@@ -748,7 +806,7 @@ function FooterColumn({
                         <li key={`${item.name}-${item.href}`}>
                             <Link
                                 href={item.href}
-                                className="group inline-flex items-center gap-2 text-[12px] font-medium text-[var(--website-background,#F8F5EF)]/70 transition-all duration-300 hover:translate-x-1 hover:text-[var(--website-accent,#DCC18F)]"
+                                className="group inline-flex items-center gap-2 text-[13px] font-medium text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/70 transition-all duration-300 hover:translate-x-1 hover:text-[var(--website-accent,#DCC18F)]"
                             >
                                 <span>{item.name}</span>
 
@@ -760,7 +818,7 @@ function FooterColumn({
                         </li>
                     ))
                 ) : (
-                    <li className="text-[11px] text-[var(--website-background,#F8F5EF)]/50">
+                    <li className="text-[12px] text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/50">
                         No items available
                     </li>
                 )}
@@ -771,17 +829,17 @@ function FooterColumn({
 
 function InfoCard({ icon, title, text }) {
     return (
-        <div className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-3 transition-all duration-300 hover:border-[var(--website-background,#F8F5EF)]/15 hover:bg-[var(--website-background,#F8F5EF)]/5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--website-background,#F8F5EF)]/10 text-[var(--website-accent,#DCC18F)] transition-all duration-300 group-hover:bg-[var(--website-secondary,#B89559)] group-hover:text-[var(--website-background,#F8F5EF)]">
+        <div className="group flex items-center gap-3 rounded-xl border border-transparent px-3 py-3 transition-all duration-300 hover:border-[var(--website-footer-text,var(--website-background,#F8F5EF))]/15 hover:bg-[var(--website-footer-text,var(--website-background,#F8F5EF))]/5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--website-footer-text,var(--website-background,#F8F5EF))]/10 text-[var(--website-accent,#DCC18F)] transition-all duration-300 group-hover:bg-[var(--website-secondary,#B89559)] group-hover:text-[var(--website-footer-text,var(--website-background,#F8F5EF))]">
                 {icon}
             </div>
 
             <div className="min-w-0">
-                <p className="text-[11px] font-bold text-[var(--website-background,#F8F5EF)]/90">
+                <p className="text-[12px] font-bold text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/90">
                     {title}
                 </p>
 
-                <p className="mt-1 text-[10px] leading-4 text-[var(--website-background,#F8F5EF)]/60">
+                <p className="mt-1 text-[12px] leading-4 text-[var(--website-footer-text,var(--website-background,#F8F5EF))]/60">
                     {text}
                 </p>
             </div>

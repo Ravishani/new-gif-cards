@@ -33,6 +33,8 @@ const DEFAULT_COLORS = {
     backgroundColor: "#F8F5EF",
     surfaceColor: "#FFFFFF",
     textColor: "#35151D",
+    footerBackgroundColor: "#35151D",
+    footerTextColor: "#FFFFFF",
 };
 
 const COLOR_FIELDS = [
@@ -42,6 +44,8 @@ const COLOR_FIELDS = [
     { key: "backgroundColor", label: "Background", category: "Layout" },
     { key: "surfaceColor", label: "Surface", category: "Layout" },
     { key: "textColor", label: "Text", category: "Layout" },
+    { key: "footerBackgroundColor", label: "Footer Background", category: "Footer" },
+    { key: "footerTextColor", label: "Footer Text", category: "Footer" },
 ];
 
 const normalizeColor = (value, fallback) => {
@@ -349,6 +353,14 @@ export default function WebsiteColorSettingsPage() {
     const background = normalizeColor(colors.backgroundColor, DEFAULT_COLORS.backgroundColor);
     const surface = normalizeColor(colors.surfaceColor, DEFAULT_COLORS.surfaceColor);
     const text = normalizeColor(colors.textColor, DEFAULT_COLORS.textColor);
+    const footerBackground = normalizeColor(
+        colors.footerBackgroundColor,
+        DEFAULT_COLORS.footerBackgroundColor
+    );
+    const footerText = normalizeColor(
+        colors.footerTextColor,
+        DEFAULT_COLORS.footerTextColor
+    );
 
     if (loading) {
         return (
@@ -438,7 +450,7 @@ export default function WebsiteColorSettingsPage() {
                                     </div>
                                 </div>
                                 <span className="rounded-md bg-[#F8F5EF] px-2 py-1 text-[9px] font-bold text-[#92785C]">
-                                    6 COLORS
+                                    8 COLORS
                                 </span>
                             </div>
 
@@ -732,7 +744,7 @@ export default function WebsiteColorSettingsPage() {
 
                                     <div
                                         className="px-3 py-2 text-center text-[8px] font-medium"
-                                        style={{ backgroundColor: primary, color: "#FFFFFF" }}
+                                        style={{ backgroundColor: footerBackground, color: footerText }}
                                     >
                                         © 2026 Tranzift. All rights reserved.
                                     </div>
